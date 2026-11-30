@@ -25,21 +25,18 @@ class ApplicationStatusScreen extends StatefulWidget {
 }
 
 class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
-  late final ApplyLoanController _applyController;
   late final ApplicationStatusController _statusController;
 
   @override
   void initState() {
     super.initState();
-    _applyController = Get.isRegistered<ApplyLoanController>()
-        ? Get.find<ApplyLoanController>()
-        : Get.put(ApplyLoanController());
-    _statusController = Get.isRegistered<ApplicationStatusController>()
-        ? Get.find<ApplicationStatusController>()
-        : Get.put(ApplicationStatusController());
-
-    // Fetch latest loan status on screen entry
-    _statusController.fetchLoanStatus();
+    if (Get.isRegistered<ApplicationStatusController>()) {
+      _statusController = Get.find<ApplicationStatusController>();
+      _statusController.fetchLoanStatus();
+    } else {
+      _statusController = Get.put(ApplicationStatusController());
+      // onInit() in ApplicationStatusController already calls fetchLoanStatus() once
+    }
   }
 
   @override
@@ -73,7 +70,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Top Hero Card (Loan Amount, Details, Segments, Cosmic Orbits)
-                        _buildTopHeroCard(_applyController, _statusController),
+                        _buildTopHeroCard(_statusController),
                         const SizedBox(height: 22),
 
                         // "Your progress" Header
@@ -107,23 +104,30 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
 
   /// Top Deep Royal Blue Hero Card with cosmic orbits in the top-right corner
   Widget _buildTopHeroCard(
-    ApplyLoanController applyController,
     ApplicationStatusController statusController,
   ) {
     final userId = statusController.loanStatus.value?.user?.id;
-    final idText = userId != null ? '#FS-2611-00$userId' : '#FS-2611-0042';
+    final idText = userId != null ? '#FS-$userId' : '#FS-162';
+
+    final applyController = Get.isRegistered<ApplyLoanController>()
+        ? Get.find<ApplyLoanController>()
+        : null;
 
     final name = statusController.userName;
-    final loanType = applyController.selectedLoanType.value.isNotEmpty
-        ? applyController.selectedLoanType.value
+    final loanType = applyController?.selectedLoanType.value.isNotEmpty == true
+        ? applyController!.selectedLoanType.value
         : 'Home Loan';
     final subtitle = name.isNotEmpty
         ? '$loanType · $name'
-        : '$loanType · ${applyController.selectedTenureYears.value} years';
+        : (applyController != null
+            ? '$loanType · ${applyController.selectedTenureYears.value} years'
+            : loanType);
 
     final amount = statusController.loanStatus.value?.user?.loanAmount != null
         ? statusController.formattedLoanAmount
-        : applyController.formatIndianCurrency(applyController.loanAmount.value);
+        : (applyController != null
+            ? applyController.formatIndianCurrency(applyController.loanAmount.value)
+            : statusController.formattedLoanAmount);
 
     final completed = statusController.completedStepsCount;
     final total = statusController.dynamicSteps.length;
