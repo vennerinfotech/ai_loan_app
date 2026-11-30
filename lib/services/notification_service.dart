@@ -11,6 +11,7 @@ import 'session_manager.dart';
 import '../screens/document_wallet_screen.dart';
 import '../screens/loan_flow/applicant_details_screen.dart';
 import '../screens/loan_flow/recommended_loan_offers_screen.dart';
+import '../models/fcm_token_response_model.dart';
 
 /// Top-level background message handler required by Firebase Messaging
 @pragma('vm:entry-point')
@@ -141,10 +142,12 @@ class NotificationService {
         // Only send to backend if user is authenticated
         if (authToken.isNotEmpty) {
           final deviceType = Platform.isIOS ? 'ios' : 'android';
-          await ApiService.updateFcmToken(
+          final res = await ApiService.updateFcmToken(
             fcmToken: token,
             deviceType: deviceType,
           );
+          final model = FcmTokenResponseModel.fromJson(res);
+          debugPrint('FCM Token sync status: ${model.message}, user_id: ${model.data?.userId}');
         }
       }
       return token;
