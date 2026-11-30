@@ -3,7 +3,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import '../../controller/apply_loan_controller.dart';
 import '../../controller/application_status_controller.dart';
 import '../../services/support_service.dart';
 import '../main_nav_screen.dart';
@@ -106,28 +105,15 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
   Widget _buildTopHeroCard(
     ApplicationStatusController statusController,
   ) {
-    final userId = statusController.loanStatus.value?.user?.id;
-    final idText = userId != null ? '#FS-$userId' : '#FS-162';
-
-    final applyController = Get.isRegistered<ApplyLoanController>()
-        ? Get.find<ApplyLoanController>()
-        : null;
+    final user = statusController.loanStatus.value?.user;
+    final userId = user?.id;
+    final idText = userId != null ? '#FS-$userId' : '';
 
     final name = statusController.userName;
-    final loanType = applyController?.selectedLoanType.value.isNotEmpty == true
-        ? applyController!.selectedLoanType.value
-        : 'Home Loan';
-    final subtitle = name.isNotEmpty
-        ? '$loanType · $name'
-        : (applyController != null
-            ? '$loanType · ${applyController.selectedTenureYears.value} years'
-            : loanType);
+    final phone = statusController.userPhone;
+    final subtitle = name.isNotEmpty ? name : phone;
 
-    final amount = statusController.loanStatus.value?.user?.loanAmount != null
-        ? statusController.formattedLoanAmount
-        : (applyController != null
-            ? applyController.formatIndianCurrency(applyController.loanAmount.value)
-            : statusController.formattedLoanAmount);
+    final amount = statusController.formattedLoanAmount;
 
     final completed = statusController.completedStepsCount;
     final total = statusController.dynamicSteps.length;
@@ -183,43 +169,46 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          width: 1.0,
+                    if (idText.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: Text(
+                          idText,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.4,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        idText,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 18),
-
-                // Loan Type · Name Subtitle
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
+                  const SizedBox(height: 4),
+                ] else ...[
+                  const SizedBox(height: 18),
+                ],
 
                 // Large Amount Display
                 Text(
@@ -231,37 +220,40 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                     letterSpacing: -0.6,
                   ),
                 ),
-                const SizedBox(height: 18),
+                if (total > 0) ...[
+                  const SizedBox(height: 18),
 
-                // 6-Segment Horizontal Progress Bar
-                _buildSegmentedProgressBar(
-                  activeSegments: completed,
-                  totalSegments: total,
-                ),
-                const SizedBox(height: 8),
+                  // Horizontal Progress Bar
+                  _buildSegmentedProgressBar(
+                    activeSegments: completed,
+                    totalSegments: total,
+                  ),
+                  const SizedBox(height: 8),
 
-                // Sub-row: "X of Y complete" & "Now: ..."
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '$completed of $total complete',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
+                  // Sub-row: "X of Y complete" & "Now: ..."
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '$completed of $total complete',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
+                      if (label.isNotEmpty)
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -568,75 +560,46 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     );
   }
 
-  /// Step Circle Indicator
+  /// Step Circle Indicator: Amber check if done, empty circle if pending
   Widget _buildStepIndicator(ApplicationStepStatus status) {
-    switch (status) {
-      case ApplicationStepStatus.done:
-        return Container(
-          width: 28,
-          height: 28,
-          decoration: const BoxDecoration(
-            color: AppColors.amber,
-            shape: BoxShape.circle,
+    if (status == ApplicationStepStatus.done) {
+      return Container(
+        width: 28,
+        height: 28,
+        decoration: const BoxDecoration(
+          color: AppColors.amber,
+          shape: BoxShape.circle,
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.check_rounded,
+            color: AppColors.navy,
+            size: 16,
           ),
-          child: const Center(
-            child: Icon(
-              Icons.check_rounded,
-              color: AppColors.navy,
-              size: 16,
-            ),
-          ),
-        );
-      case ApplicationStepStatus.inProgress:
-        return Container(
-          width: 28,
-          height: 28,
-          decoration: const BoxDecoration(
-            color: AppColors.indigo,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        );
-      case ApplicationStepStatus.pending:
-        return Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColors.line,
-              width: 1.5,
-            ),
-          ),
-        );
+        ),
+      );
     }
+
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: AppColors.line,
+          width: 1.5,
+        ),
+      ),
+    );
   }
 
-  /// Status Pill Badge
+  /// Status Pill Badge: "Done" (green) if true, "Pending" (grey) if false
   Widget _buildStatusPillBadge(ApplicationStepStatus status) {
-    String text = 'Pending';
-    Color bgColor = AppColors.canvas;
-    Color textColor = AppColors.muted;
-
-    if (status == ApplicationStepStatus.done) {
-      text = 'Done';
-      bgColor = AppColors.successGreenBg;
-      textColor = AppColors.successGreen;
-    } else if (status == ApplicationStepStatus.inProgress) {
-      text = 'In progress';
-      bgColor = AppColors.indigoTint;
-      textColor = AppColors.indigo;
-    }
+    final isDone = status == ApplicationStepStatus.done;
+    final text = isDone ? 'Done' : 'Pending';
+    final bgColor = isDone ? AppColors.successGreenBg : const Color(0xFFF1F5F9);
+    final textColor = isDone ? AppColors.successGreen : AppColors.muted;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

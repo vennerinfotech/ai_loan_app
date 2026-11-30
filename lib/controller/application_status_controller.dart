@@ -46,23 +46,25 @@ class ApplicationStatusController extends GetxController {
     }
   }
 
-  /// Formatted loan amount (e.g. ₹25,00,000)
+  /// Formatted loan amount (e.g. ₹20,00,000) directly from API
   String get formattedLoanAmount {
-    final amount = loanStatus.value?.user?.loanAmount ?? 2500000;
+    final amount = loanStatus.value?.user?.loanAmount;
+    if (amount == null) return '--';
     final formatter = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
     return formatter.format(amount);
   }
 
-  /// User Name or fallback
+  /// User Name directly from API
   String get userName => loanStatus.value?.user?.name ?? '';
 
-  /// User Phone
+  /// User Phone directly from API
   String get userPhone => loanStatus.value?.user?.phone ?? '';
 
-  /// Current step integer
-  int get currentStep => loanStatus.value?.user?.currentStep ?? 1;
+  /// Current step integer directly from API
+  int? get currentStep => loanStatus.value?.user?.currentStep;
 
-  /// Dynamic steps derived directly from the verification_status API response
+  /// Dynamic steps derived directly from the verification_status API response:
+  /// true -> done, false -> pending
   List<ProgressStepItem> get dynamicSteps {
     final verif = loanStatus.value?.verificationStatus;
     if (verif == null || verif.rawStatus.isEmpty) {
@@ -78,7 +80,7 @@ class ApplicationStatusController extends GetxController {
       // Clean readable title directly derived from API key
       final title = _formatKeyToTitle(key);
       final subtitle = isDone ? 'Verified' : 'Pending verification';
-      final status = isDone ? ApplicationStepStatus.done : ApplicationStepStatus.inProgress;
+      final status = isDone ? ApplicationStepStatus.done : ApplicationStepStatus.pending;
 
       list.add(
         ProgressStepItem(
@@ -114,15 +116,11 @@ class ApplicationStatusController extends GetxController {
     return dynamicSteps.where((s) => s.status == ApplicationStepStatus.done).length;
   }
 
-  /// Active step label (e.g. "Now: credit report")
+  /// Active step label
   String get activeStepLabel {
-    final active = dynamicSteps.firstWhereOrNull((s) => s.status == ApplicationStepStatus.inProgress);
-    if (active != null) {
-      return 'Now: ${active.title.toLowerCase()}';
-    }
-    if (completedStepsCount == dynamicSteps.length) {
+    if (dynamicSteps.isNotEmpty && completedStepsCount == dynamicSteps.length) {
       return 'All steps complete';
     }
-    return 'In progress';
+    return '';
   }
 }
