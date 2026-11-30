@@ -1121,9 +1121,7 @@ class DocumentWalletScreen extends StatelessWidget {
                   color: AppColors.textDark,
                 ),
               ),
-            )
-          else
-            const SizedBox(width: 40),
+            ),
 
           Expanded(
             child: Center(

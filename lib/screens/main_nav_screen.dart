@@ -107,7 +107,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
                   // Center action handled by controller, fallback to dashboard
                   return const DashboardScreen();
                 case 3:
-                  return const DocumentWalletScreen(showBackButton: true);
+                  return const DocumentWalletScreen(showBackButton: false);
                 case 4:
                   return const ProfileScreen();
                 default:
