@@ -48,6 +48,21 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     'Other',
   ];
 
+  bool get _hasGender =>
+      selectedGender.trim().isNotEmpty &&
+      selectedGender.trim() != '-' &&
+      selectedGender.trim().toLowerCase() != 'null';
+
+  bool get _hasMaritalStatus =>
+      selectedMaritalStatus.trim().isNotEmpty &&
+      selectedMaritalStatus.trim() != '-' &&
+      selectedMaritalStatus.trim().toLowerCase() != 'null';
+
+  bool get _hasAddressType =>
+      selectedAddressType.trim().isNotEmpty &&
+      selectedAddressType.trim() != '-' &&
+      selectedAddressType.trim().toLowerCase() != 'null';
+
   Worker? _applicantWorker;
 
   @override
@@ -510,65 +525,96 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           ),
           validator: (_) => profileController.fieldErrors['dob'],
         ),
-        const SizedBox(height: 14),
 
         // Gender & Marital Status Fields (API-driven validation)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Gender Dropdown / Readonly Box
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFieldLabel('Gender'),
-                  const SizedBox(height: 6),
-                  if (_isEditing)
-                    CustomAppDropdown(
-                      label: '',
-                      value: selectedGender,
-                      items: genderOptions,
-                      onChanged: (val) {
-                        setState(() => selectedGender = val);
-                        profileController.clearFieldError('gender');
-                      },
-                      hintText: 'Select Gender',
-                      validator: (_) => profileController.fieldErrors['gender'],
-                    )
-                  else
-                    _buildReadOnlyDisplayBox(selectedGender),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
+        if (_isEditing || _hasGender || _hasMaritalStatus) ...[
+          const SizedBox(height: 14),
+          _buildGenderAndMaritalStatusSection(),
+        ],
+      ],
+    );
+  }
 
-            // Marital Status Dropdown / Readonly Box
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFieldLabel('Marital Status'),
-                  const SizedBox(height: 6),
-                  if (_isEditing)
-                    CustomAppDropdown(
-                      label: '',
-                      value: selectedMaritalStatus,
-                      items: maritalStatusOptions,
-                      onChanged: (val) {
-                        setState(() => selectedMaritalStatus = val);
-                        profileController.clearFieldError('marital_status');
-                      },
-                      hintText: 'Select Status',
-                      validator: (_) =>
-                          profileController.fieldErrors['marital_status'],
-                    )
-                  else
-                    _buildReadOnlyDisplayBox(selectedMaritalStatus),
-                ],
-              ),
-            ),
-          ],
-        ),
+  /// Gender & Marital Status Section
+  Widget _buildGenderAndMaritalStatusSection() {
+    if (_isEditing) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildGenderField()),
+          const SizedBox(width: 12),
+          Expanded(child: _buildMaritalStatusField()),
+        ],
+      );
+    }
+
+    if (_hasGender && _hasMaritalStatus) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildGenderField()),
+          const SizedBox(width: 12),
+          Expanded(child: _buildMaritalStatusField()),
+        ],
+      );
+    }
+
+    if (_hasGender) {
+      return _buildGenderField();
+    }
+
+    if (_hasMaritalStatus) {
+      return _buildMaritalStatusField();
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildGenderField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel('Gender'),
+        const SizedBox(height: 6),
+        if (_isEditing)
+          CustomAppDropdown(
+            label: '',
+            value: selectedGender,
+            items: genderOptions,
+            onChanged: (val) {
+              setState(() => selectedGender = val);
+              profileController.clearFieldError('gender');
+            },
+            hintText: 'Select Gender',
+            validator: (_) => profileController.fieldErrors['gender'],
+          )
+        else
+          _buildReadOnlyDisplayBox(selectedGender),
+      ],
+    );
+  }
+
+  Widget _buildMaritalStatusField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel('Marital Status'),
+        const SizedBox(height: 6),
+        if (_isEditing)
+          CustomAppDropdown(
+            label: '',
+            value: selectedMaritalStatus,
+            items: maritalStatusOptions,
+            onChanged: (val) {
+              setState(() => selectedMaritalStatus = val);
+              profileController.clearFieldError('marital_status');
+            },
+            hintText: 'Select Status',
+            validator: (_) =>
+                profileController.fieldErrors['marital_status'],
+          )
+        else
+          _buildReadOnlyDisplayBox(selectedMaritalStatus),
       ],
     );
   }
@@ -664,25 +710,27 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           onChanged: (_) => profileController.clearFieldError('address'),
           validator: (_) => profileController.fieldErrors['address'],
         ),
-        const SizedBox(height: 14),
+        if (_isEditing || _hasAddressType) ...[
+          const SizedBox(height: 14),
 
-        // Address Type Dropdown (API-driven validation)
-        _buildFieldLabel('Address Type'),
-        const SizedBox(height: 6),
-        if (_isEditing)
-          CustomAppDropdown(
-            label: '',
-            value: selectedAddressType,
-            items: addressTypeOptions,
-            onChanged: (val) {
-              setState(() => selectedAddressType = val);
-              profileController.clearFieldError('address_type');
-            },
-            hintText: 'Select Address Type',
-            validator: (_) => profileController.fieldErrors['address_type'],
-          )
-        else
-          _buildReadOnlyDisplayBox(selectedAddressType),
+          // Address Type Dropdown (API-driven validation)
+          _buildFieldLabel('Address Type'),
+          const SizedBox(height: 6),
+          if (_isEditing)
+            CustomAppDropdown(
+              label: '',
+              value: selectedAddressType,
+              items: addressTypeOptions,
+              onChanged: (val) {
+                setState(() => selectedAddressType = val);
+                profileController.clearFieldError('address_type');
+              },
+              hintText: 'Select Address Type',
+              validator: (_) => profileController.fieldErrors['address_type'],
+            )
+          else
+            _buildReadOnlyDisplayBox(selectedAddressType),
+        ],
       ],
     );
   }

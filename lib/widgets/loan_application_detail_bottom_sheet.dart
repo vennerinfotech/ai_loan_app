@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 
 import '../theme/app_colors.dart';
 import '../models/active_application_model.dart';
-import '../screens/loan_flow/application_status_screen.dart';
 
 /// Modal bottom sheet displaying complete details of an active loan application.
 /// Sections and rows without valid data are completely hidden (no empty states or zero-value cards).
@@ -285,63 +284,8 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 24),
                   ],
-                ),
-              ),
-            ),
-
-            // Bottom Floating Track Button
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  top: BorderSide(color: AppColors.line, width: 1),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, -3),
-                  ),
-                ],
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.navy,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Get.to(
-                      () => const ApplicationStatusScreen(),
-                      transition: Transition.noTransition,
-                      duration: Duration.zero,
-                    );
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Track Application Progress',
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 6),
-                      Icon(Icons.arrow_forward_rounded, size: 16),
-                    ],
-                  ),
                 ),
               ),
             ),
