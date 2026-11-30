@@ -4,6 +4,10 @@
 <dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Finsphere uses Face ID and Touch ID to securely authenticate and log you in quickly.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Finsphere needs access to your camera to capture photos for KYC documents and profile verification.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Finsphere needs access to your photo library to select documents and profile photos.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

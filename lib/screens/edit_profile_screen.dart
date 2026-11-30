@@ -283,6 +283,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 final file = await ImagePickerBottomSheet.show(
                   title: 'Profile photo',
                   subtitle: 'Take a photo or choose from gallery',
+                  isProfile: true,
                 );
                 if (file != null) {
                   final bytes = await file.readAsBytes();

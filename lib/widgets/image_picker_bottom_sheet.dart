@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import '../theme/app_colors.dart';
+import '../services/image_cropper_helper.dart';
 
 enum _PickerSourceType {
   camera,
@@ -11,15 +12,18 @@ enum _PickerSourceType {
 }
 
 /// Reusable Bottom Sheet for selecting document upload source (Camera, Gallery, or PDF/Document)
-/// styled cleanly to match Finsphere AI's theme.
+/// styled cleanly to match Finsphere AI's theme with integrated image cropping.
 class ImagePickerBottomSheet {
   ImagePickerBottomSheet._();
 
-  /// Opens the bottom sheet and returns the selected [XFile], or null if canceled.
+  /// Opens the bottom sheet, picks the file, and automatically crops if it's an image.
+  /// Returns the cropped/selected [XFile], or null if canceled.
   static Future<XFile?> show({
     BuildContext? context,
     String title = 'Upload document',
     String subtitle = 'Take a clear photo or select from your gallery or files',
+    bool crop = true,
+    bool isProfile = false,
   }) async {
     final ImagePicker picker = ImagePicker();
 
@@ -171,15 +175,16 @@ class ImagePickerBottomSheet {
     if (selectedSource == null) return null;
 
     try {
+      XFile? rawFile;
       if (selectedSource == _PickerSourceType.camera) {
-        return await picker.pickImage(
+        rawFile = await picker.pickImage(
           source: ImageSource.camera,
-          imageQuality: 85,
+          imageQuality: 90,
         );
       } else if (selectedSource == _PickerSourceType.gallery) {
-        return await picker.pickImage(
+        rawFile = await picker.pickImage(
           source: ImageSource.gallery,
-          imageQuality: 85,
+          imageQuality: 90,
         );
       } else if (selectedSource == _PickerSourceType.document) {
         final files = await FilePicker.pickFiles(
@@ -188,11 +193,25 @@ class ImagePickerBottomSheet {
         );
         if (files.isNotEmpty && files.first.path != null) {
           final file = files.first;
-          return XFile(file.path!, name: file.name);
+          rawFile = XFile(file.path!, name: file.name);
         }
-        return null;
       }
-      return null;
+
+      if (rawFile == null) return null;
+
+      // Automatically crop if enabled and not a PDF
+      if (crop) {
+        final isProfilePhoto = isProfile || title.toLowerCase().contains('profile');
+        final cropped = await ImageCropperHelper.cropImage(
+          sourcePath: rawFile.path,
+          originalFileName: rawFile.name,
+          title: isProfilePhoto ? 'Crop Profile Photo' : 'Crop Document',
+          isProfile: isProfilePhoto,
+        );
+        return cropped;
+      }
+
+      return rawFile;
     } catch (e) {
       debugPrint('Document picker error: $e');
       Get.snackbar(

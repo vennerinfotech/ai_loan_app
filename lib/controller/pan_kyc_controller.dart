@@ -9,6 +9,7 @@ import '../screens/review_pan_details_screen.dart';
 import '../screens/kyc_next_step_placeholder_screen.dart';
 import 'kyc_flow_controller.dart';
 import '../widgets/image_picker_bottom_sheet.dart';
+import '../services/image_cropper_helper.dart';
 import '../models/store_pan_response_model.dart';
 import '../models/upload_pan_model.dart';
 import '../services/api_service.dart';
@@ -297,15 +298,21 @@ class PanKycController extends GetxController {
     try {
       final file = await picker.pickImage(
         source: ImageSource.camera,
-        imageQuality: 85,
+        imageQuality: 90,
       );
       if (file != null) {
-        final bytes = await file.readAsBytes();
+        final cropped = await ImageCropperHelper.cropImage(
+          sourcePath: file.path,
+          originalFileName: file.name,
+          title: 'Crop PAN Card',
+        );
+        if (cropped == null) return;
+        final bytes = await cropped.readAsBytes();
         isCardUploaded.value = true;
         uploadSource.value = 'Camera';
-        panImagePath.value = file.path;
+        panImagePath.value = cropped.path;
         panImageBytes.value = bytes;
-        panUploadedFilename.value = file.name;
+        panUploadedFilename.value = cropped.name;
       }
     } catch (e) {
       debugPrint('Camera error: $e');
@@ -326,15 +333,21 @@ class PanKycController extends GetxController {
     try {
       final file = await picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
+        imageQuality: 90,
       );
       if (file != null) {
-        final bytes = await file.readAsBytes();
+        final cropped = await ImageCropperHelper.cropImage(
+          sourcePath: file.path,
+          originalFileName: file.name,
+          title: 'Crop PAN Card',
+        );
+        if (cropped == null) return;
+        final bytes = await cropped.readAsBytes();
         isCardUploaded.value = true;
         uploadSource.value = 'Gallery';
-        panImagePath.value = file.path;
+        panImagePath.value = cropped.path;
         panImageBytes.value = bytes;
-        panUploadedFilename.value = file.name;
+        panUploadedFilename.value = cropped.name;
       }
     } catch (e) {
       debugPrint('Gallery error: $e');

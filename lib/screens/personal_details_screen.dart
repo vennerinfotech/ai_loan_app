@@ -424,6 +424,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     context: context,
                     title: 'Change profile photo',
                     subtitle: 'Take a new selfie or choose from gallery',
+                    isProfile: true,
                   );
                   if (file != null) {
                     final bytes = await file.readAsBytes();
