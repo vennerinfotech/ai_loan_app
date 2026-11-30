@@ -9,6 +9,8 @@ import 'document_wallet_screen.dart';
 import 'personal_details_screen.dart';
 import 'forgot_mpin_screen.dart';
 import '../services/support_service.dart';
+import '../services/session_manager.dart';
+import '../services/notification_service.dart';
 
 /// Screen displaying user profile, account settings, security, and support (Reference Image 2)
 class ProfileScreen extends StatefulWidget {
@@ -20,6 +22,21 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool notificationsEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotificationPreference();
+  }
+
+  Future<void> _loadNotificationPreference() async {
+    final enabled = await SessionManager.isNotificationsEnabled();
+    if (mounted) {
+      setState(() {
+        notificationsEnabled = enabled;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -475,8 +492,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             iconColor: AppColors.successGreen,
             title: 'Notifications',
             value: notificationsEnabled,
-            onChanged: (val) {
+            onChanged: (val) async {
               setState(() => notificationsEnabled = val);
+              await NotificationService.instance.setNotificationsEnabled(val);
+              Get.snackbar(
+                val ? 'Notifications Enabled' : 'Notifications Muted',
+                val
+                    ? 'You will receive important updates and notifications.'
+                    : 'Push notifications are muted on this device.',
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: AppColors.navy,
+                colorText: Colors.white,
+                margin: const EdgeInsets.all(16),
+                duration: const Duration(seconds: 2),
+              );
             },
           ),
         ],

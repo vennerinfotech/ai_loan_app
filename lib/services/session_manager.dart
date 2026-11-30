@@ -10,6 +10,7 @@ class SessionManager {
   static const String keyUserId = 'user_id';
   static const String keyAuthToken = 'auth_token';
   static const String keyCurrentStep = 'current_step';
+  static const String keyNotificationsEnabled = 'notifications_enabled';
 
   /// Save login session into SharedPreferences using setString
   static Future<void> saveLoginSession({
@@ -85,7 +86,20 @@ class SessionManager {
     await prefs.remove(keyUserId);
     await prefs.remove(keyAuthToken);
     await prefs.remove(keyCurrentStep);
+    await prefs.remove(keyNotificationsEnabled);
     await prefs.clear();
+  }
+
+  /// Save notifications preference
+  static Future<void> setNotificationsEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(keyNotificationsEnabled, enabled);
+  }
+
+  /// Get notifications preference (defaults to true)
+  static Future<bool> isNotificationsEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(keyNotificationsEnabled) ?? true;
   }
 
   /// Save current onboarding step

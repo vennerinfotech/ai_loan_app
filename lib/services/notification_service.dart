@@ -128,9 +128,33 @@ class NotificationService {
     }
   }
 
+  /// Enable or disable notifications dynamically
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    await SessionManager.setNotificationsEnabled(enabled);
+    if (enabled) {
+      // Re-enable and sync token with backend
+      await syncDeviceToken();
+    } else {
+      // Delete token from Firebase so backend/Firebase won't deliver push notifications
+      try {
+        // ignore: deprecated_member_use
+        await _fcm.deleteToken();
+        debugPrint('FCM token deleted from device because notifications were disabled.');
+      } catch (e) {
+        debugPrint('Error deleting FCM token: $e');
+      }
+    }
+  }
+
   /// Fetch current FCM token and send it to your backend
   Future<String?> syncDeviceToken({String? forcedToken}) async {
     try {
+      final isEnabled = await SessionManager.isNotificationsEnabled();
+      if (!isEnabled) {
+        debugPrint('Notifications disabled by user. Skipping FCM sync.');
+        return null;
+      }
+
       // ignore: deprecated_member_use
       final token = forcedToken ?? await _fcm.getToken();
       debugPrint('====================================');
@@ -159,6 +183,12 @@ class NotificationService {
 
   /// Show a heads-up banner when notification arrives while app is in foreground
   Future<void> _showForegroundNotification(RemoteMessage message) async {
+    final isEnabled = await SessionManager.isNotificationsEnabled();
+    if (!isEnabled) {
+      debugPrint('Muting foreground notification because notifications are disabled.');
+      return;
+    }
+
     final notification = message.notification;
     final android = message.notification?.android;
 

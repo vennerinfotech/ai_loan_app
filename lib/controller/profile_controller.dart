@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import '../models/user_model.dart';
 import '../models/applicant_detail_model.dart';
 import '../services/api_service.dart';
@@ -386,6 +387,15 @@ class ProfileController extends GetxController {
       }
 
       isLoggingOut.value = false;
+
+      // Delete FCM token from device so no notifications arrive after logout
+      try {
+        // ignore: deprecated_member_use
+        await FirebaseMessaging.instance.deleteToken();
+        debugPrint('FCM token deleted on logout.');
+      } catch (e) {
+        debugPrint('Error deleting FCM token on logout: $e');
+      }
 
       // Always clear local session
       await SessionManager.clearSession();
