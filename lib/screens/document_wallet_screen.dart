@@ -89,7 +89,7 @@ class DocumentWalletScreen extends StatelessWidget {
 
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 24),
+                    padding: const EdgeInsets.only(bottom: 110),
                     children: [
                       // Section 1: Applicant Documents
                       if (showApplicant) ...[
