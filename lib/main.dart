@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' as m_ui;
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -14,6 +15,15 @@ import 'theme/theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Set status bar to transparent with dark icons
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark, // Dark icons for Android
+      statusBarBrightness: Brightness.light, // Dark icons for iOS
+    ),
+  );
 
   // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -35,23 +45,30 @@ class FinsphereApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'Finsphere.AI',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      themeMode: ThemeMode.light,
-      defaultTransition: Transition.noTransition,
-      transitionDuration: Duration.zero,
-      localizationsDelegates: const [
-        m_ui.DefaultMaterialLocalizations.delegate,
-      ],
-      builder: (context, child) {
-        return SkeletonizerConfig(
-          data: const SkeletonizerConfigData(),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
-      home: const SplashScreen(),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark, // Dark icons for Android
+        statusBarBrightness: Brightness.light, // Dark icons for iOS
+      ),
+      child: GetMaterialApp(
+        title: 'Finsphere.AI',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        themeMode: ThemeMode.light,
+        defaultTransition: Transition.noTransition,
+        transitionDuration: Duration.zero,
+        localizationsDelegates: const [
+          m_ui.DefaultMaterialLocalizations.delegate,
+        ],
+        builder: (context, child) {
+          return SkeletonizerConfig(
+            data: const SkeletonizerConfigData(),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
+        home: const SplashScreen(),
+      ),
     );
   }
 }
