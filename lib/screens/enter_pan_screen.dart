@@ -111,7 +111,7 @@ class _EnterPanBodyState extends State<EnterPanBody> {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 21,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -190,7 +190,7 @@ class _EnterPanBodyState extends State<EnterPanBody> {
         textStyle: const TextStyle(
           color: AppColors.inputText,
           fontSize: 17,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           letterSpacing: 2.0,
         ),
       ),
@@ -287,7 +287,7 @@ class _EnterPanBodyState extends State<EnterPanBody> {
                 textStyle: TextStyle(
                   color: AppColors.primaryPurple,
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -322,7 +322,7 @@ class _EnterPanBodyState extends State<EnterPanBody> {
                   textStyle: TextStyle(
                     color: Colors.white,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

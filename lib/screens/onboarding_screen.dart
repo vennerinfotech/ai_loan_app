@@ -102,7 +102,7 @@ class OnboardingScreen extends StatelessWidget {
                                           textStyle: TextStyle(
                                             color: AppColors.textDark,
                                             fontSize: titleFontSize,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                             height: 1.15,
                                             letterSpacing: -0.6,
                                           ),
@@ -114,7 +114,7 @@ class OnboardingScreen extends StatelessWidget {
                                           textStyle: TextStyle(
                                             color: AppColors.headingHighlight,
                                             fontSize: titleFontSize,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                             height: 1.15,
                                             letterSpacing: -0.6,
                                           ),
@@ -353,7 +353,7 @@ class _OnboardingHeroCard extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -496,7 +496,7 @@ class _OnboardingHeroCard extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.cardAmountText,
                   fontSize: 25,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.6,
                 ),
               ),
@@ -541,7 +541,7 @@ class _OnboardingHeroCard extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.cibilCardText,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -555,7 +555,7 @@ class _OnboardingHeroCard extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.cibilCardText,
                         fontSize: 26,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -565,7 +565,7 @@ class _OnboardingHeroCard extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.cibilCardText,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

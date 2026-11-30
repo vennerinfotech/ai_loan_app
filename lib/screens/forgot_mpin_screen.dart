@@ -84,7 +84,7 @@ class ForgotMpinScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 27,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.5,
                         ),
                       ),
@@ -116,7 +116,7 @@ class ForgotMpinScreen extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -154,7 +154,7 @@ class ForgotMpinScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.linkText,
                           fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -203,7 +203,7 @@ class ForgotMpinScreen extends StatelessWidget {
         textStyle: const TextStyle(
           color: AppColors.inputText,
           fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
           decoration: TextDecoration.none,
         ),
@@ -234,7 +234,7 @@ class ForgotMpinScreen extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.inputText,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -353,7 +353,7 @@ class ForgotMpinScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.primaryButtonText,
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.1,
                         ),
                       ),

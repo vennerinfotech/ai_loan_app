@@ -311,7 +311,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 17,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.3,
               ),
             ),
@@ -398,7 +398,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 28,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -410,7 +410,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 );
@@ -620,7 +620,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       textStyle: TextStyle(
                         color: AppColors.primaryPurple,
                         fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -746,7 +746,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -771,7 +771,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
         textStyle: const TextStyle(
           color: AppColors.textDark,
           fontSize: 13,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -810,7 +810,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       textStyle: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -851,7 +851,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                             textStyle: TextStyle(
                               color: Colors.white,
                               fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -975,7 +975,7 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
                     fontSize: 14,
                     fontWeight: widget.readOnly
                         ? FontWeight.w600
-                        : FontWeight.w700,
+                        : FontWeight.w600,
                   ),
                 ),
                 decoration: InputDecoration(

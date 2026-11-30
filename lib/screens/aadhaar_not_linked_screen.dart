@@ -56,7 +56,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 24,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.5,
                       height: 1.22,
                     ),
@@ -170,7 +170,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.amber,
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -184,7 +184,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
               textStyle: const TextStyle(
                 color: AppColors.textDark,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -230,7 +230,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: Colors.white,
                         fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -249,7 +249,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.primaryPurple,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

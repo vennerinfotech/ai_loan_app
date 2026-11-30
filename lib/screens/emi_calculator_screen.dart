@@ -170,7 +170,7 @@ class EmiCalculatorScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.amber,
                         fontSize: 27,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -338,7 +338,7 @@ class EmiCalculatorScreen extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -348,7 +348,7 @@ class EmiCalculatorScreen extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -441,7 +441,7 @@ class EmiCalculatorScreen extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.muted,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -452,7 +452,7 @@ class EmiCalculatorScreen extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
                 ),
               ),

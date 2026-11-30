@@ -53,7 +53,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 21,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -132,7 +132,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.navy,
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -145,7 +145,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 2.0,
                       ),
                     ),
@@ -177,7 +177,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: AppColors.accentGold,
                             fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -291,7 +291,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -365,7 +365,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -396,7 +396,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

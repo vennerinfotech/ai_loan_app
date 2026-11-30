@@ -52,7 +52,7 @@ class CreateMpinStep extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.15,
                       letterSpacing: -0.5,
                     ),
@@ -152,7 +152,7 @@ class CreateMpinStep extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -359,7 +359,7 @@ class CreateMpinStep extends StatelessWidget {
                           ? AppColors.primaryButtonText
                           : AppColors.primaryButtonText.withValues(alpha: 0.7),
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
                     ),
                   ),

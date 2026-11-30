@@ -63,7 +63,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -169,7 +169,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: AppColors.navy,
                             fontSize: initials.length > 2 ? 14 : 18,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       );
@@ -191,7 +191,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: Colors.white,
                               fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.2,
                             ),
                           ),
@@ -332,7 +332,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.3,
                     ),
                   ),
@@ -424,7 +424,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -461,7 +461,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: Colors.white,
                             fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

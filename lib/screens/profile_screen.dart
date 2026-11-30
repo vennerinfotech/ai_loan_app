@@ -142,7 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             textStyle: TextStyle(
               color: AppColors.textDark,
               fontSize: 17,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
             ),
           ),
@@ -230,7 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 18,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -242,7 +242,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         textStyle: const TextStyle(
                           color: AppColors.textDark,
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     );
@@ -285,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   textStyle: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 17.5,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: -0.3,
                                   ),
                                 ),
@@ -330,7 +330,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       textStyle: TextStyle(
                                         color: badgeColor,
                                         fontSize: 10,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -419,7 +419,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         textStyle: const TextStyle(
           color: AppColors.muted,
           fontSize: 11.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
         ),
       ),
@@ -619,7 +619,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -678,7 +678,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -721,7 +721,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 textStyle: TextStyle(
                   color: AppColors.errorRed,
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -791,7 +791,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -836,7 +836,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               textStyle: TextStyle(
                                 color: AppColors.muted,
                                 fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -889,7 +889,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         textStyle: TextStyle(
                                           color: Colors.white,
                                           fontSize: 14.5,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),

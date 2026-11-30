@@ -496,7 +496,7 @@ class AadhaarKycController extends GetxController {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -519,7 +519,7 @@ class AadhaarKycController extends GetxController {
                         text: aadhaarNumber.value,
                         style: GoogleFonts.poppins(
                           textStyle: const TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.textDark,
                           ),
                         ),
@@ -567,7 +567,7 @@ class AadhaarKycController extends GetxController {
                                 textStyle: TextStyle(
                                   color: Colors.white,
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

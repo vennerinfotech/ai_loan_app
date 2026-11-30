@@ -187,7 +187,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -273,7 +273,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                       textStyle: TextStyle(
                         color: isSelected ? Colors.white : AppColors.muted,
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -408,7 +408,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         maxLines: 1,
@@ -531,7 +531,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                             textStyle: const TextStyle(
                               color: Colors.white,
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -593,7 +593,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
               ),
             ),
@@ -629,7 +629,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -707,7 +707,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                     textStyle: TextStyle(
                       color: statusTextColor,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -739,7 +739,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -769,7 +769,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -859,7 +859,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                 textStyle: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

@@ -73,7 +73,7 @@ class KycHelpBottomSheet extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.textDark,
                             ),
                           ),
@@ -208,7 +208,7 @@ class KycHelpBottomSheet extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       textStyle: TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         fontSize: 14,
                       ),
                     ),

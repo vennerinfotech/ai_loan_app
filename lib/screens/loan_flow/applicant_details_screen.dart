@@ -193,7 +193,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
               ),
             ),
@@ -222,7 +222,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 textStyle: TextStyle(
                   color: Colors.white,
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -311,7 +311,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -331,7 +331,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -364,7 +364,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                   textStyle: const TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -396,7 +396,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                         ? AppColors.indigo
                                         : AppColors.muted,
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -429,7 +429,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           textStyle: TextStyle(
                             color: AppColors.successGreen,
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -519,7 +519,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: AppColors.navy,
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -564,7 +564,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: AppColors.navy,
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -611,7 +611,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: AppColors.errorRed,
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -711,7 +711,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -749,7 +749,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -787,7 +787,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                     textStyle: TextStyle(
                                       color: Colors.white,
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -855,7 +855,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.textDark,
                               fontSize: 17,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -915,7 +915,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -1130,7 +1130,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                   textStyle: TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -1158,7 +1158,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                               textStyle: const TextStyle(
                                                 color: AppColors.textDark,
                                                 fontSize: 13.5,
-                                                fontWeight: FontWeight.w700,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                           ),
@@ -1185,7 +1185,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                                   textStyle: const TextStyle(
                                                     color: AppColors.indigo,
                                                     fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
+                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
                                               ),
@@ -1303,7 +1303,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -1319,7 +1319,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1369,7 +1369,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.muted,
                         fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1379,7 +1379,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.successGreen,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1413,7 +1413,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
           textStyle: TextStyle(
             color: textColor,
             fontSize: 11,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -1460,7 +1460,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -1507,7 +1507,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -1577,7 +1577,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -1606,7 +1606,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             ? AppColors.successGreen
                             : AppColors.muted,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1662,7 +1662,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1754,7 +1754,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     maxLines: 1,
@@ -1816,7 +1816,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.navy,
                           fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -2064,7 +2064,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -2145,7 +2145,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -2174,7 +2174,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             textStyle: TextStyle(
                               color: Colors.white,
                               fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -2328,7 +2328,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
                               color: AppColors.navy,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -2343,7 +2343,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
                               color: AppColors.indigo,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -2358,7 +2358,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
                               color: AppColors.errorRed,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -2524,7 +2524,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
             textStyle: const TextStyle(
               color: AppColors.textDark,
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -2565,7 +2565,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.navy,
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -2612,7 +2612,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -2679,7 +2679,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             : AppColors.muted,
                         fontSize: 13.5,
                         fontWeight: selectedTab == 0
-                            ? FontWeight.w700
+                            ? FontWeight.w600
                             : FontWeight.w600,
                       ),
                     ),
@@ -2709,7 +2709,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             : AppColors.muted,
                         fontSize: 13.5,
                         fontWeight: selectedTab == 1
-                            ? FontWeight.w700
+                            ? FontWeight.w600
                             : FontWeight.w600,
                       ),
                     ),
@@ -2844,7 +2844,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               textStyle: const TextStyle(
                                 color: AppColors.navy,
                                 fontSize: 17,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -2855,7 +2855,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.navy,
                               fontSize: 17,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -2874,7 +2874,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           textStyle: const TextStyle(
                             color: Colors.white,
                             fontSize: 17.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -2910,7 +2910,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
         textStyle: const TextStyle(
           color: AppColors.muted,
           fontSize: 11.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
         ),
       ),
@@ -3040,7 +3040,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -3072,7 +3072,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 textStyle: TextStyle(
                   color: badgeColor,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -3218,7 +3218,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.3,
                     ),
                   ),
@@ -3282,7 +3282,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -3309,7 +3309,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               ? AppColors.successGreen
                               : AppColors.muted,
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -3379,7 +3379,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -3427,7 +3427,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
             textStyle: TextStyle(
               color: isSelected ? Colors.white : AppColors.muted,
               fontSize: 11.5,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
             ),
           ),
         ),
@@ -3534,7 +3534,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                 textStyle: const TextStyle(
                                   color: AppColors.textDark,
                                   fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               maxLines: 1,
@@ -3559,7 +3559,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                   textStyle: const TextStyle(
                                     color: AppColors.navy,
                                     fontSize: 10,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -3632,7 +3632,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: AppColors.navy,
                                 fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -3656,7 +3656,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.successGreen,
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -3761,7 +3761,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                     textStyle: TextStyle(
                                       color: AppColors.navy,
                                       fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -3818,7 +3818,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -3925,7 +3925,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -4017,7 +4017,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -4065,7 +4065,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           textStyle: TextStyle(
                             color: AppColors.textDark,
                             fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -4118,7 +4118,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Colors.white,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

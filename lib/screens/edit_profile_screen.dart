@@ -75,7 +75,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   textStyle: TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -98,7 +98,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   textStyle: TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -122,7 +122,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -142,7 +142,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -158,7 +158,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -229,7 +229,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -286,7 +286,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           textStyle: TextStyle(
                             color: AppColors.textDark,
                             fontSize: 26,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -363,7 +363,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 14.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -381,7 +381,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   textStyle: TextStyle(
                     color: AppColors.indigo,
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -422,7 +422,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -469,7 +469,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -551,7 +551,7 @@ class _FocusableInputFieldState extends State<_FocusableInputField> {
           textStyle: const TextStyle(
             color: AppColors.textDark,
             fontSize: 14.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         decoration: InputDecoration(

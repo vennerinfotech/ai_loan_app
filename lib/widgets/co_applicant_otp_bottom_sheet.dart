@@ -387,7 +387,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                                   textStyle: const TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 17,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: -0.3,
                                   ),
                                 ),
@@ -511,7 +511,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                                     textStyle: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 14.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -557,7 +557,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
             textStyle: TextStyle(
               color: AppColors.textDark,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -590,7 +590,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                       textStyle: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -636,7 +636,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
         textStyle: const TextStyle(
           color: AppColors.textDark,
           fontSize: 20,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       decoration: BoxDecoration(
@@ -699,7 +699,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                   textStyle: TextStyle(
                     color: AppColors.indigo,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -740,7 +740,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -805,7 +805,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                     textStyle: TextStyle(
                       color: AppColors.navy,
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

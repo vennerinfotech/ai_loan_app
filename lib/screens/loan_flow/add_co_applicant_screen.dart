@@ -93,7 +93,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                               textStyle: const TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 22,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.4,
                               ),
                             ),
@@ -193,7 +193,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -362,7 +362,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -537,7 +537,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -637,7 +637,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                                 ? Colors.white
                                 : AppColors.muted,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -679,7 +679,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                                 ? Colors.white
                                 : AppColors.muted,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -810,7 +810,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -929,7 +929,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             textStyle: TextStyle(
                               color: Colors.white,
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1174,7 +1174,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -1216,7 +1216,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             textStyle: TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1280,7 +1280,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                                     textStyle: TextStyle(
                                       color: Colors.white,
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -1338,7 +1338,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             textStyle: const TextStyle(
               color: AppColors.textDark,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -1349,7 +1349,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
               textStyle: TextStyle(
                 color: AppColors.errorRed,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -1412,7 +1412,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1479,7 +1479,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                                 textStyle: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

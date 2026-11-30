@@ -29,7 +29,7 @@ class CreateAccountStep extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 28,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 height: 1.15,
                 letterSpacing: -0.5,
               ),
@@ -152,7 +152,7 @@ class CreateAccountStep extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.linkText,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -274,7 +274,7 @@ class CreateAccountStep extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.referralAddButtonText,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -337,7 +337,7 @@ class CreateAccountStep extends StatelessWidget {
                         textStyle: const TextStyle(
                           color: AppColors.linkText,
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           height: 1.4,
                         ),
                       ),
@@ -403,7 +403,7 @@ class CreateAccountStep extends StatelessWidget {
                                   alpha: 0.7,
                                 ),
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.1,
                         ),
                       ),
@@ -533,7 +533,7 @@ class _MobileNumberField extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.inputHintIcon,
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

@@ -222,7 +222,7 @@ class _CustomAppDropdownInternalState
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -233,7 +233,7 @@ class _CustomAppDropdownInternalState
                     textStyle: TextStyle(
                       color: AppColors.errorRed,
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -422,7 +422,7 @@ class _DropdownMenuOverlay extends StatelessWidget {
                                 textStyle: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: isSelected
-                                      ? FontWeight.w700
+                                      ? FontWeight.w600
                                       : FontWeight.w500,
                                   color: isSelected
                                       ? AppColors.navy

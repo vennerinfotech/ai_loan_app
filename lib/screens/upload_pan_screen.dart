@@ -53,7 +53,7 @@ class UploadPanBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -170,7 +170,7 @@ class UploadPanBody extends StatelessWidget {
                                 textStyle: const TextStyle(
                                   color: AppColors.textDark,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -270,7 +270,7 @@ class UploadPanBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: Colors.white,
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -479,7 +479,7 @@ class UploadPanBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: Colors.white,
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -523,7 +523,7 @@ class UploadPanBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -609,7 +609,7 @@ class UploadPanBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -652,7 +652,7 @@ class UploadPanBody extends StatelessWidget {
                                 textStyle: TextStyle(
                                   color: Colors.white,
                                   fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

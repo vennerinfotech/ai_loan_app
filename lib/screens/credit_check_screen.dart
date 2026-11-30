@@ -130,7 +130,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                     textStyle: TextStyle(
                       color: Colors.white,
                       fontSize: 21,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -205,7 +205,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -273,7 +273,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -456,7 +456,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -495,7 +495,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                           textStyle: TextStyle(
                             color: Colors.white,
                             fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

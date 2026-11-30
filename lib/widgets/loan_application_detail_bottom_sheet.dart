@@ -162,7 +162,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -334,7 +334,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                         style: GoogleFonts.poppins(
                           textStyle: TextStyle(
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -402,7 +402,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -430,7 +430,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                         textStyle: const TextStyle(
                           color: AppColors.primaryPurple,
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -473,7 +473,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
             textStyle: const TextStyle(
               color: AppColors.textDark,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -493,7 +493,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
             textStyle: const TextStyle(
               color: AppColors.textDark,
               fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -702,7 +702,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -712,7 +712,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.primaryPurple,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -825,7 +825,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
               textStyle: TextStyle(
                 color: highlightColor ?? AppColors.textDark,
                 fontSize: 12.5,
-                fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: isBold ? FontWeight.w600 : FontWeight.w600,
               ),
             ),
           ),
@@ -874,7 +874,7 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
           textStyle: TextStyle(
             color: text,
             fontSize: 11,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

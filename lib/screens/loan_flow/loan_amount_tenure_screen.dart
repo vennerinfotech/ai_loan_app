@@ -119,7 +119,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                               textStyle: const TextStyle(
                                 color: AppColors.indigo,
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -135,7 +135,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                       textStyle: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.4,
                       ),
                     ),
@@ -200,7 +200,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 34,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.8,
                         ),
                       ),
@@ -218,7 +218,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 34,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.8,
                           ),
                         ),
@@ -295,7 +295,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 34,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.8,
                             ),
                           ),
@@ -446,7 +446,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                   textStyle: TextStyle(
                     color: isSelected ? Colors.white : AppColors.textDark,
                     fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
                   ),
                 ),
               ),
@@ -483,7 +483,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -516,7 +516,7 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

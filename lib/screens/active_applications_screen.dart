@@ -135,7 +135,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 17,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.3,
               ),
             ),
@@ -155,7 +155,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.primaryPurple,
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -290,7 +290,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                           color: isSelected ? Colors.white : AppColors.muted,
                           fontSize: 12.5,
                           fontWeight: isSelected
-                              ? FontWeight.w700
+                              ? FontWeight.w600
                               : FontWeight.w600,
                         ),
                       ),
@@ -361,7 +361,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -417,7 +417,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -443,7 +443,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -469,7 +469,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                           textStyle: const TextStyle(
                             color: AppColors.primaryPurple,
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -521,7 +521,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -578,7 +578,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.primaryPurple,
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -630,7 +630,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
           textStyle: TextStyle(
             color: textColor,
             fontSize: 11,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -655,7 +655,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
               textStyle: const TextStyle(
                 color: AppColors.textDark,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -719,7 +719,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: Colors.white,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
                     ),
                   ),

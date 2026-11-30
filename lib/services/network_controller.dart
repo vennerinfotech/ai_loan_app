@@ -181,7 +181,7 @@ class NetworkController extends GetxController {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -276,7 +276,7 @@ class NetworkController extends GetxController {
                                   style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                       letterSpacing: 0.1,
                                     ),
                                   ),

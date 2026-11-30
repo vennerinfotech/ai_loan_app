@@ -64,7 +64,7 @@ class ImagePickerBottomSheet {
                               textStyle: const TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -278,7 +278,7 @@ class ImagePickerBottomSheet {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

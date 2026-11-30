@@ -33,7 +33,7 @@ class VerifyOtpStep extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.15,
                       letterSpacing: -0.5,
                     ),
@@ -65,7 +65,7 @@ class VerifyOtpStep extends StatelessWidget {
                                   textStyle: const TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -82,7 +82,7 @@ class VerifyOtpStep extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.linkText,
                               fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -133,7 +133,7 @@ class VerifyOtpStep extends StatelessWidget {
         textStyle: const TextStyle(
           color: AppColors.inputText,
           fontSize: 22,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       decoration: BoxDecoration(
@@ -158,7 +158,7 @@ class VerifyOtpStep extends StatelessWidget {
         textStyle: const TextStyle(
           color: AppColors.otpFilledText,
           fontSize: 22,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       decoration: BoxDecoration(
@@ -219,7 +219,7 @@ class VerifyOtpStep extends StatelessWidget {
               textStyle: const TextStyle(
                 color: AppColors.textDark,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -246,7 +246,7 @@ class VerifyOtpStep extends StatelessWidget {
                             ? AppColors.resendLinkText
                             : AppColors.resendTimerText,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -391,7 +391,7 @@ class VerifyOtpStep extends StatelessWidget {
                           ? AppColors.primaryButtonText
                           : AppColors.primaryButtonText.withValues(alpha: 0.7),
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.1,
                     ),
                   ),

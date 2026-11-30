@@ -53,7 +53,7 @@ class AadhaarOtpBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -80,7 +80,7 @@ class AadhaarOtpBody extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -125,7 +125,7 @@ class AadhaarOtpBody extends StatelessWidget {
         textStyle: const TextStyle(
           color: AppColors.inputText,
           fontSize: 22,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       decoration: BoxDecoration(
@@ -150,7 +150,7 @@ class AadhaarOtpBody extends StatelessWidget {
         textStyle: const TextStyle(
           color: Colors.white,
           fontSize: 22,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       decoration: BoxDecoration(
@@ -222,7 +222,7 @@ class AadhaarOtpBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: AppColors.primaryPurple,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -234,7 +234,7 @@ class AadhaarOtpBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.primaryPurple,
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -284,7 +284,7 @@ class AadhaarOtpBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: Colors.white,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -377,7 +377,7 @@ class AadhaarOtpBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

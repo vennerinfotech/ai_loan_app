@@ -49,7 +49,7 @@ class MpinVerificationDialog extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),

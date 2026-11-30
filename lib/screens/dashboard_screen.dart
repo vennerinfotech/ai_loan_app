@@ -309,7 +309,7 @@ class DashboardScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.mpinAvatarText,
                               fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -323,7 +323,7 @@ class DashboardScreen extends StatelessWidget {
                                 textStyle: const TextStyle(
                                   color: AppColors.mpinAvatarText,
                                   fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             )
@@ -366,7 +366,7 @@ class DashboardScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -484,7 +484,7 @@ class DashboardScreen extends StatelessWidget {
                                     textStyle: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 30,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                       letterSpacing: -0.5,
                                     ),
                                   ),
@@ -519,7 +519,7 @@ class DashboardScreen extends StatelessWidget {
                                       textStyle: TextStyle(
                                         color: tagColor,
                                         fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -607,7 +607,7 @@ class DashboardScreen extends StatelessWidget {
                                       textStyle: TextStyle(
                                         color: AppColors.navy,
                                         fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -648,7 +648,7 @@ class DashboardScreen extends StatelessWidget {
                                 textStyle: TextStyle(
                                   color: Colors.white,
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -739,7 +739,7 @@ class DashboardScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -801,7 +801,7 @@ class DashboardScreen extends StatelessWidget {
                                   ? AppColors.successGreen
                                   : AppColors.primaryPurple,
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -840,7 +840,7 @@ class DashboardScreen extends StatelessWidget {
                                   : AppColors.textDarkSecondary,
                               fontSize: 10.5,
                               fontWeight: (isKycDone || isAadhaarDone)
-                                  ? FontWeight.w700
+                                  ? FontWeight.w600
                                   : FontWeight.w500,
                             ),
                           ),
@@ -878,7 +878,7 @@ class DashboardScreen extends StatelessWidget {
                                   : AppColors.textDarkSecondary,
                               fontSize: 10.5,
                               fontWeight: (isKycDone || isPanDone)
-                                  ? FontWeight.w700
+                                  ? FontWeight.w600
                                   : FontWeight.w500,
                             ),
                           ),
@@ -1027,7 +1027,7 @@ class DashboardScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: titleColor,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1066,7 +1066,7 @@ class DashboardScreen extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -1087,7 +1087,7 @@ class DashboardScreen extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1154,7 +1154,7 @@ class DashboardScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -1171,7 +1171,7 @@ class DashboardScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.primaryPurple,
                           fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -1277,7 +1277,7 @@ class DashboardScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1314,7 +1314,7 @@ class DashboardScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: _getStatusTextColor(statusText),
                           fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

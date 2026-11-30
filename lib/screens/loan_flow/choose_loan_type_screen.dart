@@ -67,7 +67,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.4,
                         ),
                       ),
@@ -259,7 +259,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: isSelected ? Colors.white : AppColors.textDark,
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     maxLines: 1,
@@ -409,7 +409,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
                               color: AppColors.indigo,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               fontSize: 15,
                               letterSpacing: 1.0,
                             ),
@@ -422,7 +422,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.indigo,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -439,7 +439,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.indigo,
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -503,7 +503,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                         textStyle: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

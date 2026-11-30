@@ -55,7 +55,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -125,7 +125,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -142,7 +142,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                     textStyle: TextStyle(
                       color: Colors.white,
                       fontSize: 29,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.12,
                       letterSpacing: -0.5,
                     ),
@@ -157,7 +157,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 29,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           height: 1.12,
                           letterSpacing: -0.5,
                         ),
@@ -169,7 +169,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.accentGold,
                           fontSize: 29,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           height: 1.12,
                         ),
                       ),
@@ -251,7 +251,7 @@ class LoginWithMobileScreen extends StatelessWidget {
         textStyle: const TextStyle(
           color: AppColors.inputText,
           fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
           decoration: TextDecoration.none,
         ),
@@ -282,7 +282,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.inputText,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -367,7 +367,7 @@ class LoginWithMobileScreen extends StatelessWidget {
                                   alpha: 0.7,
                                 ),
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.1,
                         ),
                       ),
@@ -408,7 +408,7 @@ class LoginWithMobileScreen extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.linkText,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

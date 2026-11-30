@@ -84,7 +84,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                             textStyle: TextStyle(
                               color: AppColors.textDark,
                               fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -192,7 +192,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                             textStyle: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -224,7 +224,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                     textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 30,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.6,
                     ),
                   ),
@@ -260,7 +260,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                             textStyle: const TextStyle(
                               color: Colors.white,
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -423,7 +423,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                 textStyle: TextStyle(
                   color: AppColors.textDark,
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -551,7 +551,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                                   ? AppColors.muted
                                   : AppColors.textDark,
                               fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -631,7 +631,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
           textStyle: TextStyle(
             color: textColor,
             fontSize: 11,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -697,7 +697,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

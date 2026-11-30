@@ -78,7 +78,7 @@ class LoanFlowHeaderWithStepper extends StatelessWidget {
               textStyle: const TextStyle(
                 color: AppColors.textDark,
                 fontSize: 14.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

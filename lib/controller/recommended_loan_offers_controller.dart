@@ -123,7 +123,7 @@ class RecommendedLoanOffersController extends GetxController {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -163,7 +163,7 @@ class RecommendedLoanOffersController extends GetxController {
                       textStyle: TextStyle(
                         color: Colors.white,
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,
                       ),
                     ),

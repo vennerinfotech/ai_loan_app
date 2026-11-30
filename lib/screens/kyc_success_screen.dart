@@ -204,7 +204,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
             textStyle: const TextStyle(
               color: AppColors.textDark,
               fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -237,7 +237,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -256,7 +256,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
                     textStyle: TextStyle(
                       color: AppColors.successGreen,
                       fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -322,7 +322,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
                     textStyle: TextStyle(
                       color: Colors.white,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -366,7 +366,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
                     textStyle: TextStyle(
                       color: AppColors.navy,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -492,7 +492,7 @@ class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
                           textStyle: TextStyle(
                             color: AppColors.navy,
                             fontSize: 27,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.5,
                           ),
                         ),

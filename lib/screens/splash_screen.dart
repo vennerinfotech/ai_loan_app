@@ -214,7 +214,7 @@ class SplashScreen extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(
                     color: AppColors.accentGold,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -226,7 +226,7 @@ class SplashScreen extends StatelessWidget {
             textStyle: TextStyle(
               color: AppColors.textPrimary,
               fontSize: titleFontSize,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.6,
             ),
           ),

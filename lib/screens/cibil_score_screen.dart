@@ -90,7 +90,7 @@ class CibilScoreScreen extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
               ),
             ),
@@ -179,7 +179,7 @@ class CibilScoreScreen extends StatelessWidget {
                 textStyle: TextStyle(
                   color: Colors.white,
                   fontSize: 26,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.4,
                 ),
               ),
@@ -276,7 +276,7 @@ class CibilScoreScreen extends StatelessWidget {
                                   textStyle: TextStyle(
                                     color: Colors.white,
                                     fontSize: scoreFontSize,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: -1.2,
                                     height: 1.0,
                                   ),
@@ -298,7 +298,7 @@ class CibilScoreScreen extends StatelessWidget {
                                     textStyle: const TextStyle(
                                       color: AppColors.navy,
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -391,7 +391,7 @@ class CibilScoreScreen extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -420,7 +420,7 @@ class CibilScoreScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -465,7 +465,7 @@ class CibilScoreScreen extends StatelessWidget {
                       textStyle: TextStyle(
                         color: Colors.white,
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

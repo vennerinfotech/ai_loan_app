@@ -145,7 +145,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
                       textStyle: const TextStyle(
                         color: AppColors.mpinAvatarText,
                         fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -175,7 +175,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
                     textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -332,7 +332,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
             textStyle: TextStyle(
               color: AppColors.primaryPurple,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

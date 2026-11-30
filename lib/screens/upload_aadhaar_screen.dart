@@ -55,7 +55,7 @@ class UploadAadhaarBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),
@@ -91,7 +91,7 @@ class UploadAadhaarBody extends StatelessWidget {
                             textStyle: TextStyle(
                               color: AppColors.navy,
                               fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -182,7 +182,7 @@ class UploadAadhaarBody extends StatelessWidget {
             textStyle: TextStyle(
               color: isSelected ? Colors.white : AppColors.navy,
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.25,
             ),
           ),
@@ -273,7 +273,7 @@ class UploadAadhaarBody extends StatelessWidget {
                               textStyle: const TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -384,7 +384,7 @@ class UploadAadhaarBody extends StatelessWidget {
                                 textStyle: TextStyle(
                                   color: AppColors.successGreen,
                                   fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -430,7 +430,7 @@ class UploadAadhaarBody extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -593,7 +593,7 @@ class UploadAadhaarBody extends StatelessWidget {
                               textStyle: const TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -658,7 +658,7 @@ class UploadAadhaarBody extends StatelessWidget {
                               textStyle: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -747,7 +747,7 @@ class UploadAadhaarBody extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -794,7 +794,7 @@ class UploadAadhaarBody extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -907,7 +907,7 @@ class UploadAadhaarBody extends StatelessWidget {
                               textStyle: TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),

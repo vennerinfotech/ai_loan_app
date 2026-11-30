@@ -51,7 +51,7 @@ class FeaturePlaceholderScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -89,7 +89,7 @@ class FeaturePlaceholderScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -155,7 +155,7 @@ class FeaturePlaceholderScreen extends StatelessWidget {
                                         textStyle: const TextStyle(
                                           color: AppColors.textDark,
                                           fontSize: 16,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
@@ -203,7 +203,7 @@ class FeaturePlaceholderScreen extends StatelessWidget {
                                 textStyle: TextStyle(
                                   color: Colors.white,
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

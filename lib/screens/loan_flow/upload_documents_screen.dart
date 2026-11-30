@@ -55,7 +55,7 @@ class UploadDocumentsBody extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 20,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -135,7 +135,7 @@ class UploadDocumentsBody extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.textDark,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -242,7 +242,7 @@ class UploadDocumentsBody extends StatelessWidget {
             textStyle: TextStyle(
               color: AppColors.textDark,
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -280,7 +280,7 @@ class UploadDocumentsBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: isSel ? Colors.white : AppColors.textDark,
                         fontSize: 12.5,
-                        fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -369,7 +369,7 @@ class UploadDocumentsBody extends StatelessWidget {
                 textStyle: TextStyle(
                   color: AppColors.textDark,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -468,7 +468,7 @@ class UploadDocumentsBody extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -574,7 +574,7 @@ class UploadDocumentsBody extends StatelessWidget {
                                 textStyle: TextStyle(
                                   color: Colors.white,
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -692,7 +692,7 @@ class UploadDocumentsBody extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -703,7 +703,7 @@ class UploadDocumentsBody extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.errorRed,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -837,7 +837,7 @@ class UploadDocumentsBody extends StatelessWidget {
                           textStyle: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

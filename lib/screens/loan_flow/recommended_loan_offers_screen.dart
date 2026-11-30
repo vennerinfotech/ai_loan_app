@@ -66,7 +66,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                                 textStyle: TextStyle(
                                   color: AppColors.textDark,
                                   fontSize: 17,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -100,7 +100,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                                       textStyle: TextStyle(
                                         color: AppColors.navy,
                                         fontSize: 13.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -133,7 +133,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                                       textStyle: TextStyle(
                                         color: Colors.white,
                                         fontSize: 13.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -231,7 +231,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Colors.white,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -280,7 +280,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: AppColors.textDark,
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -349,7 +349,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.navy,
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -368,7 +368,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -404,7 +404,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.amber,
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -441,7 +441,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   textStyle: TextStyle(
                     color: isSelected ? Colors.white : AppColors.textDark,
                     fontSize: 12.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
                   ),
                 ),
               ),
@@ -504,7 +504,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                         textStyle: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.5,
                         ),
                       ),
@@ -521,7 +521,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                       textStyle: const TextStyle(
                         color: AppColors.textDark,
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -553,7 +553,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.successGreen,
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -670,7 +670,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.successGreen,
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -712,7 +712,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                             textStyle: const TextStyle(
                               color: AppColors.warningAmber,
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -746,7 +746,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                         textStyle: TextStyle(
                           color: Colors.white,
                           fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -788,7 +788,7 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
             textStyle: const TextStyle(
               color: AppColors.textDark,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

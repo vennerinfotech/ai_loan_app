@@ -75,7 +75,7 @@ class KycHeaderWithStepper extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.textDark,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -192,7 +192,7 @@ class KycHeaderWithStepper extends StatelessWidget {
                     textStyle: const TextStyle(
                       color: AppColors.kycStepperActiveBadgeText,
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -205,7 +205,7 @@ class KycHeaderWithStepper extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.kycStepperActivePillText,
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -251,7 +251,7 @@ class KycHeaderWithStepper extends StatelessWidget {
                 textStyle: const TextStyle(
                   color: AppColors.textDark,
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -288,7 +288,7 @@ class KycHeaderWithStepper extends StatelessWidget {
                   textStyle: const TextStyle(
                     color: AppColors.kycStepperInactiveBadgeText,
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

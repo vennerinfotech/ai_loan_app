@@ -154,7 +154,7 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
                 textStyle: TextStyle(
                   color: Colors.white,
                   fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -282,7 +282,7 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
                 fontSize: 14.5,
                 fontWeight: status == _StepStatus.pending
                     ? FontWeight.w500
-                    : FontWeight.w700,
+                    : FontWeight.w600,
               ),
             ),
           ),

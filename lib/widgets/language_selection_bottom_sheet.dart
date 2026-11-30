@@ -81,7 +81,7 @@ class _LanguageSelectionBottomSheetState
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -185,7 +185,7 @@ class _LanguageSelectionBottomSheetState
                     textStyle: TextStyle(
                       color: Colors.white,
                       fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -246,7 +246,7 @@ class _LanguageSelectionBottomSheetState
                   textStyle: TextStyle(
                     color: isSelected ? Colors.white : AppColors.muted,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -264,7 +264,7 @@ class _LanguageSelectionBottomSheetState
                       textStyle: TextStyle(
                         color: isSelected ? AppColors.navy : AppColors.textDark,
                         fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

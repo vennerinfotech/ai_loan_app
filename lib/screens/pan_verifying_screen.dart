@@ -171,7 +171,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                         textStyle: TextStyle(
                           color: AppColors.textDark,
                           fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -227,7 +227,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                     textStyle: TextStyle(
                                       color: AppColors.muted,
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -301,7 +301,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                               textStyle: TextStyle(
                                                 color: Colors.white,
                                                 fontSize: 13,
-                                                fontWeight: FontWeight.w700,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                           ),
@@ -456,7 +456,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                     textStyle: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 44,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                       letterSpacing: -1.0,
                                     ),
                                   ),
@@ -467,7 +467,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                     textStyle: TextStyle(
                                       color: Colors.white,
                                       fontSize: 24,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -502,7 +502,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                   textStyle: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.4,
                   ),
                 ),
@@ -526,7 +526,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                       style: GoogleFonts.poppins(
                         textStyle: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -655,7 +655,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                 fontSize: 13.5,
                 fontWeight: status == _StepState.next
                     ? FontWeight.w500
-                    : FontWeight.w700,
+                    : FontWeight.w600,
               ),
             ),
           ),
@@ -728,7 +728,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
             textStyle: TextStyle(
               color: AppColors.amber,
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         );

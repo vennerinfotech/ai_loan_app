@@ -56,7 +56,7 @@ class PanNotVerifiedBody extends StatelessWidget {
                     textStyle: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 24,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -84,7 +84,7 @@ class PanNotVerifiedBody extends StatelessWidget {
                             style: GoogleFonts.poppins(
                               textStyle: const TextStyle(
                                 color: AppColors.textDark,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -157,7 +157,7 @@ class PanNotVerifiedBody extends StatelessWidget {
               textStyle: TextStyle(
                 color: AppColors.textDark,
                 fontSize: 14.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -230,7 +230,7 @@ class PanNotVerifiedBody extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Colors.white,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -267,7 +267,7 @@ class PanNotVerifiedBody extends StatelessWidget {
                       textStyle: TextStyle(
                         color: AppColors.primaryPurple,
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
