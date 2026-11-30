@@ -4,7 +4,6 @@ import '../theme/app_colors.dart';
 import '../models/active_application_model.dart';
 import '../controller/active_applications_controller.dart';
 import '../widgets/loan_application_detail_bottom_sheet.dart';
-import 'loan_flow/application_status_screen.dart';
 import 'loan_flow/choose_loan_type_screen.dart';
 
 /// Screen displaying the list of all active loan applications with progress and status tracking,
@@ -503,75 +502,35 @@ class ActiveApplicationsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // View detail button (opens bottom sheet)
-                    GestureDetector(
-                      onTap: () => LoanApplicationDetailBottomSheet.show(context, app),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPurple.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.visibility_outlined,
-                              size: 13,
-                              color: AppColors.primaryPurple,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'View detail',
-                              style: TextStyle(
-                                color: AppColors.primaryPurple,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                // View detail button (opens bottom sheet)
+                GestureDetector(
+                  onTap: () => LoanApplicationDetailBottomSheet.show(context, app),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryPurple.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(width: 4),
-                    GestureDetector(
-                      onTap: () => Get.to(
-                        () => const ApplicationStatusScreen(),
-                        transition: Transition.noTransition,
-                        duration: Duration.zero,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.line),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.visibility_outlined,
+                          size: 13,
+                          color: AppColors.primaryPurple,
                         ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Track',
-                              style: TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            SizedBox(width: 3),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 10,
-                              color: AppColors.textDark,
-                            ),
-                          ],
+                        SizedBox(width: 4),
+                        Text(
+                          'View detail',
+                          style: TextStyle(
+                            color: AppColors.primaryPurple,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
