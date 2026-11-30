@@ -1,6 +1,8 @@
 import '../../theme/app_colors.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../../controller/apply_loan_controller.dart';
 import 'apply_loan_flow_screen.dart';
 
@@ -113,10 +115,12 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                           const SizedBox(width: 6),
                           Text(
                             controller.selectedLoanType.value,
-                            style: const TextStyle(
-                              color: AppColors.indigo,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.indigo,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -125,13 +129,15 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                   ),
 
                   // Title
-                  const Text(
+                  Text(
                     'How much do you need?',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.4,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -169,12 +175,14 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Loan amount',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -186,13 +194,15 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       '₹',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.8,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.8,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -204,11 +214,13 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                         textInputAction: TextInputAction.done,
                         textAlign: TextAlign.center,
                         autofocus: true,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 34,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.8,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 34,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.8,
+                          ),
                         ),
                         decoration: const InputDecoration(
                           border: InputBorder.none,
@@ -265,7 +277,9 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                   onTap: () {
                     setState(() {
                       _isEditingAmount = true;
-                      _amountController.text = controller.loanAmount.value.toInt().toString();
+                      _amountController.text = controller.loanAmount.value
+                          .toInt()
+                          .toString();
                       _amountFocusNode.requestFocus();
                     });
                   },
@@ -274,12 +288,16 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                     children: [
                       Obx(
                         () => Text(
-                          controller.formatIndianCurrency(controller.loanAmount.value),
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 34,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.8,
+                          controller.formatIndianCurrency(
+                            controller.loanAmount.value,
+                          ),
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.8,
+                            ),
                           ),
                         ),
                       ),
@@ -317,7 +335,9 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                   innerColor: AppColors.navy,
                 ),
               ),
-              child: controller.maxLoanAmount.value > controller.minLoanAmount.value
+              child:
+                  controller.maxLoanAmount.value >
+                      controller.minLoanAmount.value
                   ? Slider(
                       value: controller.loanAmount.value.clamp(
                         controller.minLoanAmount.value,
@@ -356,19 +376,27 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    controller.formatIndianCurrency(controller.minLoanAmount.value),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    controller.formatIndianCurrency(
+                      controller.minLoanAmount.value,
+                    ),
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   Text(
-                    controller.formatIndianCurrency(controller.maxLoanAmount.value),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    controller.formatIndianCurrency(
+                      controller.maxLoanAmount.value,
+                    ),
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -395,7 +423,8 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
         final label = labels[index];
 
         return Obx(() {
-          final isSelected = (controller.loanAmount.value - amount).abs() < 1000;
+          final isSelected =
+              (controller.loanAmount.value - amount).abs() < 1000;
 
           return GestureDetector(
             onTap: () {
@@ -408,17 +437,17 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.navy
-                    : AppColors.canvas,
+                color: isSelected ? AppColors.navy : AppColors.canvas,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.textDark,
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.textDark,
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -428,7 +457,10 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
     );
   }
 
-  Widget _buildBottomButtons(BuildContext context, ApplyLoanController controller) {
+  Widget _buildBottomButtons(
+    BuildContext context,
+    ApplyLoanController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
       child: Row(
@@ -442,18 +474,17 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.line,
-                  width: 1.2,
-                ),
+                border: Border.all(color: AppColors.line, width: 1.2),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Back',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -476,15 +507,17 @@ class _LoanAmountTenureBodyState extends State<LoanAmountTenureBody> {
                   ),
                   elevation: 0,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Next step',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(width: 8),
@@ -519,7 +552,8 @@ class _DualColorThumbShape extends SliderComponentShape {
   });
 
   @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) => Size.fromRadius(radius);
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
+      Size.fromRadius(radius);
 
   @override
   void paint(

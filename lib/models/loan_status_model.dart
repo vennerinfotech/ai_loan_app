@@ -4,34 +4,33 @@ class LoanStatusModel {
   final LoanStatusUser? user;
   final LoanStatusVerification? verificationStatus;
 
-  LoanStatusModel({
-    this.user,
-    this.verificationStatus,
-  });
+  LoanStatusModel({this.user, this.verificationStatus});
 
   factory LoanStatusModel.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> data =
         (json['data'] != null && json['data'] is Map<String, dynamic>)
-            ? json['data'] as Map<String, dynamic>
-            : json;
+        ? json['data'] as Map<String, dynamic>
+        : json;
 
     return LoanStatusModel(
       user: data['user'] != null && data['user'] is Map<String, dynamic>
           ? LoanStatusUser.fromJson(data['user'] as Map<String, dynamic>)
           : null,
-      verificationStatus: data['verification_status'] != null &&
+      verificationStatus:
+          data['verification_status'] != null &&
               data['verification_status'] is Map<String, dynamic>
           ? LoanStatusVerification.fromJson(
-              data['verification_status'] as Map<String, dynamic>)
+              data['verification_status'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        if (user != null) 'user': user!.toJson(),
-        if (verificationStatus != null)
-          'verification_status': verificationStatus!.toJson(),
-      };
+    if (user != null) 'user': user!.toJson(),
+    if (verificationStatus != null)
+      'verification_status': verificationStatus!.toJson(),
+  };
 }
 
 class LoanStatusUser {
@@ -51,7 +50,9 @@ class LoanStatusUser {
 
   factory LoanStatusUser.fromJson(Map<String, dynamic> json) {
     return LoanStatusUser(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       name: json['name']?.toString(),
       phone: json['phone']?.toString(),
       currentStep: json['current_step'] is int
@@ -64,12 +65,12 @@ class LoanStatusUser {
   }
 
   Map<String, dynamic> toJson() => {
-        if (id != null) 'id': id,
-        if (name != null) 'name': name,
-        if (phone != null) 'phone': phone,
-        if (currentStep != null) 'current_step': currentStep,
-        if (loanAmount != null) 'loan_amount': loanAmount,
-      };
+    if (id != null) 'id': id,
+    if (name != null) 'name': name,
+    if (phone != null) 'phone': phone,
+    if (currentStep != null) 'current_step': currentStep,
+    if (loanAmount != null) 'loan_amount': loanAmount,
+  };
 }
 
 class LoanStatusVerification {
@@ -98,10 +99,10 @@ class LoanStatusVerification {
   }
 
   Map<String, dynamic> toJson() => {
-        ...rawStatus,
-        if (aadhaarVerified != null) 'aadhaar_verified': aadhaarVerified,
-        if (panVerified != null) 'pan_verified': panVerified,
-        if (businessProof != null) 'business_proof': businessProof,
-        if (salariedProof != null) 'salaried_proof': salariedProof,
-      };
+    ...rawStatus,
+    if (aadhaarVerified != null) 'aadhaar_verified': aadhaarVerified,
+    if (panVerified != null) 'pan_verified': panVerified,
+    if (businessProof != null) 'business_proof': businessProof,
+    if (salariedProof != null) 'salaried_proof': salariedProof,
+  };
 }

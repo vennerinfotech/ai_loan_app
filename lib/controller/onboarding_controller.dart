@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../screens/registration_screen.dart';
 import '../screens/login_with_mobile_screen.dart';
 
@@ -25,20 +26,17 @@ class OnboardingController extends GetxController
     OnboardingPageData(
       titlePrefix: 'Meet every need with\n',
       titleHighlight: 'quick loans.',
-      description:
-          'Free CIBIL score, AI-powered eligibility and a fully digital application — all in one place.',
+      description: 'Free CIBIL score, AI-powered eligibility and a fully digital application — all in one place.',
     ),
     OnboardingPageData(
       titlePrefix: 'Instant approval in\n',
       titleHighlight: 'under 3 minutes.',
-      description:
-          'Fast-track your dreams with paperless verification and immediate disbursement directly to your account.',
+      description: 'Fast-track your dreams with paperless verification and immediate disbursement directly to your account.',
     ),
     OnboardingPageData(
       titlePrefix: 'Transparent rates with\n',
       titleHighlight: 'zero hidden fees.',
-      description:
-          'Flexible repayment tenures, lowest interest rates, and bank-grade data security at every step.',
+      description: 'Flexible repayment tenures, lowest interest rates, and bank-grade data security at every step.',
     ),
   ];
 

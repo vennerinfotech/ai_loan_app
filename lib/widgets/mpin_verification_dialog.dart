@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 
 /// Clean modal dialog shown during MPIN verification.
@@ -14,9 +15,7 @@ class MpinVerificationDialog extends StatelessWidget {
       child: Dialog(
         backgroundColor: Colors.white,
         elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         insetPadding: const EdgeInsets.symmetric(horizontal: 40),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -44,24 +43,28 @@ class MpinVerificationDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Verifying MPIN...',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Authenticating your credentials, please wait...',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],

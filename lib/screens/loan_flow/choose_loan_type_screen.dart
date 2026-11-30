@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../theme/app_colors.dart';
+
 import 'package:get/get.dart';
 import 'package:dotted_border/dotted_border.dart';
+
 import '../../controller/apply_loan_controller.dart';
 import 'apply_loan_flow_screen.dart';
 
@@ -34,7 +37,8 @@ class ChooseLoanTypeBody extends StatelessWidget {
     final scrollController = ScrollController();
 
     return Obx(() {
-      final isLoading = controller.isLoadingLoanTypes.value &&
+      final isLoading =
+          controller.isLoadingLoanTypes.value &&
           controller.loanTypesData.value == null;
 
       return Skeletonizer(
@@ -49,28 +53,34 @@ class ChooseLoanTypeBody extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 controller: scrollController,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Heading & Subtitle
-                    const Text(
+                    Text(
                       'What\'s the loan for?',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Pick one — you can change it later.',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -82,7 +92,10 @@ class ChooseLoanTypeBody extends StatelessWidget {
                     // "••• Other loans" Section (Expands with remaining loan types from API)
                     if (!isLoading)
                       _buildOtherLoansSection(
-                          controller, context, scrollController),
+                        controller,
+                        context,
+                        scrollController,
+                      ),
                     const SizedBox(height: 12),
                   ],
                 ),
@@ -129,11 +142,13 @@ class ChooseLoanTypeBody extends StatelessWidget {
                     child: useApi
                         ? _buildLoanCard(
                             controller: controller,
-                            title: apiTypes[i + 1].label ??
+                            title:
+                                apiTypes[i + 1].label ??
                                 apiTypes[i + 1].value ??
                                 '',
                             subtitle: apiTypes[i + 1].description ?? '',
-                            iconKey: apiTypes[i + 1].icon ??
+                            iconKey:
+                                apiTypes[i + 1].icon ??
                                 apiTypes[i + 1].value ??
                                 '',
                           )
@@ -162,7 +177,8 @@ class ChooseLoanTypeBody extends StatelessWidget {
     required String iconKey,
   }) {
     return Obx(() {
-      final isSelected = controller.selectedLoanType.value.trim().isNotEmpty &&
+      final isSelected =
+          controller.selectedLoanType.value.trim().isNotEmpty &&
           controller.selectedLoanType.value.toLowerCase().trim() ==
               title.toLowerCase().trim();
 
@@ -176,9 +192,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
             color: isSelected ? AppColors.navy : Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected
-                  ? AppColors.navy
-                  : AppColors.line,
+              color: isSelected ? AppColors.navy : AppColors.line,
               width: 1.4,
             ),
             boxShadow: [
@@ -212,9 +226,7 @@ class ChooseLoanTypeBody extends StatelessWidget {
                       child: Icon(
                         controller.getIconForLoanType(iconKey),
                         size: 19,
-                        color: isSelected
-                            ? Colors.white
-                            : AppColors.indigo,
+                        color: isSelected ? Colors.white : AppColors.indigo,
                       ),
                     ),
                   ),
@@ -243,10 +255,12 @@ class ChooseLoanTypeBody extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textDark,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.textDark,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -254,13 +268,15 @@ class ChooseLoanTypeBody extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      color: isSelected
-                          ? AppColors.textSecondary2
-                          : AppColors.muted,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w400,
-                      height: 1.25,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSelected
+                            ? AppColors.textSecondary2
+                            : AppColors.muted,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1.25,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -283,8 +299,9 @@ class ChooseLoanTypeBody extends StatelessWidget {
       final isExpanded = controller.isOtherLoansExpanded.value;
       final apiOthers = controller.apiOtherLoanTypes;
       final useApi = apiOthers.isNotEmpty;
-      final otherCount =
-          useApi ? apiOthers.length : controller.otherLoanTypes.length;
+      final otherCount = useApi
+          ? apiOthers.length
+          : controller.otherLoanTypes.length;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,11 +317,13 @@ class ChooseLoanTypeBody extends StatelessWidget {
                         child: useApi
                             ? _buildLoanCard(
                                 controller: controller,
-                                title: apiOthers[i].label ??
+                                title:
+                                    apiOthers[i].label ??
                                     apiOthers[i].value ??
                                     '',
                                 subtitle: apiOthers[i].description ?? '',
-                                iconKey: apiOthers[i].icon ??
+                                iconKey:
+                                    apiOthers[i].icon ??
                                     apiOthers[i].value ??
                                     '',
                               )
@@ -321,19 +340,19 @@ class ChooseLoanTypeBody extends StatelessWidget {
                           child: useApi
                               ? _buildLoanCard(
                                   controller: controller,
-                                  title: apiOthers[i + 1].label ??
+                                  title:
+                                      apiOthers[i + 1].label ??
                                       apiOthers[i + 1].value ??
                                       '',
-                                  subtitle:
-                                      apiOthers[i + 1].description ?? '',
-                                  iconKey: apiOthers[i + 1].icon ??
+                                  subtitle: apiOthers[i + 1].description ?? '',
+                                  iconKey:
+                                      apiOthers[i + 1].icon ??
                                       apiOthers[i + 1].value ??
                                       '',
                                 )
                               : _buildLoanCard(
                                   controller: controller,
-                                  title:
-                                      controller.otherLoanTypes[i + 1].title,
+                                  title: controller.otherLoanTypes[i + 1].title,
                                   subtitle:
                                       controller.otherLoanTypes[i + 1].subtitle,
                                   iconKey:
@@ -385,22 +404,26 @@ class ChooseLoanTypeBody extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (!isExpanded) ...[
-                        const Text(
+                        Text(
                           '•••',
-                          style: TextStyle(
-                            color: AppColors.indigo,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 15,
-                            letterSpacing: 1.0,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.indigo,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              letterSpacing: 1.0,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Other loans',
-                          style: TextStyle(
-                            color: AppColors.indigo,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.indigo,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ] else ...[
@@ -410,12 +433,14 @@ class ChooseLoanTypeBody extends StatelessWidget {
                           size: 20,
                         ),
                         const SizedBox(width: 6),
-                        const Text(
+                        Text(
                           'Show fewer loans',
-                          style: TextStyle(
-                            color: AppColors.indigo,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.indigo,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -430,15 +455,18 @@ class ChooseLoanTypeBody extends StatelessWidget {
     });
   }
 
-  Widget _buildBottomCta(ApplyLoanController controller,
-      {bool isLoading = false}) {
+  Widget _buildBottomCta(
+    ApplyLoanController controller, {
+    bool isLoading = false,
+  }) {
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
         child: Obx(() {
-          final hasSelection =
-              controller.selectedLoanType.value.trim().isNotEmpty;
+          final hasSelection = controller.selectedLoanType.value
+              .trim()
+              .isNotEmpty;
           final loanType = controller.selectedLoanType.value;
 
           return Skeleton.replace(
@@ -450,42 +478,45 @@ class ChooseLoanTypeBody extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               height: 52,
-            child: ElevatedButton(
-              onPressed: (isLoading || !hasSelection)
-                  ? null
-                  : () {
-                      controller.goToStep(2);
-                    },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.navy,
-                disabledBackgroundColor:
-                    AppColors.navy.withValues(alpha: 0.4),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+              child: ElevatedButton(
+                onPressed: (isLoading || !hasSelection)
+                    ? null
+                    : () {
+                        controller.goToStep(2);
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.navy,
+                  disabledBackgroundColor: AppColors.navy.withValues(
+                    alpha: 0.4,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
                 ),
-                elevation: 0,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    hasSelection ? 'Continue with  $loanType' : 'Continue',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      hasSelection ? 'Continue with  $loanType' : 'Continue',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: AppColors.amber,
-                    size: 18,
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.amber,
+                      size: 18,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
           );
         }),
       ),

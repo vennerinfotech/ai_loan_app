@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/kyc_flow_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -22,10 +23,7 @@ import 'credit_check_screen.dart';
 class KycFlowScreen extends StatelessWidget {
   final KycSubStep initialStep;
 
-  const KycFlowScreen({
-    super.key,
-    this.initialStep = KycSubStep.aadhaarInput,
-  });
+  const KycFlowScreen({super.key, this.initialStep = KycSubStep.aadhaarInput});
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +49,8 @@ class KycFlowScreen extends StatelessWidget {
             children: [
               // 1. TOP HEADER SECTION (Back, Title, Help, Stepper) - Hidden on KYC success screen
               Obx(() {
-                if (controller.currentSubStep.value == KycSubStep.nextStepPlaceholder) {
+                if (controller.currentSubStep.value ==
+                    KycSubStep.nextStepPlaceholder) {
                   return const SizedBox.shrink();
                 }
                 return Column(

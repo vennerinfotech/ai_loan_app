@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -6,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
 import '../theme/app_colors.dart';
 
 /// Data container for generating the Official CIBIL Bureau Report PDF
@@ -34,9 +36,10 @@ class CibilReportData {
     this.score = 793,
     String? referenceId,
     DateTime? generatedDate,
-  })  : referenceId = referenceId ??
-            'CIB-${panNumber.isNotEmpty ? panNumber.toUpperCase() : "REPORT"}${DateTime.now().millisecondsSinceEpoch.toRadixString(16).toUpperCase().padLeft(6, "0").substring(0, 6)}',
-        generatedDate = generatedDate ?? DateTime.now();
+  }) : referenceId =
+           referenceId ??
+           'CIB-${panNumber.isNotEmpty ? panNumber.toUpperCase() : "REPORT"}${DateTime.now().millisecondsSinceEpoch.toRadixString(16).toUpperCase().padLeft(6, "0").substring(0, 6)}',
+       generatedDate = generatedDate ?? DateTime.now();
 }
 
 /// Service that creates a pixel-perfect CIBIL Bureau Report PDF
@@ -46,8 +49,8 @@ class CibilReportPdfService {
   static Future<Uint8List> generatePdf(CibilReportData data) async {
     final pdf = pw.Document();
 
-    final dateFormatted =
-        DateFormat('dd MMM, yyyy HH:mm a').format(data.generatedDate);
+    final dateFormatted = DateFormat('dd MMM, yyyy HH:mm a')
+        .format(data.generatedDate);
 
     // Score rating & status text
     final String scoreRating;
@@ -158,7 +161,9 @@ class CibilReportPdfService {
                           _buildMetaRow('Reference ID: ', data.referenceId),
                           pw.SizedBox(height: 2),
                           _buildMetaRow(
-                              'Data Source: ', 'Verified Bureau Database'),
+                            'Data Source: ',
+                            'Verified Bureau Database',
+                          ),
                         ],
                       ),
                     ],
@@ -177,17 +182,21 @@ class CibilReportPdfService {
                     padding: const pw.EdgeInsets.all(10),
                     decoration: pw.BoxDecoration(
                       border: pw.Border.all(color: borderGrey, width: 1),
-                      borderRadius:
-                          const pw.BorderRadius.all(pw.Radius.circular(8)),
+                      borderRadius: const pw.BorderRadius.all(
+                        pw.Radius.circular(8),
+                      ),
                     ),
                     child: pw.Container(
                       width: double.infinity,
                       padding: const pw.EdgeInsets.symmetric(
-                          vertical: 14, horizontal: 16),
+                        vertical: 14,
+                        horizontal: 16,
+                      ),
                       decoration: pw.BoxDecoration(
                         color: cardBgGrey,
-                        borderRadius:
-                            const pw.BorderRadius.all(pw.Radius.circular(6)),
+                        borderRadius: const pw.BorderRadius.all(
+                          pw.Radius.circular(6),
+                        ),
                       ),
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.center,
@@ -240,8 +249,9 @@ class CibilReportPdfService {
                     width: double.infinity,
                     decoration: pw.BoxDecoration(
                       border: pw.Border.all(color: borderGrey, width: 1),
-                      borderRadius:
-                          const pw.BorderRadius.all(pw.Radius.circular(8)),
+                      borderRadius: const pw.BorderRadius.all(
+                        pw.Radius.circular(8),
+                      ),
                     ),
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -273,8 +283,11 @@ class CibilReportPdfService {
                         ),
                         _buildInfoRow('Contact Number', data.contactNumber),
                         _buildInfoRow('Email Address', data.email),
-                        _buildInfoRow('Registered Address', data.registeredAddress,
-                            isLast: true),
+                        _buildInfoRow(
+                          'Registered Address',
+                          data.registeredAddress,
+                          isLast: true,
+                        ),
                       ],
                     ),
                   ),
@@ -287,8 +300,9 @@ class CibilReportPdfService {
                     padding: const pw.EdgeInsets.fromLTRB(14, 10, 14, 12),
                     decoration: pw.BoxDecoration(
                       border: pw.Border.all(color: borderGrey, width: 1),
-                      borderRadius:
-                          const pw.BorderRadius.all(pw.Radius.circular(8)),
+                      borderRadius: const pw.BorderRadius.all(
+                        pw.Radius.circular(8),
+                      ),
                     ),
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -308,20 +322,17 @@ class CibilReportPdfService {
                         ),
                         _buildComplianceParagraph(
                           title: 'Strictly Confidential: ',
-                          body:
-                              'This report is generated secure servers and is intended solely for the use of the individual to whom it pertains. Access to this report is logged and monitored.',
+                          body: 'This report is generated secure servers and is intended solely for the use of the individual to whom it pertains. Access to this report is logged and monitored.',
                         ),
                         pw.SizedBox(height: 6),
                         _buildComplianceParagraph(
                           title: 'Government Compliance: ',
-                          body:
-                              'This credit report is generated in accordance with the Credit Information Companies (Regulation) Act, 2005 and RBI guidelines. The data presented is aggregated from certified member institutions.',
+                          body: 'This credit report is generated in accordance with the Credit Information Companies (Regulation) Act, 2005 and RBI guidelines. The data presented is aggregated from certified member institutions.',
                         ),
                         pw.SizedBox(height: 6),
                         _buildComplianceParagraph(
                           title: 'Disclaimer: ',
-                          body:
-                              'The score provided is an estimate based on available data. Actual eligibility for loans or credit cards depends on the internal policies of the lending institution.',
+                          body: 'The score provided is an estimate based on available data. Actual eligibility for loans or credit cards depends on the internal policies of the lending institution.',
                         ),
                       ],
                     ),
@@ -356,12 +367,12 @@ class CibilReportPdfService {
   }
 
   /// Triggers native "Save As" location dialog and saves the report
-  static Future<bool> saveOrDownloadPdf({
-    required CibilReportData data,
-  }) async {
+  static Future<bool> saveOrDownloadPdf({required CibilReportData data}) async {
     try {
       final bytes = await generatePdf(data);
-      final safePan = data.panNumber.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+      final safePan = data.panNumber
+          .replaceAll(RegExp(r'\s+'), '')
+          .toUpperCase();
       final defaultFileName =
           'Official_CIBIL_Report_${safePan.isNotEmpty ? safePan : "AMNPG7909B"}.pdf';
 
@@ -442,10 +453,7 @@ class CibilReportPdfService {
           ),
           pw.TextSpan(
             text: value,
-            style: pw.TextStyle(
-              fontSize: 8,
-              color: PdfColor.fromHex('555555'),
-            ),
+            style: pw.TextStyle(fontSize: 8, color: PdfColor.fromHex('555555')),
           ),
         ],
       ),
@@ -467,9 +475,7 @@ class CibilReportPdfService {
         color: rowBg,
         border: isLast
             ? null
-            : pw.Border(
-                bottom: pw.BorderSide(color: borderGrey, width: 0.8),
-              ),
+            : pw.Border(bottom: pw.BorderSide(color: borderGrey, width: 0.8)),
       ),
       padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 6.5),
       child: pw.Row(

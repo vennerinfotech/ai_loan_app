@@ -18,13 +18,17 @@ class CoApplicantFormOptionsResponseModel {
     this.errors,
   });
 
-  factory CoApplicantFormOptionsResponseModel.fromJson(Map<String, dynamic> json) {
+  factory CoApplicantFormOptionsResponseModel.fromJson(
+    Map<String, dynamic> json,
+  ) {
     return CoApplicantFormOptionsResponseModel(
       success: json['success'] as bool?,
       statusCode: json['status_code'] as int?,
       message: json['message']?.toString(),
       data: json['data'] != null && json['data'] is Map<String, dynamic>
-          ? CoApplicantFormOptionsData.fromJson(json['data'] as Map<String, dynamic>)
+          ? CoApplicantFormOptionsData.fromJson(
+              json['data'] as Map<String, dynamic>,
+            )
           : null,
       errors: json['errors'],
     );
@@ -44,16 +48,27 @@ class CoApplicantFormOptionsData {
 
   factory CoApplicantFormOptionsData.fromJson(Map<String, dynamic> json) {
     return CoApplicantFormOptionsData(
-      addForm: (json['add_form'] as List<dynamic>?)
-              ?.map((e) => CoApplicantFormField.fromJson(e as Map<String, dynamic>))
+      addForm:
+          (json['add_form'] as List<dynamic>?)
+              ?.map(
+                (e) => CoApplicantFormField.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
-      detailSections: (json['detail_sections'] as List<dynamic>?)
-              ?.map((e) => CoApplicantDetailSection.fromJson(e as Map<String, dynamic>))
+      detailSections:
+          (json['detail_sections'] as List<dynamic>?)
+              ?.map(
+                (e) => CoApplicantDetailSection.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           [],
-      documents: json['documents'] != null && json['documents'] is Map<String, dynamic>
-          ? CoApplicantDocumentsConfig.fromJson(json['documents'] as Map<String, dynamic>)
+      documents:
+          json['documents'] != null && json['documents'] is Map<String, dynamic>
+          ? CoApplicantDocumentsConfig.fromJson(
+              json['documents'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -90,7 +105,10 @@ class CoApplicantFormField {
     final Map<String, List<String>> optionsByType = {};
     if (json['options_by_applicant_type'] != null &&
         json['options_by_applicant_type'] is Map<String, dynamic>) {
-      (json['options_by_applicant_type'] as Map<String, dynamic>).forEach((key, val) {
+      (json['options_by_applicant_type'] as Map<String, dynamic>).forEach((
+        key,
+        val,
+      ) {
         if (val is List) {
           optionsByType[key] = val.map((e) => e.toString()).toList();
         }
@@ -103,9 +121,15 @@ class CoApplicantFormField {
       type: json['type']?.toString(),
       required: json['required'] as bool?,
       alias: json['alias']?.toString(),
-      max: json['max'] is int ? json['max'] as int : int.tryParse(json['max']?.toString() ?? ''),
+      max: json['max'] is int
+          ? json['max'] as int
+          : int.tryParse(json['max']?.toString() ?? ''),
       pattern: json['pattern']?.toString(),
-      options: (json['options'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      options:
+          (json['options'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       defaultValue: json['default']?.toString(),
       dependsOn: json['depends_on']?.toString(),
       optionsByApplicantType: optionsByType,
@@ -130,9 +154,17 @@ class CoApplicantDetailSection {
     return CoApplicantDetailSection(
       key: json['key']?.toString(),
       title: json['title']?.toString(),
-      showFor: (json['show_for'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      fields: (json['fields'] as List<dynamic>?)
-              ?.map((e) => CoApplicantDetailField.fromJson(e as Map<String, dynamic>))
+      showFor:
+          (json['show_for'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      fields:
+          (json['fields'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    CoApplicantDetailField.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
     );
@@ -177,12 +209,20 @@ class CoApplicantDetailField {
       alias: json['alias']?.toString(),
       pattern: json['pattern']?.toString(),
       format: json['format']?.toString(),
-      options: (json['options'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      options:
+          (json['options'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       min: json['min'] as num?,
       max: json['max'] as num?,
       showWhen: json['show_when'] as Map<String, dynamic>?,
-      itemFields: (json['item_fields'] as List<dynamic>?)
-              ?.map((e) => CoApplicantDetailField.fromJson(e as Map<String, dynamic>))
+      itemFields:
+          (json['item_fields'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    CoApplicantDetailField.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
     );
@@ -214,29 +254,57 @@ class CoApplicantDocumentsConfig {
 
   factory CoApplicantDocumentsConfig.fromJson(Map<String, dynamic> json) {
     // Parse list of documents for default / requested employment type
-    final List<CoAppDocumentItem> docList = (json['list'] as List<dynamic>?)
-            ?.map((e) => CoAppDocumentItem.fromJson(Map<String, dynamic>.from(e as Map)))
+    final List<CoAppDocumentItem> docList =
+        (json['list'] as List<dynamic>?)
+            ?.map(
+              (e) => CoAppDocumentItem.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
             .toList() ??
         [];
 
     // Parse by_employment_type mapping (Salaried, Self-Employed, Freelancer, Pensioner, Housewife, Retired, Others, etc.)
     final Map<String, List<CoAppDocumentItem>> byEmp = {};
-    if (json['by_employment_type'] != null && json['by_employment_type'] is Map) {
+    if (json['by_employment_type'] != null &&
+        json['by_employment_type'] is Map) {
       (json['by_employment_type'] as Map).forEach((key, val) {
         if (val is List) {
           byEmp[key.toString()] = val
-              .map((e) => CoAppDocumentItem.fromJson(Map<String, dynamic>.from(e as Map)))
+              .map(
+                (e) => CoAppDocumentItem.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
               .toList();
         }
       });
     }
 
     return CoApplicantDocumentsConfig(
-      acceptedFormats: (json['accepted_formats'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      profileImageFormats: (json['profile_image_formats'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      aadhaarCombinedFormats: (json['aadhaar_combined_formats'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      maxSizeMb: json['max_size_mb'] is int ? json['max_size_mb'] as int : int.tryParse(json['max_size_mb']?.toString() ?? ''),
-      multiFileKeys: (json['multi_file_keys'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      acceptedFormats:
+          (json['accepted_formats'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      profileImageFormats:
+          (json['profile_image_formats'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      aadhaarCombinedFormats:
+          (json['aadhaar_combined_formats'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      maxSizeMb: json['max_size_mb'] is int
+          ? json['max_size_mb'] as int
+          : int.tryParse(json['max_size_mb']?.toString() ?? ''),
+      multiFileKeys:
+          (json['multi_file_keys'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       note: json['note']?.toString(),
       employmentType: json['employment_type']?.toString(),
       list: docList,

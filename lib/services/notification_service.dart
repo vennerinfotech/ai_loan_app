@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+
 import '../firebase_options.dart';
 import 'api_service.dart';
 import 'session_manager.dart';
@@ -31,8 +33,8 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
-  static const AndroidNotificationChannel _highImportanceChannel =
-      AndroidNotificationChannel(
+  static const AndroidNotificationChannel
+  _highImportanceChannel = AndroidNotificationChannel(
     'high_importance_channel',
     'Loan Updates & Notifications',
     description:
@@ -54,8 +56,9 @@ class NotificationService {
     debugPrint('FCM Authorization status: ${settings.authorizationStatus}');
 
     // 2. Setup Local Notifications for Foreground display
-    const androidInitSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInitSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const darwinInitSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -85,7 +88,8 @@ class NotificationService {
     if (Platform.isAndroid) {
       final androidPlugin = _localNotifications
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await androidPlugin?.createNotificationChannel(_highImportanceChannel);
     }
 
@@ -114,14 +118,18 @@ class NotificationService {
 
     // 8. Background tap listener (App running in background)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      debugPrint('--> [FCM Notification Clicked (Background)]: ${message.data}');
+      debugPrint(
+        '--> [FCM Notification Clicked (Background)]: ${message.data}',
+      );
       _handleNotificationRoute(message.data);
     });
 
     // 9. Terminated tap listener (App was closed completely)
     final initialMessage = await _fcm.getInitialMessage();
     if (initialMessage != null) {
-      debugPrint('--> [FCM Notification Clicked (Terminated)]: ${initialMessage.data}');
+      debugPrint(
+        '--> [FCM Notification Clicked (Terminated)]: ${initialMessage.data}',
+      );
       Future.delayed(const Duration(milliseconds: 600), () {
         _handleNotificationRoute(initialMessage.data);
       });
@@ -139,7 +147,9 @@ class NotificationService {
       try {
         // ignore: deprecated_member_use
         await _fcm.deleteToken();
-        debugPrint('FCM token deleted from device because notifications were disabled.');
+        debugPrint(
+          'FCM token deleted from device because notifications were disabled.',
+        );
       } catch (e) {
         debugPrint('Error deleting FCM token: $e');
       }
@@ -171,7 +181,9 @@ class NotificationService {
             deviceType: deviceType,
           );
           final model = FcmTokenResponseModel.fromJson(res);
-          debugPrint('FCM Token sync status: ${model.message}, user_id: ${model.data?.userId}');
+          debugPrint(
+            'FCM Token sync status: ${model.message}, user_id: ${model.data?.userId}',
+          );
         }
       }
       return token;
@@ -185,15 +197,22 @@ class NotificationService {
   Future<void> _showForegroundNotification(RemoteMessage message) async {
     final isEnabled = await SessionManager.isNotificationsEnabled();
     if (!isEnabled) {
-      debugPrint('Muting foreground notification because notifications are disabled.');
+      debugPrint(
+        'Muting foreground notification because notifications are disabled.',
+      );
       return;
     }
 
     final notification = message.notification;
     final android = message.notification?.android;
 
-    final title = notification?.title ?? message.data['title'] ?? 'Notification';
-    final body = notification?.body ?? message.data['body'] ?? message.data['message'] ?? '';
+    final title =
+        notification?.title ?? message.data['title'] ?? 'Notification';
+    final body =
+        notification?.body ??
+        message.data['body'] ??
+        message.data['message'] ??
+        '';
 
     final androidDetails = AndroidNotificationDetails(
       _highImportanceChannel.id,
@@ -227,13 +246,19 @@ class NotificationService {
 
   /// Route user to relevant screen on notification tap
   void _handleNotificationRoute(Map<String, dynamic> data) {
-    final type = (data['type'] ?? data['screen'] ?? '').toString().toLowerCase();
+    final type = (data['type'] ?? data['screen'] ?? '')
+        .toString()
+        .toLowerCase();
 
     debugPrint('Navigating based on notification type: $type');
 
-    if (type.contains('loan') || type.contains('offer') || type.contains('application')) {
+    if (type.contains('loan') ||
+        type.contains('offer') ||
+        type.contains('application')) {
       Get.to(() => const RecommendedLoanOffersScreen());
-    } else if (type.contains('document') || type.contains('wallet') || type.contains('kyc')) {
+    } else if (type.contains('document') ||
+        type.contains('wallet') ||
+        type.contains('kyc')) {
       Get.to(() => const DocumentWalletScreen());
     } else if (type.contains('co_applicant') || type.contains('applicant')) {
       Get.to(() => const ApplicantDetailsScreen());

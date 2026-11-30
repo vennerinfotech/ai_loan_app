@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../screens/reset_mpin_screen.dart';
 import '../screens/main_nav_screen.dart';
@@ -8,10 +10,7 @@ import '../services/session_manager.dart';
 import '../services/api_service.dart';
 import '../models/auth_response_model.dart';
 
-enum OtpVerificationType {
-  forgotMpin,
-  loginWithMobile,
-}
+enum OtpVerificationType { forgotMpin, loginWithMobile }
 
 /// Reusable GetX controller for OTP Verification across both
 /// "Forgot MPIN" and "Login with Mobile" flows.
@@ -97,8 +96,10 @@ class OtpVerificationController extends GetxController {
 
   void deleteOtpDigit() {
     if (otpController.text.isNotEmpty) {
-      otpController.text =
-          otpController.text.substring(0, otpController.text.length - 1);
+      otpController.text = otpController.text.substring(
+        0,
+        otpController.text.length - 1,
+      );
       otpCode.value = otpController.text;
     }
   }
@@ -112,7 +113,8 @@ class OtpVerificationController extends GetxController {
         final response = await ApiService.forgotMpinResend(phone: phoneNumber);
         isResending.value = false;
 
-        final isSuccess = response['success'] == true ||
+        final isSuccess =
+            response['success'] == true ||
             response['status_code'] == 200 ||
             response['status_code'] == 201;
 
@@ -193,7 +195,8 @@ class OtpVerificationController extends GetxController {
         );
         isVerifying.value = false;
 
-        final isSuccess = response['success'] == true ||
+        final isSuccess =
+            response['success'] == true ||
             response['status_code'] == 200 ||
             response['status_code'] == 201;
 
@@ -211,10 +214,9 @@ class OtpVerificationController extends GetxController {
             duration: const Duration(seconds: 2),
           );
 
-          Get.off(() => ResetMpinScreen(
-                phoneNumber: phoneNumber,
-                otp: enteredOtp,
-              ));
+          Get.off(
+            () => ResetMpinScreen(phoneNumber: phoneNumber, otp: enteredOtp),
+          );
         } else {
           final errorMsg = ApiService.getErrorMessage(response);
           debugPrint('Forgot MPIN Verify Error: $errorMsg');

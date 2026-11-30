@@ -24,7 +24,9 @@ class StoreLoanAmountResponseModel {
           : int.tryParse(json['status_code']?.toString() ?? ''),
       message: json['message']?.toString(),
       data: json['data'] != null && json['data'] is Map
-          ? StoreLoanAmountData.fromJson(Map<String, dynamic>.from(json['data']))
+          ? StoreLoanAmountData.fromJson(
+              Map<String, dynamic>.from(json['data']),
+            )
           : null,
       errors: json['errors'],
     );
@@ -93,24 +95,42 @@ class StoreLoanAmountData {
           : int.tryParse(json['current_step']?.toString() ?? ''),
       isVehicleLoan: json['is_vehicle_loan'] is bool
           ? json['is_vehicle_loan']
-          : (json['is_vehicle_loan']?.toString() == 'true' || json['is_vehicle_loan'] == 1),
+          : (json['is_vehicle_loan']?.toString() == 'true' ||
+                json['is_vehicle_loan'] == 1),
       hasPropertyDocuments: json['has_property_documents'] is bool
           ? json['has_property_documents']
-          : (json['has_property_documents']?.toString() == 'true' || json['has_property_documents'] == 1),
-      formSections: (json['form_sections'] as List?)
-              ?.map((item) => FormSectionItem.fromJson(Map<String, dynamic>.from(item)))
+          : (json['has_property_documents']?.toString() == 'true' ||
+                json['has_property_documents'] == 1),
+      formSections:
+          (json['form_sections'] as List?)
+              ?.map(
+                (item) =>
+                    FormSectionItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
-      employmentDetailFields: (json['employment_detail_fields'] as List?)
-              ?.map((item) => DetailFieldItem.fromJson(Map<String, dynamic>.from(item)))
+      employmentDetailFields:
+          (json['employment_detail_fields'] as List?)
+              ?.map(
+                (item) =>
+                    DetailFieldItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
-      salaryModes: (json['salary_modes'] as List?)
-              ?.map((item) => SalaryModeItem.fromJson(Map<String, dynamic>.from(item)))
+      salaryModes:
+          (json['salary_modes'] as List?)
+              ?.map(
+                (item) =>
+                    SalaryModeItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
-      documents: (json['documents'] as List?)
-              ?.map((item) => LoanDocumentItem.fromJson(Map<String, dynamic>.from(item)))
+      documents:
+          (json['documents'] as List?)
+              ?.map(
+                (item) =>
+                    LoanDocumentItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
       summary: json['summary'] != null && json['summary'] is Map
@@ -132,9 +152,12 @@ class StoreLoanAmountData {
       if (businessEntity != null) 'business_entity': businessEntity,
       if (currentStep != null) 'current_step': currentStep,
       if (isVehicleLoan != null) 'is_vehicle_loan': isVehicleLoan,
-      if (hasPropertyDocuments != null) 'has_property_documents': hasPropertyDocuments,
+      if (hasPropertyDocuments != null)
+        'has_property_documents': hasPropertyDocuments,
       'form_sections': formSections.map((e) => e.toJson()).toList(),
-      'employment_detail_fields': employmentDetailFields.map((e) => e.toJson()).toList(),
+      'employment_detail_fields': employmentDetailFields
+          .map((e) => e.toJson())
+          .toList(),
       'salary_modes': salaryModes.map((e) => e.toJson()).toList(),
       'documents': documents.map((e) => e.toJson()).toList(),
       if (summary != null) 'summary': summary,
@@ -148,18 +171,18 @@ class FormSectionItem {
   final String? title;
   final List<FormFieldItem> fields;
 
-  FormSectionItem({
-    this.key,
-    this.title,
-    this.fields = const [],
-  });
+  FormSectionItem({this.key, this.title, this.fields = const []});
 
   factory FormSectionItem.fromJson(Map<String, dynamic> json) {
     return FormSectionItem(
       key: json['key']?.toString(),
       title: json['title']?.toString(),
-      fields: (json['fields'] as List?)
-              ?.map((item) => FormFieldItem.fromJson(Map<String, dynamic>.from(item)))
+      fields:
+          (json['fields'] as List?)
+              ?.map(
+                (item) =>
+                    FormFieldItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
     );
@@ -198,9 +221,8 @@ class FormFieldItem {
       type: json['type']?.toString(),
       required: json['required'] as bool?,
       pattern: json['pattern']?.toString(),
-      options: (json['options'] as List?)
-              ?.map((item) => item.toString())
-              .toList() ??
+      options:
+          (json['options'] as List?)?.map((item) => item.toString()).toList() ??
           [],
     );
   }

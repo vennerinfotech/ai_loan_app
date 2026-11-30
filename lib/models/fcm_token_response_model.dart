@@ -60,7 +60,8 @@ class FcmTokenData {
       deviceType: json['device_type'] as String?,
       notificationSent: json['notification_sent'] as bool?,
       fcmMessageId: json['fcm_message_id'] as String?,
-      message: json['message'] != null && json['message'] is Map<String, dynamic>
+      message:
+          json['message'] != null && json['message'] is Map<String, dynamic>
           ? FcmMessagePayload.fromJson(json['message'] as Map<String, dynamic>)
           : null,
     );
@@ -80,17 +81,17 @@ class FcmMessagePayload {
   final FcmNotificationContent? notification;
   final Map<String, dynamic>? data;
 
-  FcmMessagePayload({
-    this.token,
-    this.notification,
-    this.data,
-  });
+  FcmMessagePayload({this.token, this.notification, this.data});
 
   factory FcmMessagePayload.fromJson(Map<String, dynamic> json) {
     return FcmMessagePayload(
       token: json['token'] as String?,
-      notification: json['notification'] != null && json['notification'] is Map<String, dynamic>
-          ? FcmNotificationContent.fromJson(json['notification'] as Map<String, dynamic>)
+      notification:
+          json['notification'] != null &&
+              json['notification'] is Map<String, dynamic>
+          ? FcmNotificationContent.fromJson(
+              json['notification'] as Map<String, dynamic>,
+            )
           : null,
       data: json['data'] != null && json['data'] is Map<String, dynamic>
           ? Map<String, dynamic>.from(json['data'] as Map)
@@ -109,10 +110,7 @@ class FcmNotificationContent {
   final String? title;
   final String? body;
 
-  FcmNotificationContent({
-    this.title,
-    this.body,
-  });
+  FcmNotificationContent({this.title, this.body});
 
   factory FcmNotificationContent.fromJson(Map<String, dynamic> json) {
     return FcmNotificationContent(

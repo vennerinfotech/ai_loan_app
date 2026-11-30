@@ -78,21 +78,25 @@ class ActiveApplicationModel {
     return ActiveApplicationModel(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      loanType: json['loan_type']?.toString() ?? json['loanType']?.toString() ?? '',
+      loanType:
+          json['loan_type']?.toString() ?? json['loanType']?.toString() ?? '',
       amount: json['amount']?.toString() ?? '',
       tenure: json['tenure']?.toString() ?? '',
       emi: json['emi']?.toString() ?? '',
       progress: rawProgress,
-      progressPercent: json['progress_percent']?.toString() ??
+      progressPercent:
+          json['progress_percent']?.toString() ??
           json['progressPercent']?.toString() ??
           '${(rawProgress * 100).toInt()}%',
-      currentStep: json['current_step']?.toString() ??
+      currentStep:
+          json['current_step']?.toString() ??
           json['currentStep']?.toString() ??
           '',
       statusType: ApplicationStatusType.fromString(
         json['status']?.toString() ?? json['status_type']?.toString(),
       ),
-      appliedDate: json['applied_date']?.toString() ??
+      appliedDate:
+          json['applied_date']?.toString() ??
           json['appliedDate']?.toString() ??
           '',
     );

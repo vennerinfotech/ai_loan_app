@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../theme/app_colors.dart';
 import '../models/active_application_model.dart';
 import '../screens/loan_flow/application_status_screen.dart';
@@ -37,12 +38,15 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
     final roi = bank?.interestRate?.toString().trim();
     final employee = bank?.bankEmployeeName?.toString().trim();
     final sanctionDate = bank?.sanctionDate?.toString().trim();
-    final hasBankDetails = (bankName != null && bankName.isNotEmpty && bankName != '-') ||
+    final hasBankDetails =
+        (bankName != null && bankName.isNotEmpty && bankName != '-') ||
         (sanctionedAmt != null && sanctionedAmt > 0) ||
         (disbursedAmt != null && disbursedAmt > 0) ||
         (roi != null && roi.isNotEmpty && roi != '-') ||
         (employee != null && employee.isNotEmpty && employee != '-') ||
-        (sanctionDate != null && sanctionDate.isNotEmpty && sanctionDate != '-');
+        (sanctionDate != null &&
+            sanctionDate.isNotEmpty &&
+            sanctionDate != '-');
 
     // 2. Charges visibility check (only if at least one charge is > 0)
     final pFee = charges?.processingFees;
@@ -51,7 +55,8 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
     final other = charges?.otherCharges;
     final totalDeductions = charges?.totalDeductionsFromLoan;
     final totalUpfront = charges?.totalUpfrontCharges;
-    final hasAnyCharges = (pFee != null && pFee > 0) ||
+    final hasAnyCharges =
+        (pFee != null && pFee > 0) ||
         (insurance != null && insurance > 0) ||
         (docFee != null && docFee > 0) ||
         (other != null && other > 0) ||
@@ -60,15 +65,24 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
 
     // 3. Employment visibility check
     final empType = emp?.employmentType?.toString().trim();
-    final empCompany = (emp?.companyName ?? emp?.businessName)?.toString().trim();
+    final empCompany = (emp?.companyName ?? emp?.businessName)
+        ?.toString()
+        .trim();
     final empDesignation = emp?.designation?.toString().trim();
     final empSalary = emp?.monthlySalary?.toString().trim();
     final empVintage = emp?.businessVintage?.toString().trim();
     final empTurnover = emp?.businessTurnover?.toString().trim();
-    final hasEmployment = (empType != null && empType.isNotEmpty && empType != '-') ||
+    final hasEmployment =
+        (empType != null && empType.isNotEmpty && empType != '-') ||
         (empCompany != null && empCompany.isNotEmpty && empCompany != '-') ||
-        (empDesignation != null && empDesignation.isNotEmpty && empDesignation != '-') ||
-        (empSalary != null && empSalary.isNotEmpty && empSalary != '-' && empSalary != '0.00' && empSalary != '0') ||
+        (empDesignation != null &&
+            empDesignation.isNotEmpty &&
+            empDesignation != '-') ||
+        (empSalary != null &&
+            empSalary.isNotEmpty &&
+            empSalary != '-' &&
+            empSalary != '0.00' &&
+            empSalary != '0') ||
         (empVintage != null && empVintage.isNotEmpty && empVintage != '-') ||
         (empTurnover != null && empTurnover.isNotEmpty && empTurnover != '-');
 
@@ -84,7 +98,8 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
     final appPan = applicant?.panCardNumber?.toString().trim();
     final appAadhaar = applicant?.aadhaarCardNumber?.toString().trim();
     final appAddress = applicant?.address?.toString().trim();
-    final hasApplicant = (appName != null && appName.isNotEmpty && appName != '-') ||
+    final hasApplicant =
+        (appName != null && appName.isNotEmpty && appName != '-') ||
         (appPhone != null && appPhone.isNotEmpty && appPhone != '-') ||
         (appEmail != null && appEmail.isNotEmpty && appEmail != '-') ||
         (appPan != null && appPan.isNotEmpty && appPan != '-') ||
@@ -143,19 +158,23 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                       children: [
                         Text(
                           app.title,
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 1),
                         Text(
                           app.id,
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -257,10 +276,12 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                     Center(
                       child: Text(
                         'Application submitted on ${app.appliedDate}',
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
@@ -274,7 +295,9 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.line, width: 1)),
+                border: Border(
+                  top: BorderSide(color: AppColors.line, width: 1),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -303,14 +326,16 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                       duration: Duration.zero,
                     );
                   },
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'Track Application Progress',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       SizedBox(width: 6),
@@ -360,22 +385,26 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Applied Loan Amount',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     app.amount,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ),
                 ],
@@ -384,21 +413,25 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Net Disbursable',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       formattedNet,
-                      style: const TextStyle(
-                        color: AppColors.primaryPurple,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.primaryPurple,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -425,19 +458,23 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         const SizedBox(height: 2),
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -452,10 +489,12 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -477,17 +516,23 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
     }
     if (sanctionedAmt != null && sanctionedAmt > 0) {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
-      items.add(_buildInfoRow('Sanctioned Amount', _formatCurrency(sanctionedAmt)));
+      items.add(
+        _buildInfoRow('Sanctioned Amount', _formatCurrency(sanctionedAmt)),
+      );
     }
     if (disbursedAmt != null && disbursedAmt > 0) {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
-      items.add(_buildInfoRow('Disbursed Amount', _formatCurrency(disbursedAmt)));
+      items.add(
+        _buildInfoRow('Disbursed Amount', _formatCurrency(disbursedAmt)),
+      );
     }
     if (roi != null && roi.isNotEmpty && roi != '-') {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
       items.add(_buildInfoRow('Interest Rate', '$roi% p.a.'));
     }
-    if (sanctionDate != null && sanctionDate.isNotEmpty && sanctionDate != '-') {
+    if (sanctionDate != null &&
+        sanctionDate.isNotEmpty &&
+        sanctionDate != '-') {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
       items.add(_buildInfoRow('Sanction Date', _formatDate(sanctionDate)));
     }
@@ -541,21 +586,25 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
         items.add(const Divider(height: 1, color: AppColors.line));
         items.add(const SizedBox(height: 10));
       }
-      items.add(_buildInfoRow(
-        'Total Deductions',
-        _formatCurrency(totalDeductions),
-        isBold: true,
-        highlightColor: AppColors.textDark,
-      ));
+      items.add(
+        _buildInfoRow(
+          'Total Deductions',
+          _formatCurrency(totalDeductions),
+          isBold: true,
+          highlightColor: AppColors.textDark,
+        ),
+      );
     }
     if (totalUpfront != null && totalUpfront > 0) {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
-      items.add(_buildInfoRow(
-        'Upfront Payable',
-        _formatCurrency(totalUpfront),
-        isBold: true,
-        highlightColor: AppColors.warningAmber,
-      ));
+      items.add(
+        _buildInfoRow(
+          'Upfront Payable',
+          _formatCurrency(totalUpfront),
+          isBold: true,
+          highlightColor: AppColors.warningAmber,
+        ),
+      );
     }
 
     if (items.isEmpty) return const SizedBox.shrink();
@@ -593,7 +642,11 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
       items.add(_buildInfoRow('Designation', designation));
     }
-    if (salary != null && salary.isNotEmpty && salary != '-' && salary != '0.00' && salary != '0') {
+    if (salary != null &&
+        salary.isNotEmpty &&
+        salary != '-' &&
+        salary != '0.00' &&
+        salary != '0') {
       if (items.isNotEmpty) items.add(const SizedBox(height: 8));
       items.add(_buildInfoRow('Monthly Salary', _formatAmountString(salary)));
     }
@@ -645,18 +698,22 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
             children: [
               Text(
                 '$uploaded of $total uploaded',
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               Text(
                 '${(progress * 100).toInt()}%',
-                style: const TextStyle(
-                  color: AppColors.primaryPurple,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.primaryPurple,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -667,7 +724,9 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               backgroundColor: AppColors.line,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryPurple),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppColors.primaryPurple,
+              ),
               minHeight: 6,
             ),
           ),
@@ -675,10 +734,12 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '$rejected documents need re-upload',
-              style: const TextStyle(
-                color: AppColors.errorRed,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.errorRed,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -747,10 +808,12 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         const SizedBox(width: 14),
@@ -758,10 +821,12 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: TextStyle(
-              color: highlightColor ?? AppColors.textDark,
-              fontSize: 12.5,
-              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: highlightColor ?? AppColors.textDark,
+                fontSize: 12.5,
+                fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -805,17 +870,23 @@ class LoanApplicationDetailBottomSheet extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: text,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: text,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
   }
 
   String _formatCurrency(num amount) {
-    final formatter = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+    final formatter = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: 0,
+    );
     return formatter.format(amount);
   }
 

@@ -1,7 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+
 import '../models/employment_type_model.dart';
 import '../models/applicant_detail_model.dart';
 import '../models/user_model.dart';
@@ -17,9 +19,9 @@ class ApiService {
 
   /// Standard HTTP headers
   static Map<String, String> get defaultHeaders => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
 
   /// Extracts the exact error message from Finsphere API response:
   /// Handles both formats:
@@ -61,9 +63,7 @@ class ApiService {
   }) async {
     final url = Uri.parse('$baseUrl/check-mobile-login');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim()});
 
     try {
       final response = await http.post(
@@ -138,10 +138,7 @@ class ApiService {
   }) async {
     final url = Uri.parse('$baseUrl/verify-otp');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-      'otp': otp.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim(), 'otp': otp.trim()});
 
     try {
       final response = await http.post(
@@ -169,14 +166,10 @@ class ApiService {
   }
 
   /// Resend Registration OTP API: POST {{baseUrl}}/resend-otp
-  static Future<Map<String, dynamic>> resendOtp({
-    required String phone,
-  }) async {
+  static Future<Map<String, dynamic>> resendOtp({required String phone}) async {
     final url = Uri.parse('$baseUrl/resend-otp');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim()});
 
     try {
       final response = await http.post(
@@ -220,7 +213,8 @@ class ApiService {
 
     final body = jsonEncode({
       'fcm_token': fcmToken,
-      if (deviceType != null && deviceType.isNotEmpty) 'device_type': deviceType,
+      if (deviceType != null && deviceType.isNotEmpty)
+        'device_type': deviceType,
     });
 
     try {
@@ -267,11 +261,7 @@ class ApiService {
     });
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Set MPIN ==========');
       debugPrint('--> POST $url');
@@ -298,10 +288,7 @@ class ApiService {
   }) async {
     final url = Uri.parse('$baseUrl/login');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-      'mpin': mpin.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim(), 'mpin': mpin.trim()});
 
     try {
       final response = await http.post(
@@ -334,9 +321,7 @@ class ApiService {
   }) async {
     final url = Uri.parse('$baseUrl/forgot-mpin-otp');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim()});
 
     try {
       final response = await http.post(
@@ -370,10 +355,7 @@ class ApiService {
   }) async {
     final url = Uri.parse('$baseUrl/forgot-mpin-verify');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-      'otp': otp.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim(), 'otp': otp.trim()});
 
     try {
       final response = await http.post(
@@ -406,9 +388,7 @@ class ApiService {
   }) async {
     final url = Uri.parse('$baseUrl/forgot-mpin-resend');
 
-    final body = jsonEncode({
-      'phone': phone.trim(),
-    });
+    final body = jsonEncode({'phone': phone.trim()});
 
     try {
       final response = await http.post(
@@ -477,9 +457,7 @@ class ApiService {
   }
 
   /// Logout API: POST {{baseUrl}}/logout
-  static Future<Map<String, dynamic>> logout({
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> logout({String? token}) async {
     final url = Uri.parse('$baseUrl/logout');
 
     final authToken = token ?? await SessionManager.getAuthToken();
@@ -490,10 +468,7 @@ class ApiService {
     };
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-      );
+      final response = await http.post(url, headers: headers);
 
       debugPrint('========== Logout ==========');
       debugPrint('--> POST $url');
@@ -531,11 +506,7 @@ class ApiService {
     });
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Store Aadhaar ==========');
       debugPrint('--> POST $url');
@@ -589,10 +560,13 @@ class ApiService {
       if (uploadMode == 'combined') {
         final effectivePath = singlePdfPath ?? '';
         final effectiveBytes = singlePdfBytes;
-        final resolvedName = singlePdfFilename ??
+        final resolvedName =
+            singlePdfFilename ??
             (effectivePath.isNotEmpty
                 ? effectivePath.split('/').last
-                : (effectivePath.toLowerCase().endsWith('.pdf') ? 'aadhaar_combined.pdf' : 'aadhaar_combined.jpg'));
+                : (effectivePath.toLowerCase().endsWith('.pdf')
+                      ? 'aadhaar_combined.pdf'
+                      : 'aadhaar_combined.jpg'));
 
         if (effectiveBytes != null && effectiveBytes.isNotEmpty) {
           request.files.add(
@@ -614,10 +588,13 @@ class ApiService {
       } else {
         // Add Front Image / Document
         final safeFrontPath = frontPath ?? '';
-        final resolvedFrontName = frontFilename ??
+        final resolvedFrontName =
+            frontFilename ??
             (safeFrontPath.isNotEmpty
                 ? safeFrontPath.split('/').last
-                : (safeFrontPath.toLowerCase().endsWith('.pdf') ? 'aadhaar_front.pdf' : 'aadhaar_front.jpg'));
+                : (safeFrontPath.toLowerCase().endsWith('.pdf')
+                      ? 'aadhaar_front.pdf'
+                      : 'aadhaar_front.jpg'));
         if (frontBytes != null && frontBytes.isNotEmpty) {
           request.files.add(
             http.MultipartFile.fromBytes(
@@ -638,10 +615,13 @@ class ApiService {
 
         // Add Back Image / Document
         final safeBackPath = backPath ?? '';
-        final resolvedBackName = backFilename ??
+        final resolvedBackName =
+            backFilename ??
             (safeBackPath.isNotEmpty
                 ? safeBackPath.split('/').last
-                : (safeBackPath.toLowerCase().endsWith('.pdf') ? 'aadhaar_back.pdf' : 'aadhaar_back.jpg'));
+                : (safeBackPath.toLowerCase().endsWith('.pdf')
+                      ? 'aadhaar_back.pdf'
+                      : 'aadhaar_back.jpg'));
         if (backBytes != null && backBytes.isNotEmpty) {
           request.files.add(
             http.MultipartFile.fromBytes(
@@ -704,17 +684,10 @@ class ApiService {
       if (authToken.isNotEmpty) 'Authorization': 'Bearer $authToken',
     };
 
-    final body = jsonEncode({
-      'otp': otp.trim(),
-      'document_id': documentId,
-    });
+    final body = jsonEncode({'otp': otp.trim(), 'document_id': documentId});
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Verify Aadhaar OTP ==========');
       debugPrint('--> POST $url');
@@ -748,15 +721,11 @@ class ApiService {
     };
 
     final body = jsonEncode({
-      ...? (documentId != null ? {'document_id': documentId} : null),
+      ...?(documentId != null ? {'document_id': documentId} : null),
     });
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Resend Aadhaar OTP ==========');
       debugPrint('--> POST $url');
@@ -790,16 +759,10 @@ class ApiService {
       if (authToken.isNotEmpty) 'Authorization': 'Bearer $authToken',
     };
 
-    final body = jsonEncode({
-      'step': step,
-    });
+    final body = jsonEncode({'step': step});
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Update Onboarding Step ==========');
       debugPrint('--> POST $url');
@@ -831,10 +794,7 @@ class ApiService {
     };
 
     try {
-      final response = await http.get(
-        url,
-        headers: headers,
-      );
+      final response = await http.get(url, headers: headers);
 
       debugPrint('========== Download Verification Receipt ==========');
       debugPrint('--> GET $url');
@@ -872,11 +832,7 @@ class ApiService {
     });
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Store PAN Card ==========');
       debugPrint('--> POST $url');
@@ -920,10 +876,13 @@ class ApiService {
 
       request.fields['upload_mode'] = uploadMode;
 
-      final resolvedName = filename ??
+      final resolvedName =
+          filename ??
           (filePath.isNotEmpty
               ? filePath.split('/').last
-              : (filePath.toLowerCase().endsWith('.pdf') ? 'pan_card.pdf' : 'pan_card.jpg'));
+              : (filePath.toLowerCase().endsWith('.pdf')
+                    ? 'pan_card.pdf'
+                    : 'pan_card.jpg'));
 
       if (fileBytes != null && fileBytes.isNotEmpty) {
         request.files.add(
@@ -986,11 +945,7 @@ class ApiService {
     });
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Fetch CIBIL Score ==========');
       debugPrint('--> POST $url');
@@ -1011,9 +966,7 @@ class ApiService {
   }
 
   /// Fetch Dashboard Data API: GET {{baseUrl}}/dashboard
-  static Future<Map<String, dynamic>> getDashboardData({
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> getDashboardData({String? token}) async {
     final url = Uri.parse('$baseUrl/dashboard');
     final authToken = token ?? await SessionManager.getAuthToken();
     final headers = {
@@ -1023,10 +976,7 @@ class ApiService {
     };
 
     try {
-      final response = await http.get(
-        url,
-        headers: headers,
-      );
+      final response = await http.get(url, headers: headers);
 
       debugPrint('========== Get Dashboard Data ==========');
       debugPrint('--> GET $url');
@@ -1058,10 +1008,7 @@ class ApiService {
     };
 
     try {
-      final response = await http.get(
-        url,
-        headers: headers,
-      );
+      final response = await http.get(url, headers: headers);
 
       debugPrint('========== Get Employment Types ==========');
       debugPrint('--> GET $url');
@@ -1100,7 +1047,9 @@ class ApiService {
     };
 
     final Map<String, dynamic> bodyMap = {
-      'amount': amount is num ? amount : (num.tryParse(amount.toString()) ?? amount),
+      'amount': amount is num
+          ? amount
+          : (num.tryParse(amount.toString()) ?? amount),
       'loan_type': loanType.trim(),
       'employment_type': employmentType.trim(),
       'business_entity': businessEntity ?? '',
@@ -1114,11 +1063,7 @@ class ApiService {
     final body = jsonEncode(bodyMap);
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Store Loan Amount ==========');
       debugPrint('--> POST (JSON) $url');
@@ -1170,7 +1115,8 @@ class ApiService {
         final files = uploadedFiles[key] ?? [];
         if (files.isNotEmpty) {
           final isMulti = doc.allowMultiple == true;
-          final fieldName = doc.upload?.leadStoreField ??
+          final fieldName =
+              doc.upload?.leadStoreField ??
               (isMulti ? 'documents[$key][]' : 'documents[$key]');
 
           for (final file in files) {
@@ -1243,11 +1189,7 @@ class ApiService {
     final body = jsonEncode(bodyMap);
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Calculate EMI ==========');
       debugPrint('--> POST (JSON) $url');
@@ -1286,7 +1228,8 @@ class ApiService {
         if (authToken.isNotEmpty) 'Authorization': 'Bearer $authToken',
       });
 
-      final resolvedName = filename ??
+      final resolvedName =
+          filename ??
           (filePath.isNotEmpty
               ? filePath.split('/').last
               : 'profile_photo.jpg');
@@ -1365,11 +1308,7 @@ class ApiService {
     });
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: body,
-      );
+      final response = await http.post(url, headers: headers, body: body);
 
       debugPrint('========== Update Personal Info ==========');
       debugPrint('--> POST $url');
@@ -1391,9 +1330,7 @@ class ApiService {
   }
 
   /// Get Loan Types API: GET {{baseUrl}}/loan/types
-  static Future<Map<String, dynamic>> getLoanTypes({
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> getLoanTypes({String? token}) async {
     final url = Uri.parse('$baseUrl/loan/types');
     final authToken = token ?? await SessionManager.getAuthToken();
 
@@ -1434,7 +1371,9 @@ class ApiService {
       queryParams['employment_type'] = employmentType.trim();
     }
     final uri = Uri.parse('$baseUrl/co-applicants/form-options');
-    final url = queryParams.isNotEmpty ? uri.replace(queryParameters: queryParams) : uri;
+    final url = queryParams.isNotEmpty
+        ? uri.replace(queryParameters: queryParams)
+        : uri;
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final headers = {
@@ -1458,7 +1397,8 @@ class ApiService {
       return {
         'success': false,
         'status_code': 500,
-        'message': 'Failed to fetch co-applicant form options. Please try again.',
+        'message':
+            'Failed to fetch co-applicant form options. Please try again.',
         'errors': e.toString(),
       };
     }
@@ -1526,7 +1466,9 @@ class ApiService {
     required Map<String, String> fieldMapping,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/upload');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/upload',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final request = http.MultipartRequest('POST', url);
@@ -1578,7 +1520,9 @@ class ApiService {
 
       debugPrint('========== Upload Co-Applicant Documents ==========');
       debugPrint('--> POST $url');
-      debugPrint('Files: ${request.files.map((f) => '${f.field}: ${f.filename}').toList()}');
+      debugPrint(
+        'Files: ${request.files.map((f) => '${f.field}: ${f.filename}').toList()}',
+      );
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
@@ -1606,7 +1550,9 @@ class ApiService {
     required String uploadField,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/upload');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/upload',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final request = http.MultipartRequest('POST', url);
@@ -1616,7 +1562,9 @@ class ApiService {
     }
 
     try {
-      request.files.add(await http.MultipartFile.fromPath(uploadField, file.path));
+      request.files.add(
+        await http.MultipartFile.fromPath(uploadField, file.path),
+      );
 
       debugPrint('========== Upload Single Co-Applicant Document ==========');
       debugPrint('--> POST $url');
@@ -1651,7 +1599,9 @@ class ApiService {
     dynamic index,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/delete');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/delete',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final request = http.MultipartRequest('POST', url);
@@ -1690,9 +1640,7 @@ class ApiService {
   }
 
   /// Get Co-Applicants List API: GET {{baseUrl}}/co-applicants
-  static Future<Map<String, dynamic>> getCoApplicants({
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> getCoApplicants({String? token}) async {
     final url = Uri.parse('$baseUrl/co-applicants');
     final authToken = token ?? await SessionManager.getAuthToken();
 
@@ -1857,7 +1805,9 @@ class ApiService {
     String? phone,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/send-otp');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/send-otp',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final headers = {
@@ -1900,7 +1850,9 @@ class ApiService {
     String? phone,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/resend-otp');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/resend-otp',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final headers = {
@@ -1943,7 +1895,9 @@ class ApiService {
     required String otp,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/verify-otp');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/verify-otp',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final headers = {
@@ -1981,7 +1935,9 @@ class ApiService {
     required dynamic coApplicantId,
     String? token,
   }) async {
-    final url = Uri.parse('$baseUrl/co-applicants/$coApplicantId/documents/verification-status');
+    final url = Uri.parse(
+      '$baseUrl/co-applicants/$coApplicantId/documents/verification-status',
+    );
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final headers = {
@@ -2123,9 +2079,8 @@ class ApiService {
       if (search != null && search.isNotEmpty) 'search': search,
     };
 
-    final url = Uri.parse('$baseUrl/loan-applications/active').replace(
-      queryParameters: queryParams,
-    );
+    final url = Uri.parse('$baseUrl/loan-applications/active')
+        .replace(queryParameters: queryParams);
     final authToken = token ?? await SessionManager.getAuthToken();
 
     final headers = {
@@ -2150,16 +2105,15 @@ class ApiService {
       return {
         'success': false,
         'status_code': 500,
-        'message': 'Failed to fetch active loan applications. Please try again.',
+        'message':
+            'Failed to fetch active loan applications. Please try again.',
         'errors': e.toString(),
       };
     }
   }
 
   /// Get Loan Status API: POST {{baseUrl}}/loan/status
-  static Future<Map<String, dynamic>> getLoanStatus({
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> getLoanStatus({String? token}) async {
     final url = Uri.parse('$baseUrl/loan/status');
     final authToken = token ?? await SessionManager.getAuthToken();
 
@@ -2170,7 +2124,11 @@ class ApiService {
     };
 
     try {
-      final response = await http.post(url, headers: headers, body: jsonEncode({}));
+      final response = await http.post(
+        url,
+        headers: headers,
+        body: jsonEncode({}),
+      );
 
       debugPrint('========== Get Loan Status ==========');
       debugPrint('--> POST $url');
@@ -2192,9 +2150,7 @@ class ApiService {
   }
 
   /// Get My Documents API: GET {{baseUrl}}/my-documents
-  static Future<Map<String, dynamic>> getMyDocuments({
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> getMyDocuments({String? token}) async {
     final url = Uri.parse('$baseUrl/my-documents');
     final authToken = token ?? await SessionManager.getAuthToken();
 

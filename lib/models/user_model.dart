@@ -38,20 +38,21 @@ class UserModel {
       phone: json['phone']?.toString(),
       dob: (json['dob'] ?? json['date_of_birth'])?.toString(),
       gender: json['gender']?.toString(),
-      maritalStatus:
-          (json['marital_status'] ?? json['maritalStatus'])?.toString(),
-      address: (json['address'] ??
-              json['communication_address'] ??
-              json['permanent_address'])
+      maritalStatus: (json['marital_status'] ?? json['maritalStatus'])
           ?.toString(),
-      addressType:
-          (json['address_type'] ?? json['addressType'])?.toString(),
-      photoUrl: (json['photo_url'] ??
-              json['profile_photo_url'] ??
-              json['profile_photo'] ??
-              json['photoUrl'] ??
-              json['avatar'])
-          ?.toString(),
+      address:
+          (json['address'] ??
+                  json['communication_address'] ??
+                  json['permanent_address'])
+              ?.toString(),
+      addressType: (json['address_type'] ?? json['addressType'])?.toString(),
+      photoUrl:
+          (json['photo_url'] ??
+                  json['profile_photo_url'] ??
+                  json['profile_photo'] ??
+                  json['photoUrl'] ??
+                  json['avatar'])
+              ?.toString(),
       role: (json['role'] ?? json['employment_type'])?.toString(),
       currentStep: json['current_step'] is int
           ? json['current_step']
@@ -61,23 +62,37 @@ class UserModel {
 
   /// First name extracted from [name]
   String get firstName {
-    final parts = (name ?? '').trim().split(' ').where((p) => p.isNotEmpty).toList();
+    final parts = (name ?? '')
+        .trim()
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .toList();
     return parts.isNotEmpty ? parts.first : '';
   }
 
   /// Last name extracted from [name]
   String get lastName {
-    final parts = (name ?? '').trim().split(' ').where((p) => p.isNotEmpty).toList();
+    final parts = (name ?? '')
+        .trim()
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .toList();
     return parts.length > 1 ? parts.sublist(1).join(' ') : '';
   }
 
   /// Initials computed from [name]
   String get initials {
-    final parts = (name ?? '').trim().split(' ').where((p) => p.isNotEmpty).toList();
+    final parts = (name ?? '')
+        .trim()
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.length >= 2) {
       return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
     } else if (parts.isNotEmpty) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '';
   }

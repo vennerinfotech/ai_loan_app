@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../controller/registration_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/registration_stepper.dart';

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../models/loan_suggestions_model.dart';
 import '../services/api_service.dart';
 import '../screens/loan_flow/application_status_screen.dart';
@@ -116,24 +117,28 @@ class RecommendedLoanOffersController extends GetxController {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Application Initiated',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 'Application for ${offer.bankName ?? "Selected Bank"} has been initiated successfully!\nOur team will contact you shortly.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                  height: 1.45,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.45,
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -152,13 +157,15 @@ class RecommendedLoanOffersController extends GetxController {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
+                  child: Text(
                     'OK',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
                 ),

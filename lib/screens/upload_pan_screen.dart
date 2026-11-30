@@ -47,23 +47,27 @@ class UploadPanBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Main Heading
-                const Text(
+                Text(
                   'Upload your PAN card',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'A clear photo of the front side is enough.',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -101,7 +105,8 @@ class UploadPanBody extends StatelessWidget {
       final filename = controller.panUploadedFilename.value.isNotEmpty
           ? controller.panUploadedFilename.value
           : (imagePath.isNotEmpty ? imagePath.split('/').last : '');
-      final isPdf = imagePath.toLowerCase().endsWith('.pdf') ||
+      final isPdf =
+          imagePath.toLowerCase().endsWith('.pdf') ||
           filename.toLowerCase().endsWith('.pdf');
       final hasImage =
           bytes != null ||
@@ -134,7 +139,8 @@ class UploadPanBody extends StatelessWidget {
             children: [
               // 1. Full-cover image or PDF Document preview
               GestureDetector(
-                onTap: () => controller.openImagePickerBottomSheet(context: context),
+                onTap: () =>
+                    controller.openImagePickerBottomSheet(context: context),
                 child: isPdf
                     ? Container(
                         color: const Color(0xFFF9FAFC),
@@ -160,47 +166,59 @@ class UploadPanBody extends StatelessWidget {
                               filename.isNotEmpty ? filename : 'pan_card.pdf',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.textDark,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 3),
-                            const Text(
+                            Text(
                               'PDF Document',
-                              style: TextStyle(
-                                color: Color(0xFFE53935),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: Color(0xFFE53935),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
                         ),
                       )
                     : (bytes != null
-                        ? Image.memory(
-                            bytes,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                          )
-                        : (imagePath.isNotEmpty && File(imagePath).existsSync()
-                            ? Image.file(
-                                File(imagePath),
-                                width: double.infinity,
-                                height: double.infinity,
-                                fit: BoxFit.cover,
-                              )
-                            : Container(
-                                color: AppColors.navy,
-                                child: Center(
-                                  child: Text(
-                                    filename.isNotEmpty ? filename : 'PAN Card',
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ))),
+                          ? Image.memory(
+                              bytes,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                            )
+                          : (imagePath.isNotEmpty &&
+                                    File(imagePath).existsSync()
+                                ? Image.file(
+                                    File(imagePath),
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Container(
+                                    color: AppColors.navy,
+                                    child: Center(
+                                      child: Text(
+                                        filename.isNotEmpty
+                                            ? filename
+                                            : 'PAN Card',
+                                        style: GoogleFonts.poppins(
+                                          textStyle: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ))),
               ),
 
               // Gradient vignette at bottom
@@ -228,23 +246,32 @@ class UploadPanBody extends StatelessWidget {
                 top: 10,
                 left: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: AppColors.successGreen, width: 1),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_circle_rounded, color: AppColors.successGreen, size: 14),
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.successGreen,
+                        size: 14,
+                      ),
                       SizedBox(width: 5),
                       Text(
                         'PAN Card Front',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -282,25 +309,35 @@ class UploadPanBody extends StatelessWidget {
                 right: 0,
                 child: Center(
                   child: GestureDetector(
-                    onTap: () => controller.openImagePickerBottomSheet(context: context),
+                    onTap: () =>
+                        controller.openImagePickerBottomSheet(context: context),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.65),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: Colors.white30, width: 0.8),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.edit_rounded, color: Colors.white, size: 13),
+                          Icon(
+                            Icons.edit_rounded,
+                            color: Colors.white,
+                            size: 13,
+                          ),
                           SizedBox(width: 6),
                           Text(
                             'Change photo',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -315,15 +352,24 @@ class UploadPanBody extends StatelessWidget {
                 if (controller.isUploadingPan.value) {
                   return Container(
                     color: Colors.black54,
-                    child: const Center(
+                    child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                          CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
                           SizedBox(height: 10),
                           Text(
                             'Uploading PAN card...',
-                            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -362,30 +408,30 @@ class UploadPanBody extends StatelessWidget {
             borderType: BorderType.RRect,
             radius: const Radius.circular(12),
             padding: const EdgeInsets.all(12),
-            child: const Center(
+            child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.badge_outlined,
-                    color: Colors.white,
-                    size: 32,
-                  ),
+                  Icon(Icons.badge_outlined, color: Colors.white, size: 32),
                   SizedBox(height: 10),
                   Text(
                     'Fit the card inside the frame',
-                    style: TextStyle(
-                      color: AppColors.indigoTint,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.indigoTint,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   SizedBox(height: 4),
                   Text(
                     'Tap to capture or choose from gallery',
-                    style: TextStyle(
-                      color: AppColors.textSecondary2,
-                      fontSize: 11,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textSecondary2,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -418,7 +464,7 @@ class UploadPanBody extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -429,10 +475,12 @@ class UploadPanBody extends StatelessWidget {
                   SizedBox(width: 8),
                   Text(
                     'Take photo',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -460,7 +508,7 @@ class UploadPanBody extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -471,10 +519,12 @@ class UploadPanBody extends StatelessWidget {
                   SizedBox(width: 8),
                   Text(
                     'Gallery',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -524,10 +574,12 @@ class UploadPanBody extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           text,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
@@ -550,13 +602,15 @@ class UploadPanBody extends StatelessWidget {
                 color: AppColors.inputFill,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Cancel',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -589,15 +643,17 @@ class UploadPanBody extends StatelessWidget {
                             color: Colors.white,
                           ),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               'Continue',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             SizedBox(width: 8),

@@ -42,11 +42,7 @@ class VerifyOtpData {
   final String? tokenType;
   final VerifyOtpUser? user;
 
-  VerifyOtpData({
-    this.token,
-    this.tokenType,
-    this.user,
-  });
+  VerifyOtpData({this.token, this.tokenType, this.user});
 
   factory VerifyOtpData.fromJson(Map<String, dynamic> json) {
     return VerifyOtpData(
@@ -59,11 +55,7 @@ class VerifyOtpData {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'token': token,
-      'token_type': tokenType,
-      'user': user?.toJson(),
-    };
+    return {'token': token, 'token_type': tokenType, 'user': user?.toJson()};
   }
 }
 
@@ -86,7 +78,9 @@ class VerifyOtpUser {
 
   factory VerifyOtpUser.fromJson(Map<String, dynamic> json) {
     return VerifyOtpUser(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       name: json['name']?.toString(),
       phone: json['phone']?.toString(),
       email: json['email']?.toString(),

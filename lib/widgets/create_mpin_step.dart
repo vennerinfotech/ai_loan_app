@@ -46,25 +46,29 @@ class CreateMpinStep extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Title
-                const Text(
+                Text(
                   'Create your MPIN',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    letterSpacing: -0.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
 
                 // Subtitle
-                const Text(
+                Text(
                   'A 6-digit PIN for quick, secure sign-ins.',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w400,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -144,10 +148,12 @@ class CreateMpinStep extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const Spacer(),
@@ -229,9 +235,7 @@ class CreateMpinStep extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: isValid
-            ? AppColors.indigoTint
-            : AppColors.canvas,
+        color: isValid ? AppColors.indigoTint : AppColors.canvas,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isValid
@@ -242,12 +246,14 @@ class CreateMpinStep extends StatelessWidget {
       ),
       child: Text(
         '$prefix$label',
-        style: TextStyle(
-          color: isValid
-              ? AppColors.primaryPurple
-              : AppColors.textDarkSecondary,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: isValid
+                ? AppColors.primaryPurple
+                : AppColors.textDarkSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -303,10 +309,12 @@ class CreateMpinStep extends StatelessWidget {
                   )
                 : Text(
                     key,
-                    style: const TextStyle(
-                      color: AppColors.numPadKeyText,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.numPadKeyText,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
           ),
@@ -345,13 +353,15 @@ class CreateMpinStep extends StatelessWidget {
                 )
               : Text(
                   'Set MPIN',
-                  style: TextStyle(
-                    color: enabled
-                        ? AppColors.primaryButtonText
-                        : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: enabled
+                          ? AppColors.primaryButtonText
+                          : AppColors.primaryButtonText.withValues(alpha: 0.7),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
         ),

@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/aadhaar_kyc_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -47,24 +49,28 @@ class UploadAadhaarBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Main Heading
-                const Text(
+                Text(
                   'Upload your Aadhaar card',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Upload clear photos or PDF of your Aadhaar card for verification.',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13.5,
-                    height: 1.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13.5,
+                      height: 1.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -79,12 +85,14 @@ class UploadAadhaarBody extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Aadhaar Single PDF',
-                          style: TextStyle(
-                            color: AppColors.navy,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.navy,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -156,10 +164,7 @@ class UploadAadhaarBody extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? AppColors.navy : Colors.white,
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: AppColors.navy,
-            width: 1.5,
-          ),
+          border: Border.all(color: AppColors.navy, width: 1.5),
           boxShadow: isSelected
               ? [
                   BoxShadow(
@@ -173,11 +178,13 @@ class UploadAadhaarBody extends StatelessWidget {
         child: Text(
           title,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.navy,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            height: 1.25,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: isSelected ? Colors.white : AppColors.navy,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+            ),
           ),
         ),
       ),
@@ -197,7 +204,8 @@ class UploadAadhaarBody extends StatelessWidget {
       final filename = controller.singlePdfFilename.value.isNotEmpty
           ? controller.singlePdfFilename.value
           : (filePath.isNotEmpty ? filePath.split('/').last : '');
-      final hasFile = fileBytes != null ||
+      final hasFile =
+          fileBytes != null ||
           (filePath.isNotEmpty && File(filePath).existsSync()) ||
           filename.isNotEmpty;
 
@@ -209,7 +217,9 @@ class UploadAadhaarBody extends StatelessWidget {
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isUploaded ? AppColors.successGreen : AppColors.kycUploadCardBorder,
+              color: isUploaded
+                  ? AppColors.successGreen
+                  : AppColors.kycUploadCardBorder,
               width: isUploaded ? 1.8 : 1.2,
             ),
           ),
@@ -234,7 +244,10 @@ class UploadAadhaarBody extends StatelessWidget {
                     // PDF Document View
                     Container(
                       color: const Color(0xFFF9FAFC),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -256,19 +269,23 @@ class UploadAadhaarBody extends StatelessWidget {
                             filename.isNotEmpty ? filename : 'aadhaar_card.pdf',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          Text(
                             'PDF Document (Front + Back)',
-                            style: TextStyle(
-                              color: Color(0xFFE53935),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: Color(0xFFE53935),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -283,24 +300,35 @@ class UploadAadhaarBody extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           GestureDetector(
-                            onTap: () => controller.pickSinglePdfDocument(context: context),
+                            onTap: () => controller.pickSinglePdfDocument(
+                              context: context,
+                            ),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.edit_rounded, color: Colors.white, size: 12),
+                                  Icon(
+                                    Icons.edit_rounded,
+                                    color: Colors.white,
+                                    size: 12,
+                                  ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Change',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -333,12 +361,15 @@ class UploadAadhaarBody extends StatelessWidget {
                       left: 14,
                       bottom: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.successGreenBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -349,10 +380,12 @@ class UploadAadhaarBody extends StatelessWidget {
                             SizedBox(width: 5),
                             Text(
                               'Selected ✓',
-                              style: TextStyle(
-                                color: AppColors.successGreen,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.successGreen,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -391,23 +424,25 @@ class UploadAadhaarBody extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Upload Single PDF (Front + Back)',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      isUploading
-                          ? 'Uploading...'
-                          : 'Tap to select PDF containing both sides (PDF only, Max 10MB)',
-                      style: const TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                      isUploading ? 'Uploading...' : 'Tap to select PDF containing both sides (PDF only, Max 10MB)',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -432,8 +467,8 @@ class UploadAadhaarBody extends StatelessWidget {
               subtitle: controller.isUploadingDocuments.value
                   ? 'Uploading...'
                   : (controller.frontUploaded.value
-                      ? 'Selected ✓'
-                      : 'Camera or gallery'),
+                        ? 'Selected ✓'
+                        : 'Camera or gallery'),
               isUploaded: controller.frontUploaded.value,
               isUploading: controller.isUploadingDocuments.value,
               imagePath: controller.frontImagePath.value,
@@ -456,8 +491,8 @@ class UploadAadhaarBody extends StatelessWidget {
               subtitle: controller.isUploadingDocuments.value
                   ? 'Uploading...'
                   : (controller.backUploaded.value
-                      ? 'Selected ✓'
-                      : 'Camera or gallery'),
+                        ? 'Selected ✓'
+                        : 'Camera or gallery'),
               isUploaded: controller.backUploaded.value,
               isUploading: controller.isUploadingDocuments.value,
               imagePath: controller.backImagePath.value,
@@ -487,10 +522,12 @@ class UploadAadhaarBody extends StatelessWidget {
     final effectiveFilename = filename != null && filename.isNotEmpty
         ? filename
         : (imagePath.isNotEmpty ? imagePath.split('/').last : '');
-    final hasFile = imageBytes != null ||
+    final hasFile =
+        imageBytes != null ||
         (imagePath.isNotEmpty && File(imagePath).existsSync()) ||
         effectiveFilename.isNotEmpty;
-    final isPdf = imagePath.toLowerCase().endsWith('.pdf') ||
+    final isPdf =
+        imagePath.toLowerCase().endsWith('.pdf') ||
         effectiveFilename.toLowerCase().endsWith('.pdf');
 
     return GestureDetector(
@@ -552,34 +589,32 @@ class UploadAadhaarBody extends StatelessWidget {
                                 : 'document.pdf',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 1),
-                          const Text(
+                          Text(
                             'PDF Document',
-                            style: TextStyle(
-                              color: Color(0xFFE53935),
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: Color(0xFFE53935),
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     )
                   else if (imageBytes != null)
-                    Image.memory(
-                      imageBytes,
-                      fit: BoxFit.cover,
-                    )
+                    Image.memory(imageBytes, fit: BoxFit.cover)
                   else
-                    Image.file(
-                      File(imagePath),
-                      fit: BoxFit.cover,
-                    ),
+                    Image.file(File(imagePath), fit: BoxFit.cover),
 
                   // Bottom Gradient dark overlay for readability
                   Positioned(
@@ -619,10 +654,12 @@ class UploadAadhaarBody extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
@@ -643,7 +680,7 @@ class UploadAadhaarBody extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -654,10 +691,12 @@ class UploadAadhaarBody extends StatelessWidget {
                           SizedBox(width: 3),
                           Text(
                             'Change',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -676,20 +715,20 @@ class UploadAadhaarBody extends StatelessWidget {
                       color: isUploading
                           ? AppColors.indigoTint
                           : (isUploaded
-                              ? AppColors.successGreenBg
-                              : AppColors.kycUploadIconBg),
+                                ? AppColors.successGreenBg
+                                : AppColors.kycUploadIconBg),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
                       child: isUploading
                           ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: AppColors.indigo,
-                                ),
-                              )
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: AppColors.indigo,
+                              ),
+                            )
                           : Icon(
                               isUploaded
                                   ? Icons.check_circle_rounded
@@ -704,10 +743,12 @@ class UploadAadhaarBody extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -715,16 +756,18 @@ class UploadAadhaarBody extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: isUploading
-                          ? AppColors.indigo
-                          : (isUploaded
-                              ? AppColors.successGreen
-                              : AppColors.textDarkSecondary),
-                      fontSize: 10.5,
-                      fontWeight: isUploaded || isUploading
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isUploading
+                            ? AppColors.indigo
+                            : (isUploaded
+                                  ? AppColors.successGreen
+                                  : AppColors.textDarkSecondary),
+                        fontSize: 10.5,
+                        fontWeight: isUploaded || isUploading
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],
@@ -745,12 +788,14 @@ class UploadAadhaarBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Upload Guidelines',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -768,15 +813,18 @@ class UploadAadhaarBody extends StatelessWidget {
             ),
           ] else ...const [
             _ChecklistRow(
-              text: 'Both front and back sides of the Aadhaar card are required',
+              text:
+                  'Both front and back sides of the Aadhaar card are required',
             ),
             SizedBox(height: 8),
             _ChecklistRow(
-              text: 'All 4 corners, photo, and 12-digit number should be visible',
+              text:
+                  'All 4 corners, photo, and 12-digit number should be visible',
             ),
             SizedBox(height: 8),
             _ChecklistRow(
-              text: 'Avoid flash reflection, shadows, or blurry camera captures',
+              text:
+                  'Avoid flash reflection, shadows, or blurry camera captures',
             ),
           ],
         ],
@@ -791,7 +839,7 @@ class UploadAadhaarBody extends StatelessWidget {
       child: Column(
         children: [
           // Security note
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
@@ -802,10 +850,12 @@ class UploadAadhaarBody extends StatelessWidget {
               SizedBox(width: 6),
               Text(
                 'Bank-grade encryption • UIDAI compliant',
-                style: TextStyle(
-                  color: AppColors.successGreen,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.successGreen,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -813,63 +863,65 @@ class UploadAadhaarBody extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Primary Button: "Upload & Continue"
-          Obx(
-            () {
-              final isUploading = controller.isUploadingDocuments.value;
-              final isSingle = controller.isSinglePdfMode;
-              final canUpload = isSingle
-                  ? (controller.singlePdfUploaded.value && !isUploading)
-                  : (controller.frontUploaded.value &&
+          Obx(() {
+            final isUploading = controller.isUploadingDocuments.value;
+            final isSingle = controller.isSinglePdfMode;
+            final canUpload = isSingle
+                ? (controller.singlePdfUploaded.value && !isUploading)
+                : (controller.frontUploaded.value &&
                       controller.backUploaded.value &&
                       !isUploading);
 
-              return SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed:
-                      canUpload ? controller.uploadBothAadhaarDocuments : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryButtonBackground,
-                    disabledBackgroundColor:
-                        AppColors.navy.withValues(alpha: 0.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
+            return SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: canUpload
+                    ? controller.uploadBothAadhaarDocuments
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryButtonBackground,
+                  disabledBackgroundColor: AppColors.navy.withValues(
+                    alpha: 0.5,
                   ),
-                  child: isUploading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.2,
-                          ),
-                        )
-                      : const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Upload & Continue',
-                              style: TextStyle(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
+                ),
+                child: isUploading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.2,
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Upload & Continue',
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              color: AppColors.accentGold,
-                              size: 16,
-                            ),
-                          ],
-                        ),
-                ),
-              );
-            },
-          ),
+                          ),
+                          SizedBox(width: 8),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: AppColors.accentGold,
+                            size: 16,
+                          ),
+                        ],
+                      ),
+              ),
+            );
+          }),
         ],
       ),
     );
@@ -898,10 +950,12 @@ class _ChecklistRow extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textDarkSecondary,
-              height: 1.35,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textDarkSecondary,
+                height: 1.35,
+              ),
             ),
           ),
         ),

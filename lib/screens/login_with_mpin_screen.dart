@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../controller/mpin_login_controller.dart';
 import '../theme/theme.dart';
 
@@ -118,9 +120,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
           // Background intersecting cosmic orbit lines with animation
           Positioned.fill(
             child: CustomPaint(
-              painter: _TopCardCosmicPainter(
-                animation: _orbitAnimation,
-              ),
+              painter: _TopCardCosmicPainter(animation: _orbitAnimation),
             ),
           ),
 
@@ -138,75 +138,89 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Obx(() => Text(
-                      controller.userInitials.value,
-                      style: const TextStyle(
+                child: Obx(
+                  () => Text(
+                    controller.userInitials.value,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
                         color: AppColors.mpinAvatarText,
                         fontSize: 24,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
 
               // "Welcome back" subtitle
-              const Text(
+              Text(
                 'Welcome back',
-                style: TextStyle(
-                  color: AppColors.textSecondary2,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textSecondary2,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const SizedBox(height: 5),
 
               // User Name
-              Obx(() => Text(
-                    controller.userName.value,
-                    style: const TextStyle(
+              Obx(
+                () => Text(
+                  controller.userName.value,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
                     ),
-                  )),
+                  ),
+                ),
+              ),
               const SizedBox(height: 16),
 
               // 6 MPIN indicator dots
-              Obx(() => Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List.generate(6, (index) {
-                      final isFilled = index < controller.mpin.value.length;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        margin: const EdgeInsets.symmetric(horizontal: 6),
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+              Obx(
+                () => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(6, (index) {
+                    final isFilled = index < controller.mpin.value.length;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isFilled
+                            ? AppColors.mpinDotFilled
+                            : Colors.transparent,
+                        border: Border.all(
                           color: isFilled
                               ? AppColors.mpinDotFilled
-                              : Colors.transparent,
-                          border: Border.all(
-                            color: isFilled
-                                ? AppColors.mpinDotFilled
-                                : AppColors.mpinDotEmptyBorder,
-                            width: 2.0,
-                          ),
+                              : AppColors.mpinDotEmptyBorder,
+                          width: 2.0,
                         ),
-                      );
-                    }),
-                  )),
+                      ),
+                    );
+                  }),
+                ),
+              ),
               const SizedBox(height: 10),
 
               // "Enter your 6-digit MPIN"
-              const Text(
+              Text(
                 'Enter your 6-digit MPIN',
-                style: TextStyle(
-                  color: AppColors.textSecondary2,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textSecondary2,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -219,12 +233,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
 
   /// 3x4 Number keypad with biometric fingerprint and backspace
   Widget _buildNumberPad(MpinLoginController controller) {
-    final keys = [
-      '1', '2', '3',
-      '4', '5', '6',
-      '7', '8', '9',
-      'bio', '0', '⌫',
-    ];
+    final keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', '⌫'];
 
     return GridView.builder(
       shrinkWrap: true,
@@ -292,18 +301,17 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
             decoration: BoxDecoration(
               color: AppColors.numPadKeyBackground,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: AppColors.numPadKeyBorder,
-                width: 1,
-              ),
+              border: Border.all(color: AppColors.numPadKeyBorder, width: 1),
             ),
             alignment: Alignment.center,
             child: Text(
               key,
-              style: const TextStyle(
-                color: AppColors.numPadKeyText,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.numPadKeyText,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -318,12 +326,14 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
       alignment: Alignment.centerRight,
       child: GestureDetector(
         onTap: controller.forgotMpin,
-        child: const Text(
+        child: Text(
           'Forgot MPIN?',
-          style: TextStyle(
-            color: AppColors.primaryPurple,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.primaryPurple,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
@@ -403,11 +413,7 @@ class _TopCardCosmicPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
       // Golden satellite core dot
-      canvas.drawCircle(
-        headPos,
-        3.2,
-        Paint()..color = AppColors.accentGold,
-      );
+      canvas.drawCircle(headPos, 3.2, Paint()..color = AppColors.accentGold);
     }
     canvas.restore();
 

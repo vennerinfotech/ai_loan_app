@@ -2,14 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+
 import '../theme/app_colors.dart';
 import '../services/image_cropper_helper.dart';
 
-enum _PickerSourceType {
-  camera,
-  gallery,
-  document,
-}
+enum _PickerSourceType { camera, gallery, document }
 
 /// Reusable Bottom Sheet for selecting document upload source (Camera, Gallery, or PDF/Document)
 /// styled cleanly to match Finsphere AI's theme with integrated image cropping.
@@ -63,20 +60,24 @@ class ImagePickerBottomSheet {
                         children: [
                           Text(
                             title,
-                            style: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.3,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             subtitle,
-                            style: const TextStyle(
-                              color: AppColors.textDarkSecondary,
-                              fontSize: 12.5,
-                              height: 1.3,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDarkSecondary,
+                                fontSize: 12.5,
+                                height: 1.3,
+                              ),
                             ),
                           ),
                         ],
@@ -153,7 +154,8 @@ class ImagePickerBottomSheet {
                     if (Get.isBottomSheetOpen == true) {
                       Get.back(result: _PickerSourceType.document);
                     } else {
-                      Navigator.of(sheetContext).pop(_PickerSourceType.document);
+                      Navigator.of(sheetContext)
+                          .pop(_PickerSourceType.document);
                     }
                   },
                 ),
@@ -166,11 +168,12 @@ class ImagePickerBottomSheet {
     }
 
     // Prefer Get.bottomSheet for native GetX routing across all contexts
-    final _PickerSourceType? selectedSource = await Get.bottomSheet<_PickerSourceType>(
-      Builder(builder: buildSheet),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    final _PickerSourceType? selectedSource =
+        await Get.bottomSheet<_PickerSourceType>(
+          Builder(builder: buildSheet),
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+        );
 
     if (selectedSource == null) return null;
 
@@ -201,7 +204,8 @@ class ImagePickerBottomSheet {
 
       // Automatically crop if enabled and not a PDF
       if (crop) {
-        final isProfilePhoto = isProfile || title.toLowerCase().contains('profile');
+        final isProfilePhoto =
+            isProfile || title.toLowerCase().contains('profile');
         final cropped = await ImageCropperHelper.cropImage(
           sourcePath: rawFile.path,
           originalFileName: rawFile.name,
@@ -270,18 +274,22 @@ class ImagePickerBottomSheet {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textDarkSecondary,
-                      fontSize: 12,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDarkSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],

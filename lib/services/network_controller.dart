@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 
 /// Global Network & Connectivity Controller
@@ -21,8 +23,9 @@ class NetworkController extends GetxController {
   void onInit() {
     super.onInit();
     _checkInitialConnection();
-    _subscription =
-        _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    _subscription = _connectivity.onConnectivityChanged.listen(
+      _updateConnectionStatus,
+    );
   }
 
   @override
@@ -105,8 +108,10 @@ class NetworkController extends GetxController {
           snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.successGreen,
           colorText: Colors.white,
-          icon: const Icon(Icons.check_circle_outline_rounded,
-              color: Colors.white),
+          icon: const Icon(
+            Icons.check_circle_outline_rounded,
+            color: Colors.white,
+          ),
           margin: const EdgeInsets.all(16),
           duration: const Duration(seconds: 3),
         );
@@ -138,8 +143,9 @@ class NetworkController extends GetxController {
         child: Dialog(
           backgroundColor: Colors.white,
           elevation: 6,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
             child: Column(
@@ -168,35 +174,41 @@ class NetworkController extends GetxController {
                 const SizedBox(height: 18),
 
                 // Title
-                const Text(
+                Text(
                   'No Internet Connection',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
 
                 // Description
-                const Text(
+                Text(
                   'Please check your Wi-Fi or mobile data connection and try again to continue.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    height: 1.45,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.45,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
 
                 // Status chip: Offline mode
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.canvas,
                     borderRadius: BorderRadius.circular(10),
@@ -214,12 +226,14 @@ class NetworkController extends GetxController {
                         ),
                       ),
                       const SizedBox(width: 7),
-                      const Text(
+                      Text(
                         'Device is currently offline',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -252,17 +266,19 @@ class NetworkController extends GetxController {
                                 color: Colors.white,
                               ),
                             )
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.refresh_rounded, size: 18),
                                 SizedBox(width: 8),
                                 Text(
                                   'Try Again',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.1,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.1,
+                                    ),
                                   ),
                                 ),
                               ],

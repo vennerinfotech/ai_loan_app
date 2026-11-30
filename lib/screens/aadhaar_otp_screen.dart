@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/aadhaar_kyc_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -46,13 +47,15 @@ class AadhaarOtpBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Main Heading
-                const Text(
+                Text(
                   'Enter Aadhaar OTP',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -61,18 +64,24 @@ class AadhaarOtpBody extends StatelessWidget {
                 Obx(
                   () => RichText(
                     text: TextSpan(
-                      style: const TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 13.5,
-                        height: 1.4,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 13.5,
+                          height: 1.4,
+                        ),
                       ),
                       children: [
-                        const TextSpan(text: 'Sent by UIDAI to the mobile linked with Aadhaar '),
+                        const TextSpan(
+                          text: 'Sent by UIDAI to the mobile linked with Aadhaar ',
+                        ),
                         TextSpan(
                           text: controller.maskedAadhaarDisplay.value,
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -112,18 +121,17 @@ class AadhaarOtpBody extends StatelessWidget {
     final defaultTheme = PinTheme(
       width: 48,
       height: 54,
-      textStyle: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.line,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.line, width: 1.2),
       ),
     );
 
@@ -132,19 +140,18 @@ class AadhaarOtpBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.primaryPurple,
-          width: 2.0,
-        ),
+        border: Border.all(color: AppColors.primaryPurple, width: 2.0),
       ),
     );
 
     // Filled Box Theme
     final submittedTheme = defaultTheme.copyWith(
-      textStyle: const TextStyle(
-        color: Colors.white,
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       decoration: BoxDecoration(
         color: AppColors.primaryButtonBackground,
@@ -180,20 +187,24 @@ class AadhaarOtpBody extends StatelessWidget {
             controller.canResend.value
                 ? 'OTP expired'
                 : 'Resend in 00:${controller.resendCountdown.value.toString().padLeft(2, '0')}',
-            style: const TextStyle(
-              color: AppColors.textDarkSecondary,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDarkSecondary,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ),
         Obx(
           () => GestureDetector(
-            onTap: (controller.isResendingOtp.value || controller.isVerifyingOtp.value)
+            onTap:
+                (controller.isResendingOtp.value ||
+                    controller.isVerifyingOtp.value)
                 ? null
                 : controller.resendOtp,
             child: controller.isResendingOtp.value
-                ? const Row(
+                ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       SizedBox(
@@ -207,20 +218,24 @@ class AadhaarOtpBody extends StatelessWidget {
                       SizedBox(width: 6),
                       Text(
                         'Sending...',
-                        style: TextStyle(
-                          color: AppColors.primaryPurple,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.primaryPurple,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
                   )
-                : const Text(
+                : Text(
                     'Didn\'t get it?',
-                    style: TextStyle(
-                      color: AppColors.primaryPurple,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.primaryPurple,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
           ),
@@ -255,33 +270,33 @@ class AadhaarOtpBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
-              child: Icon(
-                Icons.speed_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
+              child: Icon(Icons.speed_rounded, color: Colors.white, size: 20),
             ),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Fastest way to verify',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 SizedBox(height: 3),
                 Text(
                   'OTP e-KYC fills your details automatically — no photos needed.',
-                  style: TextStyle(
-                    color: AppColors.indigoTint,
-                    fontSize: 12,
-                    height: 1.35,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.indigoTint,
+                      fontSize: 12,
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ],
@@ -301,22 +316,20 @@ class AadhaarOtpBody extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.line, width: 1),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.shield_outlined,
-            color: AppColors.primaryPurple,
-            size: 20,
-          ),
+          Icon(Icons.shield_outlined, color: AppColors.primaryPurple, size: 20),
           SizedBox(width: 12),
           Expanded(
             child: Text(
               'We only read name, DOB, gender and address from UIDAI. Your biometrics are never accessed.',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-                height: 1.4,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -329,56 +342,56 @@ class AadhaarOtpBody extends StatelessWidget {
   Widget _buildBottomSection(AadhaarKycController controller) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 10, 22, 20),
-      child: Obx(
-        () {
-          final isBusy = controller.isVerifyingOtp.value;
-          final isEnabled = controller.isOtpValid && !isBusy;
+      child: Obx(() {
+        final isBusy = controller.isVerifyingOtp.value;
+        final isEnabled = controller.isOtpValid && !isBusy;
 
-          return SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: isEnabled ? controller.verifyOtp : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryButtonBackground,
-                disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 0,
+        return SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: isEnabled ? controller.verifyOtp : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryButtonBackground,
+              disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
-              child: isBusy
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Verify OTP',
-                          style: TextStyle(
+              elevation: 0,
+            ),
+            child: isBusy
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Verify OTP',
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(width: 8),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: AppColors.accentGold,
-                          size: 16,
-                        ),
-                      ],
-                    ),
-            ),
-          );
-        },
-      ),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: AppColors.accentGold,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      }),
     );
   }
 }

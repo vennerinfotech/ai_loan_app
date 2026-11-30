@@ -69,7 +69,11 @@ class PhotoGalleryController extends GetxController {
     }
   }
 
-  Future<void> shareImages(List<String> imagePaths, {List<int>? indices, bool all = false}) async {
+  Future<void> shareImages(
+    List<String> imagePaths, {
+    List<int>? indices,
+    bool all = false,
+  }) async {
     isSharing.value = true;
     try {
       await Future.delayed(const Duration(seconds: 1));

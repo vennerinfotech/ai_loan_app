@@ -35,14 +35,16 @@ class CoApplicantsListResponseModel {
 class CoApplicantsListData {
   final List<CoApplicantItem> coApplicants;
 
-  CoApplicantsListData({
-    this.coApplicants = const [],
-  });
+  CoApplicantsListData({this.coApplicants = const []});
 
   factory CoApplicantsListData.fromJson(Map<String, dynamic> json) {
     return CoApplicantsListData(
-      coApplicants: (json['co_applicants'] as List?)
-              ?.map((item) => CoApplicantItem.fromJson(Map<String, dynamic>.from(item)))
+      coApplicants:
+          (json['co_applicants'] as List?)
+              ?.map(
+                (item) =>
+                    CoApplicantItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
     );
@@ -166,7 +168,9 @@ class CoApplicantItem {
 
   factory CoApplicantItem.fromJson(Map<String, dynamic> json) {
     return CoApplicantItem(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       userId: json['user_id'],
       name: json['name']?.toString(),
       email: json['email']?.toString(),
@@ -220,8 +224,12 @@ class CoApplicantItem {
       aadhaarCardImageUrls: json['aadhaar_card_image_urls'] as List<dynamic>?,
       panCardImageUrl: json['pan_card_image_url']?.toString(),
       documentUrls: json['document_urls'],
-      documentAccess: json['document_access'] != null && json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(json['document_access'] as Map<String, dynamic>)
+      documentAccess:
+          json['document_access'] != null &&
+              json['document_access'] is Map<String, dynamic>
+          ? CoAppDocumentAccess.fromJson(
+              json['document_access'] as Map<String, dynamic>,
+            )
           : null,
     );
   }

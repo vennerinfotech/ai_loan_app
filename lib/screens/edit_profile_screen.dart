@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../widgets/image_picker_bottom_sheet.dart';
 import '../controller/profile_controller.dart';
@@ -24,16 +25,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void initState() {
     super.initState();
     profileController = Get.put(ProfileController());
-    firstNameController =
-        TextEditingController(text: profileController.firstName);
-    lastNameController =
-        TextEditingController(text: profileController.lastName);
-    emailController =
-        TextEditingController(text: profileController.email);
-    mobileController =
-        TextEditingController(text: profileController.phone);
-    addressController =
-        TextEditingController(text: profileController.address);
+    firstNameController = TextEditingController(
+      text: profileController.firstName,
+    );
+    lastNameController = TextEditingController(
+      text: profileController.lastName,
+    );
+    emailController = TextEditingController(text: profileController.email);
+    mobileController = TextEditingController(text: profileController.phone);
+    addressController = TextEditingController(text: profileController.address);
     profileController.clearTempImage();
   }
 
@@ -50,7 +50,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             // Form Body
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -66,12 +69,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'First name',
-                                style: TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: AppColors.textDark,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -87,12 +92,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Last name',
-                                style: TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: AppColors.textDark,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -109,12 +116,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 18),
 
                     // Email
-                    const Text(
+                    Text(
                       'Email',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -127,12 +136,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 18),
 
                     // Mobile number (Locked)
-                    const Text(
+                    Text(
                       'Mobile number',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -141,12 +152,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 18),
 
                     // Address
-                    const Text(
+                    Text(
                       'Address',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -158,13 +171,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 14),
 
                     // Notice / Helper Text
-                    const Text(
+                    Text(
                       'Changing your name needs a fresh KYC check. Mobile number is linked to your account.',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        height: 1.4,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
+                        ),
                       ),
                     ),
 
@@ -206,15 +221,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
                 'Edit profile',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
@@ -243,7 +260,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ),
             child: Obx(() {
-              final imageBytes = profileController.tempImageBytes.value ??
+              final imageBytes =
+                  profileController.tempImageBytes.value ??
                   profileController.profileImageBytes.value;
 
               return Container(
@@ -262,12 +280,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         width: 82,
                         height: 82,
                       )
-                    : const Text(
+                    : Text(
                         'AM',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
               );
@@ -337,16 +357,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             '+91 98765 43210',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           Row(
-            children: const [
+            children: [
               Icon(
                 Icons.lock_outline_rounded,
                 size: 14,
@@ -355,10 +377,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               SizedBox(width: 4),
               Text(
                 'Locked',
-                style: TextStyle(
-                  color: AppColors.indigo,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.indigo,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -392,12 +416,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
+                child: Text(
                   'Cancel',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -436,13 +462,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
+                  children: [
                     Text(
                       'Save changes',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(width: 8),
@@ -519,19 +547,26 @@ class _FocusableInputFieldState extends State<_FocusableInputField> {
         controller: widget.controller,
         focusNode: _focusNode,
         keyboardType: widget.keyboardType,
-        style: const TextStyle(
-          color: AppColors.textDark,
-          fontSize: 14.5,
-          fontWeight: FontWeight.w700,
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
+          hintStyle: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
           border: InputBorder.none,
         ),
       ),

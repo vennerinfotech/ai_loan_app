@@ -62,18 +62,30 @@ class AddCoApplicantData {
       coApplicantId: json['co_applicant_id'] is int
           ? json['co_applicant_id']
           : int.tryParse(json['co_applicant_id']?.toString() ?? ''),
-      coApplicant: json['co_applicant'] != null && json['co_applicant'] is Map<String, dynamic>
-          ? CoApplicantRecord.fromJson(json['co_applicant'] as Map<String, dynamic>)
+      coApplicant:
+          json['co_applicant'] != null &&
+              json['co_applicant'] is Map<String, dynamic>
+          ? CoApplicantRecord.fromJson(
+              json['co_applicant'] as Map<String, dynamic>,
+            )
           : null,
       title: json['title']?.toString(),
       employmentType: json['employment_type']?.toString(),
       applicantType: json['applicant_type']?.toString(),
-      documents: (json['documents'] as List?)
-              ?.map((item) => CoAppDocumentItem.fromJson(Map<String, dynamic>.from(item)))
+      documents:
+          (json['documents'] as List?)
+              ?.map(
+                (item) =>
+                    CoAppDocumentItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
-      documentAccess: json['document_access'] != null && json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(json['document_access'] as Map<String, dynamic>)
+      documentAccess:
+          json['document_access'] != null &&
+              json['document_access'] is Map<String, dynamic>
+          ? CoAppDocumentAccess.fromJson(
+              json['document_access'] as Map<String, dynamic>,
+            )
           : null,
       summary: json['summary'] as Map<String, dynamic>?,
       upload: json['upload'] as Map<String, dynamic>?,
@@ -118,7 +130,9 @@ class CoApplicantRecord {
 
   factory CoApplicantRecord.fromJson(Map<String, dynamic> json) {
     return CoApplicantRecord(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       name: json['name']?.toString(),
       phone: json['phone']?.toString(),
       relationship: json['relationship']?.toString(),
@@ -131,8 +145,12 @@ class CoApplicantRecord {
       aadhaarCardImageUrls: json['aadhaar_card_image_urls'] as List<dynamic>?,
       panCardImageUrl: json['pan_card_image_url']?.toString(),
       documentUrls: json['document_urls'],
-      documentAccess: json['document_access'] != null && json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(json['document_access'] as Map<String, dynamic>)
+      documentAccess:
+          json['document_access'] != null &&
+              json['document_access'] is Map<String, dynamic>
+          ? CoAppDocumentAccess.fromJson(
+              json['document_access'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -171,7 +189,8 @@ class CoAppDocumentItem {
       key: json['key']?.toString(),
       label: json['label']?.toString(),
       allowMultiple: json['allow_multiple'] as bool?,
-      acceptedFormats: (json['accepted_formats'] as List?)
+      acceptedFormats:
+          (json['accepted_formats'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -184,9 +203,9 @@ class CoAppDocumentItem {
       status: json['status']?.toString(),
       files: (json['files'] as List?) ?? [],
       uploadModes: (json['upload_modes'] as List?)
-              ?.whereType<Map<String, dynamic>>()
-              .map((e) => CoAppUploadMode.fromJson(e))
-              .toList(),
+          ?.whereType<Map<String, dynamic>>()
+          .map((e) => CoAppUploadMode.fromJson(e))
+          .toList(),
     );
   }
 
@@ -226,8 +245,13 @@ class CoAppUploadMode {
     return CoAppUploadMode(
       key: json['key']?.toString(),
       label: json['label']?.toString(),
-      fields: (json['fields'] as List?)?.map((e) => e.toString()).toList() ?? [],
-      acceptedFormats: (json['accepted_formats'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      fields:
+          (json['fields'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      acceptedFormats:
+          (json['accepted_formats'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
     );
   }
 

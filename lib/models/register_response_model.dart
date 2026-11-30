@@ -56,7 +56,9 @@ class RegisterData {
 
   factory RegisterData.fromJson(Map<String, dynamic> json) {
     return RegisterData(
-      userId: json['user_id'] is int ? json['user_id'] : int.tryParse(json['user_id']?.toString() ?? ''),
+      userId: json['user_id'] is int
+          ? json['user_id']
+          : int.tryParse(json['user_id']?.toString() ?? ''),
       user: json['user'] != null && json['user'] is Map<String, dynamic>
           ? RegisterUser.fromJson(json['user'] as Map<String, dynamic>)
           : null,
@@ -85,16 +87,13 @@ class RegisterUser {
   final String? phone;
   final String? email;
 
-  RegisterUser({
-    this.id,
-    this.name,
-    this.phone,
-    this.email,
-  });
+  RegisterUser({this.id, this.name, this.phone, this.email});
 
   factory RegisterUser.fromJson(Map<String, dynamic> json) {
     return RegisterUser(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       name: json['name']?.toString(),
       phone: json['phone']?.toString(),
       email: json['email']?.toString(),
@@ -102,11 +101,6 @@ class RegisterUser {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'phone': phone,
-      'email': email,
-    };
+    return {'id': id, 'name': name, 'phone': phone, 'email': email};
   }
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 
 /// Reusable overlay-based Custom Dropdown widget matching Finsphere AI theme.
@@ -100,10 +101,12 @@ class _CustomAppDropdownInternal extends StatefulWidget {
   });
 
   @override
-  State<_CustomAppDropdownInternal> createState() => _CustomAppDropdownInternalState();
+  State<_CustomAppDropdownInternal> createState() =>
+      _CustomAppDropdownInternalState();
 }
 
-class _CustomAppDropdownInternalState extends State<_CustomAppDropdownInternal> {
+class _CustomAppDropdownInternalState
+    extends State<_CustomAppDropdownInternal> {
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
   bool _isOpen = false;
@@ -150,17 +153,24 @@ class _CustomAppDropdownInternalState extends State<_CustomAppDropdownInternal> 
   }
 
   OverlayEntry _createOverlayEntry() {
-    final RenderBox? renderBox = _triggerKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox =
+        _triggerKey.currentContext?.findRenderObject() as RenderBox?;
     final Size size = renderBox?.size ?? Size.zero;
-    final Offset position = renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
+    final Offset position =
+        renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
 
     final mediaQuery = MediaQuery.of(context);
-    final double screenHeight = mediaQuery.size.height - mediaQuery.viewInsets.bottom;
-    final double availableHeightBelow = screenHeight - (position.dy + size.height) - 16;
-    final double availableHeightAbove = position.dy - mediaQuery.padding.top - 16;
+    final double screenHeight =
+        mediaQuery.size.height - mediaQuery.viewInsets.bottom;
+    final double availableHeightBelow =
+        screenHeight - (position.dy + size.height) - 16;
+    final double availableHeightAbove =
+        position.dy - mediaQuery.padding.top - 16;
 
     // Determine if we should show the dropdown above the trigger
-    final bool showAbove = availableHeightBelow < 180 && availableHeightAbove > availableHeightBelow;
+    final bool showAbove =
+        availableHeightBelow < 180 &&
+        availableHeightAbove > availableHeightBelow;
 
     // The maximum height the dropdown can take
     final double maxHeight = showAbove
@@ -197,7 +207,8 @@ class _CustomAppDropdownInternalState extends State<_CustomAppDropdownInternal> 
     final double horizontalPadding = widget.compact ? 12.0 : 14.0;
     final double labelSpacing = widget.compact ? 4.0 : 6.0;
     final double containerHeight = widget.compact ? 40.0 : 48.0;
-    final bool hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
+    final bool hasError =
+        widget.errorText != null && widget.errorText!.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,19 +218,23 @@ class _CustomAppDropdownInternalState extends State<_CustomAppDropdownInternal> 
             children: [
               Text(
                 widget.label,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (widget.isRequired)
-                const Text(
+                Text(
                   ' *',
-                  style: TextStyle(
-                    color: AppColors.errorRed,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.errorRed,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
@@ -268,11 +283,17 @@ class _CustomAppDropdownInternalState extends State<_CustomAppDropdownInternal> 
                   ],
                   Expanded(
                     child: Text(
-                      widget.value.isNotEmpty ? widget.value : (widget.hintText ?? 'Select option'),
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: widget.value.isNotEmpty ? AppColors.textDark : AppColors.muted,
-                        fontWeight: FontWeight.w500,
+                      widget.value.isNotEmpty
+                          ? widget.value
+                          : (widget.hintText ?? 'Select option'),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: 13.5,
+                          color: widget.value.isNotEmpty
+                              ? AppColors.textDark
+                              : AppColors.muted,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -300,10 +321,12 @@ class _CustomAppDropdownInternalState extends State<_CustomAppDropdownInternal> 
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               widget.errorText!,
-              style: const TextStyle(
-                color: AppColors.errorRed,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.errorRed,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -380,8 +403,13 @@ class _DropdownMenuOverlay extends StatelessWidget {
                       onClose();
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      color: isSelected ? AppColors.indigoTint : Colors.transparent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      color: isSelected
+                          ? AppColors.indigoTint
+                          : Colors.transparent,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -390,10 +418,16 @@ class _DropdownMenuOverlay extends StatelessWidget {
                               item,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected ? AppColors.navy : AppColors.textDark,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? AppColors.navy
+                                      : AppColors.textDark,
+                                ),
                               ),
                             ),
                           ),

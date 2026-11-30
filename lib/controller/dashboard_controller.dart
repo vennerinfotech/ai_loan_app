@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+
 import '../models/dashboard_response_model.dart';
 import '../services/api_service.dart';
 import '../services/session_manager.dart';
@@ -39,13 +41,18 @@ class DashboardController extends GetxController {
     if (kycController.isAadhaarVerified.value) return true;
     final d = dashboardData.value;
     if (d != null) {
-      final status = d.aiInsights?.getVerificationStatus('aadhaar')?.toLowerCase();
-      if (status == 'verified' || status == 'completed' || status == 'accepted') return true;
-      if (d.applicationStatus?.steps.any((s) =>
-              s.key == 'aadhaar' &&
-              (s.isCompleted == true ||
-                  s.status?.toLowerCase() == 'completed' ||
-                  s.status?.toLowerCase() == 'verified')) ==
+      final status = d.aiInsights
+          ?.getVerificationStatus('aadhaar')
+          ?.toLowerCase();
+      if (status == 'verified' || status == 'completed' || status == 'accepted')
+        return true;
+      if (d.applicationStatus?.steps.any(
+            (s) =>
+                s.key == 'aadhaar' &&
+                (s.isCompleted == true ||
+                    s.status?.toLowerCase() == 'completed' ||
+                    s.status?.toLowerCase() == 'verified'),
+          ) ==
           true) {
         return true;
       }
@@ -58,12 +65,15 @@ class DashboardController extends GetxController {
     final d = dashboardData.value;
     if (d != null) {
       final status = d.aiInsights?.getVerificationStatus('pan')?.toLowerCase();
-      if (status == 'verified' || status == 'completed' || status == 'accepted') return true;
-      if (d.applicationStatus?.steps.any((s) =>
-              s.key == 'pan' &&
-              (s.isCompleted == true ||
-                  s.status?.toLowerCase() == 'completed' ||
-                  s.status?.toLowerCase() == 'verified')) ==
+      if (status == 'verified' || status == 'completed' || status == 'accepted')
+        return true;
+      if (d.applicationStatus?.steps.any(
+            (s) =>
+                s.key == 'pan' &&
+                (s.isCompleted == true ||
+                    s.status?.toLowerCase() == 'completed' ||
+                    s.status?.toLowerCase() == 'verified'),
+          ) ==
           true) {
         return true;
       }
@@ -129,7 +139,8 @@ class DashboardController extends GetxController {
             if (d.creditScore!.score != null) {
               cibilScore.value = d.creditScore!.score!;
             }
-            if (d.creditScore!.band != null && d.creditScore!.band!.trim().isNotEmpty) {
+            if (d.creditScore!.band != null &&
+                d.creditScore!.band!.trim().isNotEmpty) {
               cibilStatus.value = d.creditScore!.band!.trim();
             }
           }
@@ -151,11 +162,13 @@ class DashboardController extends GetxController {
           if (d.applicationStatus?.steps.isNotEmpty == true) {
             for (final step in d.applicationStatus!.steps) {
               if (step.key == 'aadhaar' &&
-                  (step.isCompleted == true || step.status?.toLowerCase() == 'completed')) {
+                  (step.isCompleted == true ||
+                      step.status?.toLowerCase() == 'completed')) {
                 kycController.isAadhaarVerified.value = true;
               }
               if (step.key == 'pan' &&
-                  (step.isCompleted == true || step.status?.toLowerCase() == 'completed')) {
+                  (step.isCompleted == true ||
+                      step.status?.toLowerCase() == 'completed')) {
                 panController.isPanCompleted.value = true;
               }
             }
@@ -172,7 +185,13 @@ class DashboardController extends GetxController {
   void changeNavIndex(int index) {
     currentNavIndex.value = index;
     if (index != 0) {
-      final tabTitles = ['Home', 'My Cards', 'New Loan', 'Documents', 'Profile'];
+      final tabTitles = [
+        'Home',
+        'My Cards',
+        'New Loan',
+        'Documents',
+        'Profile',
+      ];
       onDashboardOptionSelected(tabTitles[index]);
     }
   }
@@ -184,17 +203,27 @@ class DashboardController extends GetxController {
       // 1. Check AI insights document verifications
       final insights = d.aiInsights;
       if (insights != null) {
-        final aadhaarStatus = insights.getVerificationStatus('aadhaar')?.toLowerCase();
+        final aadhaarStatus = insights
+            .getVerificationStatus('aadhaar')
+            ?.toLowerCase();
         final panStatus = insights.getVerificationStatus('pan')?.toLowerCase();
-        final aadhaarOk = aadhaarStatus == 'verified' || aadhaarStatus == 'completed' || aadhaarStatus == 'accepted';
-        final panOk = panStatus == 'verified' || panStatus == 'completed' || panStatus == 'accepted';
+        final aadhaarOk =
+            aadhaarStatus == 'verified' ||
+            aadhaarStatus == 'completed' ||
+            aadhaarStatus == 'accepted';
+        final panOk =
+            panStatus == 'verified' ||
+            panStatus == 'completed' ||
+            panStatus == 'accepted';
         if (!aadhaarOk || !panOk) return false;
       }
 
       // 2. Check application_status steps
       if (d.applicationStatus?.steps.isNotEmpty == true) {
         for (final step in d.applicationStatus!.steps) {
-          final isDone = step.isCompleted == true || step.status?.toLowerCase() == 'completed';
+          final isDone =
+              step.isCompleted == true ||
+              step.status?.toLowerCase() == 'completed';
           if (step.key == 'aadhaar' && !isDone) return false;
           if (step.key == 'pan' && !isDone) return false;
         }
@@ -210,16 +239,26 @@ class DashboardController extends GetxController {
     if (d != null) {
       final insights = d.aiInsights;
       if (insights != null) {
-        final aadhaarStatus = insights.getVerificationStatus('aadhaar')?.toLowerCase();
-        final aadhaarOk = aadhaarStatus == 'verified' || aadhaarStatus == 'completed' || aadhaarStatus == 'accepted';
+        final aadhaarStatus = insights
+            .getVerificationStatus('aadhaar')
+            ?.toLowerCase();
+        final aadhaarOk =
+            aadhaarStatus == 'verified' ||
+            aadhaarStatus == 'completed' ||
+            aadhaarStatus == 'accepted';
         if (!aadhaarOk) return KycSubStep.aadhaarInput;
         final panStatus = insights.getVerificationStatus('pan')?.toLowerCase();
-        final panOk = panStatus == 'verified' || panStatus == 'completed' || panStatus == 'accepted';
+        final panOk =
+            panStatus == 'verified' ||
+            panStatus == 'completed' ||
+            panStatus == 'accepted';
         if (!panOk) return KycSubStep.panInput;
       }
       if (d.applicationStatus?.steps.isNotEmpty == true) {
         for (final step in d.applicationStatus!.steps) {
-          final isDone = step.isCompleted == true || step.status?.toLowerCase() == 'completed';
+          final isDone =
+              step.isCompleted == true ||
+              step.status?.toLowerCase() == 'completed';
           if (step.key == 'aadhaar' && !isDone) return KycSubStep.aadhaarInput;
           if (step.key == 'pan' && !isDone) return KycSubStep.panInput;
         }
@@ -249,7 +288,9 @@ class DashboardController extends GetxController {
 
   /// Triggered whenever any option or feature is tapped from the dashboard
   void onDashboardOptionSelected(String featureName) {
-    if (featureName == 'Apply for loan' || featureName == 'New Loan' || featureName == 'Choose loan type') {
+    if (featureName == 'Apply for loan' ||
+        featureName == 'New Loan' ||
+        featureName == 'Choose loan type') {
       handleApplyLoan(featureName: featureName);
       return;
     }
@@ -261,7 +302,8 @@ class DashboardController extends GetxController {
       Get.to(() => const ChooseLoanTypeScreen(expandOtherLoans: true));
       return;
     }
-    if (featureName == 'Loan updates' || featureName == 'Home loan Application') {
+    if (featureName == 'Loan updates' ||
+        featureName == 'Home loan Application') {
       Get.to(() => const ApplicationStatusScreen());
       return;
     }

@@ -44,19 +44,20 @@ class LoanSuggestionsData {
   final LoanSuggestionUser? user;
   final List<LoanSuggestionItem> suggestions;
 
-  LoanSuggestionsData({
-    this.user,
-    this.suggestions = const [],
-  });
+  LoanSuggestionsData({this.user, this.suggestions = const []});
 
   factory LoanSuggestionsData.fromJson(Map<String, dynamic> json) {
     return LoanSuggestionsData(
       user: json['user'] != null && json['user'] is Map<String, dynamic>
           ? LoanSuggestionUser.fromJson(json['user'] as Map<String, dynamic>)
           : null,
-      suggestions: (json['suggestions'] as List?)
-              ?.map((item) =>
-                  LoanSuggestionItem.fromJson(Map<String, dynamic>.from(item)))
+      suggestions:
+          (json['suggestions'] as List?)
+              ?.map(
+                (item) => LoanSuggestionItem.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
               .toList() ??
           [],
     );
@@ -75,11 +76,7 @@ class LoanSuggestionUser {
   final String? name;
   final String? phone;
 
-  LoanSuggestionUser({
-    this.id,
-    this.name,
-    this.phone,
-  });
+  LoanSuggestionUser({this.id, this.name, this.phone});
 
   factory LoanSuggestionUser.fromJson(Map<String, dynamic> json) {
     return LoanSuggestionUser(
@@ -92,11 +89,7 @@ class LoanSuggestionUser {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'phone': phone,
-    };
+    return {'id': id, 'name': name, 'phone': phone};
   }
 }
 

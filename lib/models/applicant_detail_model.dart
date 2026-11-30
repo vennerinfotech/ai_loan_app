@@ -24,35 +24,40 @@ class ApplicantDetailModel {
     // If the full response wrapper is passed, unwrap 'data'
     final Map<String, dynamic> data =
         (json['data'] != null && json['data'] is Map<String, dynamic>)
-            ? json['data'] as Map<String, dynamic>
-            : json;
+        ? json['data'] as Map<String, dynamic>
+        : json;
 
     return ApplicantDetailModel(
-      applicant: data['applicant'] != null && data['applicant'] is Map<String, dynamic>
+      applicant:
+          data['applicant'] != null && data['applicant'] is Map<String, dynamic>
           ? ApplicantProfile.fromJson(data['applicant'] as Map<String, dynamic>)
           : null,
       kyc: data['kyc'] != null && data['kyc'] is Map<String, dynamic>
           ? ApplicantKyc.fromJson(data['kyc'] as Map<String, dynamic>)
           : null,
-      applicationStatus: data['application_status'] != null &&
+      applicationStatus:
+          data['application_status'] != null &&
               data['application_status'] is Map<String, dynamic>
           ? ApplicantApplicationStatus.fromJson(
-              data['application_status'] as Map<String, dynamic>)
+              data['application_status'] as Map<String, dynamic>,
+            )
           : null,
-      loanApplications: data['loan_applications'] != null &&
-              data['loan_applications'] is List
+      loanApplications:
+          data['loan_applications'] != null && data['loan_applications'] is List
           ? (data['loan_applications'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantLoanApplication.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantLoanApplication.fromJson(e))
+                .toList()
           : const [],
-      coApplicants: data['co_applicants'] != null && data['co_applicants'] is List
+      coApplicants:
+          data['co_applicants'] != null && data['co_applicants'] is List
           ? (data['co_applicants'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantCoApplicantItem.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantCoApplicantItem.fromJson(e))
+                .toList()
           : const [],
-      summary: data['summary'] != null && data['summary'] is Map<String, dynamic>
+      summary:
+          data['summary'] != null && data['summary'] is Map<String, dynamic>
           ? ApplicantSummary.fromJson(data['summary'] as Map<String, dynamic>)
           : null,
     );
@@ -88,9 +93,10 @@ class ApplicantDetailModel {
       maritalStatus: p.maritalStatus,
       address: (p.address != null && p.address!.isNotEmpty)
           ? p.address
-          : (p.communicationAddress != null && p.communicationAddress!.isNotEmpty)
-              ? p.communicationAddress
-              : p.permanentAddress,
+          : (p.communicationAddress != null &&
+                p.communicationAddress!.isNotEmpty)
+          ? p.communicationAddress
+          : p.permanentAddress,
       addressType: p.addressType,
       photoUrl: p.profilePhotoUrl,
       role: empType,
@@ -229,17 +235,15 @@ class ApplicantKyc {
   final int? cibilScore;
   final String? updatedAt;
 
-  ApplicantKyc({
-    this.aadhaar,
-    this.pan,
-    this.cibilScore,
-    this.updatedAt,
-  });
+  ApplicantKyc({this.aadhaar, this.pan, this.cibilScore, this.updatedAt});
 
   factory ApplicantKyc.fromJson(Map<String, dynamic> json) {
     return ApplicantKyc(
-      aadhaar: json['aadhaar'] != null && json['aadhaar'] is Map<String, dynamic>
-          ? ApplicantKycDocument.fromJson(json['aadhaar'] as Map<String, dynamic>)
+      aadhaar:
+          json['aadhaar'] != null && json['aadhaar'] is Map<String, dynamic>
+          ? ApplicantKycDocument.fromJson(
+              json['aadhaar'] as Map<String, dynamic>,
+            )
           : null,
       pan: json['pan'] != null && json['pan'] is Map<String, dynamic>
           ? ApplicantKycDocument.fromJson(json['pan'] as Map<String, dynamic>)
@@ -295,9 +299,9 @@ class ApplicantKycDocument {
       viewUrl: json['view_url']?.toString(),
       files: json['files'] != null && json['files'] is List
           ? (json['files'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantDocFile.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantDocFile.fromJson(e))
+                .toList()
           : const [],
     );
   }
@@ -358,19 +362,23 @@ class ApplicantApplicationStatus {
       activeStep: json['active_step']?.toString(),
       steps: json['steps'] != null && json['steps'] is List
           ? (json['steps'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantStepItem.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantStepItem.fromJson(e))
+                .toList()
           : const [],
-      nextAction: json['next_action'] != null &&
+      nextAction:
+          json['next_action'] != null &&
               json['next_action'] is Map<String, dynamic>
           ? ApplicantNextAction.fromJson(
-              json['next_action'] as Map<String, dynamic>)
+              json['next_action'] as Map<String, dynamic>,
+            )
           : null,
-      latestLead: json['latest_lead'] != null &&
+      latestLead:
+          json['latest_lead'] != null &&
               json['latest_lead'] is Map<String, dynamic>
           ? ApplicantLatestLead.fromJson(
-              json['latest_lead'] as Map<String, dynamic>)
+              json['latest_lead'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -586,75 +594,97 @@ class ApplicantLoanApplication {
       requirementSummary: json['requirement_summary']?.toString(),
       loanProduct: json['loan_product']?.toString(),
       projectId: json['project_id'],
-      assignedTo: json['assigned_to'] != null &&
+      assignedTo:
+          json['assigned_to'] != null &&
               json['assigned_to'] is Map<String, dynamic>
           ? ApplicantAssignedTo.fromJson(
-              json['assigned_to'] as Map<String, dynamic>)
+              json['assigned_to'] as Map<String, dynamic>,
+            )
           : null,
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
       lastActivityAt: json['last_activity_at']?.toString(),
-      personalDetails: json['personal_details'] != null &&
+      personalDetails:
+          json['personal_details'] != null &&
               json['personal_details'] is Map<String, dynamic>
           ? ApplicantPersonalDetails.fromJson(
-              json['personal_details'] as Map<String, dynamic>)
+              json['personal_details'] as Map<String, dynamic>,
+            )
           : null,
-      employmentDetails: json['employment_details'] != null &&
+      employmentDetails:
+          json['employment_details'] != null &&
               json['employment_details'] is Map<String, dynamic>
           ? ApplicantEmploymentDetails.fromJson(
-              json['employment_details'] as Map<String, dynamic>)
+              json['employment_details'] as Map<String, dynamic>,
+            )
           : null,
-      incomeDetails: json['income_details'] != null &&
+      incomeDetails:
+          json['income_details'] != null &&
               json['income_details'] is Map<String, dynamic>
           ? ApplicantIncomeDetails.fromJson(
-              json['income_details'] as Map<String, dynamic>)
+              json['income_details'] as Map<String, dynamic>,
+            )
           : null,
-      bankDetails: json['bank_details'] != null &&
+      bankDetails:
+          json['bank_details'] != null &&
               json['bank_details'] is Map<String, dynamic>
           ? ApplicantBankDetails.fromJson(
-              json['bank_details'] as Map<String, dynamic>)
+              json['bank_details'] as Map<String, dynamic>,
+            )
           : null,
-      charges: json['charges'] != null && json['charges'] is Map<String, dynamic>
+      charges:
+          json['charges'] != null && json['charges'] is Map<String, dynamic>
           ? ApplicantCharges.fromJson(json['charges'] as Map<String, dynamic>)
           : null,
-      balanceTransfer: json['balance_transfer'] != null &&
+      balanceTransfer:
+          json['balance_transfer'] != null &&
               json['balance_transfer'] is Map<String, dynamic>
           ? ApplicantBalanceTransfer.fromJson(
-              json['balance_transfer'] as Map<String, dynamic>)
+              json['balance_transfer'] as Map<String, dynamic>,
+            )
           : null,
-      propertyDetails: json['property_details'] != null &&
+      propertyDetails:
+          json['property_details'] != null &&
               json['property_details'] is Map<String, dynamic>
           ? ApplicantPropertyDetails.fromJson(
-              json['property_details'] as Map<String, dynamic>)
+              json['property_details'] as Map<String, dynamic>,
+            )
           : null,
-      vehicleDetails: json['vehicle_details'] != null &&
+      vehicleDetails:
+          json['vehicle_details'] != null &&
               json['vehicle_details'] is Map<String, dynamic>
           ? ApplicantVehicleDetails.fromJson(
-              json['vehicle_details'] as Map<String, dynamic>)
+              json['vehicle_details'] as Map<String, dynamic>,
+            )
           : null,
-      referenceDetails: json['reference_details'] != null &&
+      referenceDetails:
+          json['reference_details'] != null &&
               json['reference_details'] is Map<String, dynamic>
           ? ApplicantReferenceDetails.fromJson(
-              json['reference_details'] as Map<String, dynamic>)
+              json['reference_details'] as Map<String, dynamic>,
+            )
           : null,
       obligations: json['obligations'] != null && json['obligations'] is List
           ? (json['obligations'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantObligation.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantObligation.fromJson(e))
+                .toList()
           : const [],
-      documentsSummary: json['documents_summary'] != null &&
+      documentsSummary:
+          json['documents_summary'] != null &&
               json['documents_summary'] is Map<String, dynamic>
           ? ApplicantDocsSummary.fromJson(
-              json['documents_summary'] as Map<String, dynamic>)
+              json['documents_summary'] as Map<String, dynamic>,
+            )
           : null,
       documents: json['documents'] != null && json['documents'] is List
           ? (json['documents'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantDocumentItem.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantDocumentItem.fromJson(e))
+                .toList()
           : const [],
-      applicant: json['applicant'] != null && json['applicant'] is Map<String, dynamic>
+      applicant:
+          json['applicant'] != null && json['applicant'] is Map<String, dynamic>
           ? ApplicantProfile.fromJson(json['applicant'] as Map<String, dynamic>)
           : null,
       coApplicantsCount: json['co_applicants_count'] is int
@@ -674,8 +704,7 @@ class ApplicantLoanApplication {
       if (statusLabel != null) 'status_label': statusLabel,
       if (isActive != null) 'is_active': isActive,
       if (leadSource != null) 'lead_source': leadSource,
-      if (requirementSummary != null)
-        'requirement_summary': requirementSummary,
+      if (requirementSummary != null) 'requirement_summary': requirementSummary,
       if (loanProduct != null) 'loan_product': loanProduct,
       if (projectId != null) 'project_id': projectId,
       if (assignedTo != null) 'assigned_to': assignedTo!.toJson(),
@@ -1090,20 +1119,20 @@ class ApplicantCharges {
       processingFees: json['processing_fees'] is num
           ? json['processing_fees']
           : num.tryParse(json['processing_fees']?.toString() ?? ''),
-      processingFeesPaymentType: json['processing_fees_payment_type']?.toString(),
+      processingFeesPaymentType: json['processing_fees_payment_type']
+          ?.toString(),
       documentCharges: json['document_charges'] is num
           ? json['document_charges']
           : num.tryParse(json['document_charges']?.toString() ?? ''),
-      documentChargesPaymentType:
-          json['document_charges_payment_type']?.toString(),
+      documentChargesPaymentType: json['document_charges_payment_type']
+          ?.toString(),
       otherCharges: json['other_charges'] is num
           ? json['other_charges']
           : num.tryParse(json['other_charges']?.toString() ?? ''),
       otherChargesPaymentType: json['other_charges_payment_type']?.toString(),
       totalDeductionsFromLoan: json['total_deductions_from_loan'] is num
           ? json['total_deductions_from_loan']
-          : num.tryParse(
-              json['total_deductions_from_loan']?.toString() ?? ''),
+          : num.tryParse(json['total_deductions_from_loan']?.toString() ?? ''),
       totalUpfrontCharges: json['total_upfront_charges'] is num
           ? json['total_upfront_charges']
           : num.tryParse(json['total_upfront_charges']?.toString() ?? ''),
@@ -1216,8 +1245,7 @@ class ApplicantPropertyDetails {
   Map<String, dynamic> toJson() {
     return {
       if (propertyType != null) 'property_type': propertyType,
-      if (constructionStage != null)
-        'construction_stage': constructionStage,
+      if (constructionStage != null) 'construction_stage': constructionStage,
       if (propertyValue != null) 'property_value': propertyValue,
       if (areaSqft != null) 'area_sqft': areaSqft,
       if (areaUnit != null) 'area_unit': areaUnit,
@@ -1416,7 +1444,8 @@ class ApplicantDocumentItem {
       allowMultiple: json['allow_multiple'] is bool
           ? json['allow_multiple']
           : json['allow_multiple']?.toString() == 'true',
-      acceptedFormats: json['accepted_formats'] != null && json['accepted_formats'] is List
+      acceptedFormats:
+          json['accepted_formats'] != null && json['accepted_formats'] is List
           ? (json['accepted_formats'] as List).map((e) => e.toString()).toList()
           : const [],
       maxSizeMb: json['max_size_mb'] is num
@@ -1431,9 +1460,9 @@ class ApplicantDocumentItem {
       status: json['status']?.toString(),
       files: json['files'] != null && json['files'] is List
           ? (json['files'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantDocFile.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantDocFile.fromJson(e))
+                .toList()
           : const [],
     );
   }
@@ -1528,20 +1557,24 @@ class ApplicantCoApplicantItem {
       coApplicantId: json['co_applicant_id'] is int
           ? json['co_applicant_id']
           : int.tryParse(json['co_applicant_id']?.toString() ?? ''),
-      details: json['details'] != null && json['details'] is Map<String, dynamic>
+      details:
+          json['details'] != null && json['details'] is Map<String, dynamic>
           ? ApplicantCoAppDetails.fromJson(
-              json['details'] as Map<String, dynamic>)
+              json['details'] as Map<String, dynamic>,
+            )
           : null,
       documents: json['documents'] != null && json['documents'] is List
           ? (json['documents'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantDocumentItem.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantDocumentItem.fromJson(e))
+                .toList()
           : const [],
-      documentsSummary: json['documents_summary'] != null &&
+      documentsSummary:
+          json['documents_summary'] != null &&
               json['documents_summary'] is Map<String, dynamic>
           ? ApplicantDocsSummary.fromJson(
-              json['documents_summary'] as Map<String, dynamic>)
+              json['documents_summary'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -1680,11 +1713,9 @@ class ApplicantSummary {
         'total_loan_applications': totalLoanApplications,
       if (activeLoanApplications != null)
         'active_loan_applications': activeLoanApplications,
-      if (totalCoApplicants != null)
-        'total_co_applicants': totalCoApplicants,
+      if (totalCoApplicants != null) 'total_co_applicants': totalCoApplicants,
       if (kycCompleted != null) 'kyc_completed': kycCompleted,
-      if (documentsUploaded != null)
-        'documents_uploaded': documentsUploaded,
+      if (documentsUploaded != null) 'documents_uploaded': documentsUploaded,
     };
   }
 }

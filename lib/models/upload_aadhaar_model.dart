@@ -28,8 +28,11 @@ class UploadAadhaarData {
       frontUrl: json['front_url']?.toString(),
       backUrl: json['back_url']?.toString(),
       aadhaarStatus: json['aadhaar_status']?.toString(),
-      extractedData: json['extracted_data'] != null && json['extracted_data'] is Map
-          ? AadhaarExtractedData.fromJson(Map<String, dynamic>.from(json['extracted_data']))
+      extractedData:
+          json['extracted_data'] != null && json['extracted_data'] is Map
+          ? AadhaarExtractedData.fromJson(
+              Map<String, dynamic>.from(json['extracted_data']),
+            )
           : null,
       userId: json['user_id'] is int
           ? json['user_id']

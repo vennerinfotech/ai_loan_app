@@ -20,41 +20,47 @@ class MyDocumentsResponseData {
   factory MyDocumentsResponseData.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> data =
         (json['data'] != null && json['data'] is Map<String, dynamic>)
-            ? json['data'] as Map<String, dynamic>
-            : json;
+        ? json['data'] as Map<String, dynamic>
+        : json;
 
     return MyDocumentsResponseData(
       user: data['user'] != null && data['user'] is Map<String, dynamic>
           ? MyDocumentsUser.fromJson(data['user'] as Map<String, dynamic>)
           : null,
-      document: data['document'] != null && data['document'] is Map<String, dynamic>
+      document:
+          data['document'] != null && data['document'] is Map<String, dynamic>
           ? MyDocumentItem.fromJson(data['document'] as Map<String, dynamic>)
           : null,
-      documentUrls: data['document_urls'] != null && data['document_urls'] is Map<String, dynamic>
-          ? MyDocumentUrls.fromJson(data['document_urls'] as Map<String, dynamic>)
+      documentUrls:
+          data['document_urls'] != null &&
+              data['document_urls'] is Map<String, dynamic>
+          ? MyDocumentUrls.fromJson(
+              data['document_urls'] as Map<String, dynamic>,
+            )
           : null,
-      coApplicants: data['co_applicants'] != null && data['co_applicants'] is List
+      coApplicants:
+          data['co_applicants'] != null && data['co_applicants'] is List
           ? (data['co_applicants'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => MyDocumentsCoApplicant.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => MyDocumentsCoApplicant.fromJson(e))
+                .toList()
           : const [],
       leads: data['leads'] != null && data['leads'] is List
           ? (data['leads'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => MyDocumentsLead.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => MyDocumentsLead.fromJson(e))
+                .toList()
           : const [],
     );
   }
 
   Map<String, dynamic> toJson() => {
-        if (user != null) 'user': user!.toJson(),
-        if (document != null) 'document': document!.toJson(),
-        if (documentUrls != null) 'document_urls': documentUrls!.toJson(),
-        'co_applicants': coApplicants.map((e) => e.toJson()).toList(),
-        'leads': leads.map((e) => e.toJson()).toList(),
-      };
+    if (user != null) 'user': user!.toJson(),
+    if (document != null) 'document': document!.toJson(),
+    if (documentUrls != null) 'document_urls': documentUrls!.toJson(),
+    'co_applicants': coApplicants.map((e) => e.toJson()).toList(),
+    'leads': leads.map((e) => e.toJson()).toList(),
+  };
 }
 
 class MyDocumentsUser {
@@ -74,7 +80,9 @@ class MyDocumentsUser {
 
   factory MyDocumentsUser.fromJson(Map<String, dynamic> json) {
     return MyDocumentsUser(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       name: json['name']?.toString(),
       phone: json['phone']?.toString(),
       email: json['email']?.toString(),
@@ -83,12 +91,12 @@ class MyDocumentsUser {
   }
 
   Map<String, dynamic> toJson() => {
-        if (id != null) 'id': id,
-        if (name != null) 'name': name,
-        if (phone != null) 'phone': phone,
-        if (email != null) 'email': email,
-        if (profilePhotoUrl != null) 'profile_photo_url': profilePhotoUrl,
-      };
+    if (id != null) 'id': id,
+    if (name != null) 'name': name,
+    if (phone != null) 'phone': phone,
+    if (email != null) 'email': email,
+    if (profilePhotoUrl != null) 'profile_photo_url': profilePhotoUrl,
+  };
 }
 
 class MyDocumentUrls {
@@ -121,10 +129,10 @@ class MyDocumentUrls {
   }
 
   Map<String, dynamic> toJson() => {
-        'aadhaar': aadhaar.map((e) => e.toJson()).toList(),
-        'pan': pan.map((e) => e.toJson()).toList(),
-        'income_proofs': incomeProofs.map((e) => e.toJson()).toList(),
-      };
+    'aadhaar': aadhaar.map((e) => e.toJson()).toList(),
+    'pan': pan.map((e) => e.toJson()).toList(),
+    'income_proofs': incomeProofs.map((e) => e.toJson()).toList(),
+  };
 }
 
 class MyDocumentFileItem {
@@ -148,25 +156,29 @@ class MyDocumentFileItem {
 
   factory MyDocumentFileItem.fromJson(Map<String, dynamic> json) {
     return MyDocumentFileItem(
-      index: json['index'] is int ? json['index'] : int.tryParse(json['index']?.toString() ?? ''),
+      index: json['index'] is int
+          ? json['index']
+          : int.tryParse(json['index']?.toString() ?? ''),
       side: json['side']?.toString(),
       name: json['name']?.toString(),
       status: json['status']?.toString(),
       url: json['url']?.toString(),
       extension: json['extension']?.toString(),
-      isImage: json['is_image'] is bool ? json['is_image'] as bool : (json['is_image']?.toString() == 'true'),
+      isImage: json['is_image'] is bool
+          ? json['is_image'] as bool
+          : (json['is_image']?.toString() == 'true'),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        if (index != null) 'index': index,
-        if (side != null) 'side': side,
-        if (name != null) 'name': name,
-        if (status != null) 'status': status,
-        if (url != null) 'url': url,
-        if (extension != null) 'extension': extension,
-        'is_image': isImage,
-      };
+    if (index != null) 'index': index,
+    if (side != null) 'side': side,
+    if (name != null) 'name': name,
+    if (status != null) 'status': status,
+    if (url != null) 'url': url,
+    if (extension != null) 'extension': extension,
+    'is_image': isImage,
+  };
 }
 
 class MyDocumentItem {
@@ -210,7 +222,9 @@ class MyDocumentItem {
 
   factory MyDocumentItem.fromJson(Map<String, dynamic> json) {
     return MyDocumentItem(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       userId: json['user_id'],
       customerId: json['customer_id'],
       customerName: json['customer_name']?.toString(),
@@ -231,24 +245,25 @@ class MyDocumentItem {
   }
 
   Map<String, dynamic> toJson() => {
-        if (id != null) 'id': id,
-        if (userId != null) 'user_id': userId,
-        if (customerId != null) 'customer_id': customerId,
-        if (customerName != null) 'customer_name': customerName,
-        if (aadharCardNumber != null) 'aadhar_card_number': aadharCardNumber,
-        if (aadharCardImage != null) 'aadhar_card_image': aadharCardImage,
-        if (panCardNumber != null) 'pan_card_number': panCardNumber,
-        if (panCardImage != null) 'pan_card_image': panCardImage,
-        if (createdAt != null) 'created_at': createdAt,
-        if (updatedAt != null) 'updated_at': updatedAt,
-        if (cibilScore != null) 'cibil_score': cibilScore,
-        if (aadhaarStatus != null) 'aadhaar_status': aadhaarStatus,
-        if (aadhaarRejectReason != null) 'aadhaar_reject_reason': aadhaarRejectReason,
-        if (panStatus != null) 'pan_status': panStatus,
-        if (panRejectReason != null) 'pan_reject_reason': panRejectReason,
-        if (businessProofImage != null) 'business_proof_image': businessProofImage,
-        if (salariedProofImage != null) 'salaried_proof_image': salariedProofImage,
-      };
+    if (id != null) 'id': id,
+    if (userId != null) 'user_id': userId,
+    if (customerId != null) 'customer_id': customerId,
+    if (customerName != null) 'customer_name': customerName,
+    if (aadharCardNumber != null) 'aadhar_card_number': aadharCardNumber,
+    if (aadharCardImage != null) 'aadhar_card_image': aadharCardImage,
+    if (panCardNumber != null) 'pan_card_number': panCardNumber,
+    if (panCardImage != null) 'pan_card_image': panCardImage,
+    if (createdAt != null) 'created_at': createdAt,
+    if (updatedAt != null) 'updated_at': updatedAt,
+    if (cibilScore != null) 'cibil_score': cibilScore,
+    if (aadhaarStatus != null) 'aadhaar_status': aadhaarStatus,
+    if (aadhaarRejectReason != null)
+      'aadhaar_reject_reason': aadhaarRejectReason,
+    if (panStatus != null) 'pan_status': panStatus,
+    if (panRejectReason != null) 'pan_reject_reason': panRejectReason,
+    if (businessProofImage != null) 'business_proof_image': businessProofImage,
+    if (salariedProofImage != null) 'salaried_proof_image': salariedProofImage,
+  };
 }
 
 class MyDocumentsCoApplicant {
@@ -304,7 +319,9 @@ class MyDocumentsCoApplicant {
 
   factory MyDocumentsCoApplicant.fromJson(Map<String, dynamic> json) {
     return MyDocumentsCoApplicant(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       userId: json['user_id'],
       name: json['name']?.toString(),
       email: json['email']?.toString(),
@@ -326,40 +343,46 @@ class MyDocumentsCoApplicant {
       panCardImageUrl: json['pan_card_image_url']?.toString(),
       aadhaarCardImageUrls: json['aadhaar_card_image_urls'] is List
           ? (json['aadhaar_card_image_urls'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => MyDocumentFileItem.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => MyDocumentFileItem.fromJson(e))
+                .toList()
           : const [],
       documentUrls: json['document_urls'],
-      documentAccess: json['document_access'] != null && json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(json['document_access'] as Map<String, dynamic>)
+      documentAccess:
+          json['document_access'] != null &&
+              json['document_access'] is Map<String, dynamic>
+          ? CoAppDocumentAccess.fromJson(
+              json['document_access'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        if (id != null) 'id': id,
-        if (userId != null) 'user_id': userId,
-        if (name != null) 'name': name,
-        if (email != null) 'email': email,
-        if (phone != null) 'phone': phone,
-        if (panCardNumber != null) 'pan_card_number': panCardNumber,
-        if (aadhaarCardNumber != null) 'aadhaar_card_number': aadhaarCardNumber,
-        if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
-        if (gender != null) 'gender': gender,
-        if (address != null) 'address': address,
-        if (relationship != null) 'relationship': relationship,
-        if (profileImage != null) 'profile_image': profileImage,
-        if (aadhaarCardImage != null) 'aadhaar_card_image': aadhaarCardImage,
-        if (panCardImage != null) 'pan_card_image': panCardImage,
-        if (employmentType != null) 'employment_type': employmentType,
-        if (documents != null) 'documents': documents,
-        if (applicantType != null) 'applicant_type': applicantType,
-        if (createdAt != null) 'created_at': createdAt,
-        if (updatedAt != null) 'updated_at': updatedAt,
-        if (panCardImageUrl != null) 'pan_card_image_url': panCardImageUrl,
-        'aadhaar_card_image_urls': aadhaarCardImageUrls.map((e) => e.toJson()).toList(),
-      };
+    if (id != null) 'id': id,
+    if (userId != null) 'user_id': userId,
+    if (name != null) 'name': name,
+    if (email != null) 'email': email,
+    if (phone != null) 'phone': phone,
+    if (panCardNumber != null) 'pan_card_number': panCardNumber,
+    if (aadhaarCardNumber != null) 'aadhaar_card_number': aadhaarCardNumber,
+    if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
+    if (gender != null) 'gender': gender,
+    if (address != null) 'address': address,
+    if (relationship != null) 'relationship': relationship,
+    if (profileImage != null) 'profile_image': profileImage,
+    if (aadhaarCardImage != null) 'aadhaar_card_image': aadhaarCardImage,
+    if (panCardImage != null) 'pan_card_image': panCardImage,
+    if (employmentType != null) 'employment_type': employmentType,
+    if (documents != null) 'documents': documents,
+    if (applicantType != null) 'applicant_type': applicantType,
+    if (createdAt != null) 'created_at': createdAt,
+    if (updatedAt != null) 'updated_at': updatedAt,
+    if (panCardImageUrl != null) 'pan_card_image_url': panCardImageUrl,
+    'aadhaar_card_image_urls': aadhaarCardImageUrls
+        .map((e) => e.toJson())
+        .toList(),
+  };
 }
 
 class MyDocumentsLead {
@@ -405,7 +428,9 @@ class MyDocumentsLead {
 
   factory MyDocumentsLead.fromJson(Map<String, dynamic> json) {
     return MyDocumentsLead(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       userId: json['user_id'],
       loanType: json['loan_type']?.toString(),
       loanAmount: json['loan_amount'],
@@ -426,7 +451,9 @@ class MyDocumentsLead {
     );
   }
 
-  static Map<String, List<MyDocumentFileItem>> _parseLeadDocumentFiles(dynamic raw) {
+  static Map<String, List<MyDocumentFileItem>> _parseLeadDocumentFiles(
+    dynamic raw,
+  ) {
     if (raw is Map<String, dynamic>) {
       final Map<String, List<MyDocumentFileItem>> result = {};
       raw.forEach((key, val) {
@@ -443,14 +470,14 @@ class MyDocumentsLead {
   }
 
   Map<String, dynamic> toJson() => {
-        if (id != null) 'id': id,
-        if (userId != null) 'user_id': userId,
-        if (loanType != null) 'loan_type': loanType,
-        if (loanAmount != null) 'loan_amount': loanAmount,
-        if (employmentType != null) 'employment_type': employmentType,
-        if (status != null) 'status': status,
-        if (createdAt != null) 'created_at': createdAt,
-        if (updatedAt != null) 'updated_at': updatedAt,
-        if (bankStatement != null) 'bank_statement': bankStatement,
-      };
+    if (id != null) 'id': id,
+    if (userId != null) 'user_id': userId,
+    if (loanType != null) 'loan_type': loanType,
+    if (loanAmount != null) 'loan_amount': loanAmount,
+    if (employmentType != null) 'employment_type': employmentType,
+    if (status != null) 'status': status,
+    if (createdAt != null) 'created_at': createdAt,
+    if (updatedAt != null) 'updated_at': updatedAt,
+    if (bankStatement != null) 'bank_statement': bankStatement,
+  };
 }

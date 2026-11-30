@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -15,10 +14,7 @@ import '../theme/theme.dart';
 class ForgotMpinScreen extends StatelessWidget {
   final String? initialPhone;
 
-  const ForgotMpinScreen({
-    super.key,
-    this.initialPhone,
-  });
+  const ForgotMpinScreen({super.key, this.initialPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -81,27 +77,31 @@ class ForgotMpinScreen extends StatelessWidget {
                     const SizedBox(height: 24),
 
                     // Title
-                    const Text(
+                    Text(
                       'Forgot your MPIN?',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 27,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 27,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
 
                     // Subtitle
-                    const Text(
+                    Text(
                       'No worries. Enter your registered mobile number and we\'ll send a code to reset it.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w400,
-                        height: 1.45,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.45,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 32),
@@ -110,12 +110,14 @@ class ForgotMpinScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Registered mobile number',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -146,12 +148,14 @@ class ForgotMpinScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   GestureDetector(
                     onTap: controller.backToLogin,
-                    child: const Text(
+                    child: Text(
                       'Back to login',
-                      style: TextStyle(
-                        color: AppColors.linkText,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.linkText,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -195,22 +199,26 @@ class ForgotMpinScreen extends StatelessWidget {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(10),
       ],
-      style: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
-        decoration: TextDecoration.none,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+          decoration: TextDecoration.none,
+        ),
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.inputBackground,
         hintText: '98765 43210',
-        hintStyle: const TextStyle(
-          color: AppColors.inputLabel,
-          fontSize: 15,
-          fontWeight: FontWeight.w400,
-          decoration: TextDecoration.none,
+        hintStyle: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.inputLabel,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            decoration: TextDecoration.none,
+          ),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -220,12 +228,14 @@ class ForgotMpinScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(width: 16),
-            const Text(
+            Text(
               '+91',
-              style: TextStyle(
-                color: AppColors.inputText,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.inputText,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             Container(
@@ -278,7 +288,7 @@ class ForgotMpinScreen extends StatelessWidget {
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Padding(
             padding: EdgeInsets.only(top: 1.0),
             child: Icon(
@@ -291,11 +301,13 @@ class ForgotMpinScreen extends StatelessWidget {
           Expanded(
             child: Text(
               'Your loan applications and documents stay safe — only the MPIN changes.',
-              style: TextStyle(
-                color: AppColors.securityText,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
-                height: 1.35,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.securityText,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  height: 1.35,
+                ),
               ),
             ),
           ),
@@ -332,16 +344,18 @@ class ForgotMpinScreen extends StatelessWidget {
                     valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Send OTP',
-                      style: TextStyle(
-                        color: AppColors.primaryButtonText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.1,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.primaryButtonText,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.1,
+                        ),
                       ),
                     ),
                     SizedBox(width: 8),

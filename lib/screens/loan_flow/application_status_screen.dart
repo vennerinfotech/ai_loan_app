@@ -1,8 +1,12 @@
 import 'dart:math' as math;
+
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../theme/app_colors.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../../controller/application_status_controller.dart';
 import '../../services/support_service.dart';
 import '../main_nav_screen.dart';
@@ -48,7 +52,8 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
             // Scrollable Content (Top Hero Card + Stepper)
             Expanded(
               child: Obx(() {
-                final isLoading = _statusController.isLoading.value &&
+                final isLoading =
+                    _statusController.isLoading.value &&
                     _statusController.loanStatus.value == null;
 
                 if (isLoading) {
@@ -73,13 +78,15 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                         const SizedBox(height: 22),
 
                         // "Your progress" Header
-                        const Text(
+                        Text(
                           'Your progress',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.3,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -102,9 +109,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
   }
 
   /// Top Deep Royal Blue Hero Card with cosmic orbits in the top-right corner
-  Widget _buildTopHeroCard(
-    ApplicationStatusController statusController,
-  ) {
+  Widget _buildTopHeroCard(ApplicationStatusController statusController) {
     final user = statusController.loanStatus.value?.user;
     final userId = user?.id;
     final idText = userId != null ? '#FS-$userId' : '';
@@ -137,9 +142,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
         children: [
           // Background Cosmic Orbit Curve Painter (Matching reference image)
           const Positioned.fill(
-            child: CustomPaint(
-              painter: _ApplicationStatusOrbitPainter(),
-            ),
+            child: CustomPaint(painter: _ApplicationStatusOrbitPainter()),
           ),
 
           Padding(
@@ -185,11 +188,13 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                         ),
                         child: Text(
                           idText,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.4,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                            ),
                           ),
                         ),
                       ),
@@ -199,10 +204,12 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                   const SizedBox(height: 18),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -213,11 +220,13 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                 // Large Amount Display
                 Text(
                   amount,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.6,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.6,
+                    ),
                   ),
                 ),
                 if (total > 0) ...[
@@ -236,19 +245,23 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                     children: [
                       Text(
                         '$completed of $total complete',
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                       if (label.isNotEmpty)
                         Text(
                           label,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                     ],
@@ -364,8 +377,9 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                             const Bone(
                               width: 60,
                               height: 22,
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(12)),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
                             ),
                           ],
                         ),
@@ -403,21 +417,22 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Unable to load status',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Please check your connection and try again.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 13,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
             ),
             const SizedBox(height: 20),
@@ -428,14 +443,18 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
-              child: const Text(
+              child: Text(
                 'Retry',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -525,23 +544,29 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                       children: [
                         Text(
                           step.title,
-                          style: TextStyle(
-                            color: step.status == ApplicationStepStatus.pending
-                                ? AppColors.muted
-                                : AppColors.textDark,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color:
+                                  step.status == ApplicationStepStatus.pending
+                                  ? AppColors.muted
+                                  : AppColors.textDark,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           step.subtitle,
-                          style: TextStyle(
-                            color: step.status == ApplicationStepStatus.pending
-                                ? AppColors.muted
-                                : AppColors.muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color:
+                                  step.status == ApplicationStepStatus.pending
+                                  ? AppColors.muted
+                                  : AppColors.muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
                       ],
@@ -571,11 +596,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
           shape: BoxShape.circle,
         ),
         child: const Center(
-          child: Icon(
-            Icons.check_rounded,
-            color: AppColors.navy,
-            size: 16,
-          ),
+          child: Icon(Icons.check_rounded, color: AppColors.navy, size: 16),
         ),
       );
     }
@@ -586,10 +607,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.line,
-          width: 1.5,
-        ),
+        border: Border.all(color: AppColors.line, width: 1.5),
       ),
     );
   }
@@ -609,10 +627,12 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
       ),
       child: Text(
         text,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: textColor,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -633,10 +653,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.line,
-                  width: 1.2,
-                ),
+                border: Border.all(color: AppColors.line, width: 1.2),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
@@ -671,15 +688,17 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                   ),
                   elevation: 0,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Continue application',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(width: 8),
@@ -729,11 +748,7 @@ class _ApplicationStatusOrbitPainter extends CustomPainter {
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(-25 * math.pi / 180);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 290,
-        height: 78,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 290, height: 78),
       orbitPaint..color = AppColors.indigo.withValues(alpha: 0.32),
     );
     canvas.restore();

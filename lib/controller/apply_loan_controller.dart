@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/employment_type_model.dart';
 import '../models/emi_calculation_model.dart';
 import '../models/loan_types_model.dart';
@@ -54,11 +56,11 @@ class LoanDocItem {
     String fileSize = '',
     bool isUploading = false,
     double uploadProgress = 0.0,
-  })  : isAdded = isAdded.obs,
-        fileName = fileName.obs,
-        fileSize = fileSize.obs,
-        isUploading = isUploading.obs,
-        uploadProgress = uploadProgress.obs;
+  }) : isAdded = isAdded.obs,
+       fileName = fileName.obs,
+       fileSize = fileSize.obs,
+       isUploading = isUploading.obs,
+       uploadProgress = uploadProgress.obs;
 }
 
 /// GetX controller managing the 4-step Apply Loan Flow
@@ -144,8 +146,9 @@ class ApplyLoanController extends GetxController {
     try {
       final res = await ApiService.getLoanTypes();
       if (res['success'] == true && res['data'] != null && res['data'] is Map) {
-        final model =
-            LoanTypesData.fromJson(Map<String, dynamic>.from(res['data']));
+        final model = LoanTypesData.fromJson(
+          Map<String, dynamic>.from(res['data']),
+        );
         loanTypesData.value = model;
 
         if (model.amountLimits?.min != null) {
@@ -318,7 +321,13 @@ class ApplyLoanController extends GetxController {
   Timer? _emiDebounceTimer;
 
   final tenureOptions = const [5, 10, 15, 20];
-  final quickAmountPresets = const [100000.0, 300000.0, 450000.0, 1000000.0, 2500000.0];
+  final quickAmountPresets = const [
+    100000.0,
+    300000.0,
+    450000.0,
+    1000000.0,
+    2500000.0,
+  ];
 
   void setLoanAmount(double amount) {
     loanAmount.value = amount;
@@ -461,10 +470,13 @@ class ApplyLoanController extends GetxController {
           if (apiEmploymentTypes.isNotEmpty) {
             // Keep existing selection if valid or pick first
             final exists = apiEmploymentTypes.any(
-              (e) => (e.label ?? e.key ?? '').toLowerCase() == selectedEmploymentType.value.toLowerCase(),
+              (e) =>
+                  (e.label ?? e.key ?? '').toLowerCase() ==
+                  selectedEmploymentType.value.toLowerCase(),
             );
             if (!exists) {
-              selectedEmploymentType.value = apiEmploymentTypes.first.label ?? 'Salaried';
+              selectedEmploymentType.value =
+                  apiEmploymentTypes.first.label ?? 'Salaried';
             }
           }
         }
@@ -486,9 +498,15 @@ class ApplyLoanController extends GetxController {
         employmentType: selectedEmploymentType.value,
         tenureMonths: tenureMonths.value > 0
             ? tenureMonths.value.toInt()
-            : (selectedTenureYears.value > 0 ? selectedTenureYears.value * 12 : 240),
-        businessEntity: selectedEmploymentType.value.toLowerCase().contains('self')
-            ? getDropdownValueForField('business_entity', 'Proprietorship').value
+            : (selectedTenureYears.value > 0
+                  ? selectedTenureYears.value * 12
+                  : 240),
+        businessEntity:
+            selectedEmploymentType.value.toLowerCase().contains('self')
+            ? getDropdownValueForField(
+                'business_entity',
+                'Proprietorship',
+              ).value
             : '',
       );
 
@@ -503,7 +521,9 @@ class ApplyLoanController extends GetxController {
             hasPropertyDocuments.value = model.data!.hasPropertyDocuments!;
           }
           if (model.data!.employmentDetailFields.isNotEmpty) {
-            dynamicEmploymentDetailFields.assignAll(model.data!.employmentDetailFields);
+            dynamicEmploymentDetailFields.assignAll(
+              model.data!.employmentDetailFields,
+            );
           }
           if (model.data!.salaryModes.isNotEmpty) {
             dynamicSalaryModes.assignAll(model.data!.salaryModes);
@@ -520,7 +540,8 @@ class ApplyLoanController extends GetxController {
             if (key.isNotEmpty) {
               selectedDocCheckboxes[key] = true;
               if (doc.uploaded == true) {
-                uploadedDocFileNames[key] = '${doc.label ?? 'Document'} (Uploaded)';
+                uploadedDocFileNames[key] =
+                    '${doc.label ?? 'Document'} (Uploaded)';
               }
             }
           }
@@ -552,7 +573,10 @@ class ApplyLoanController extends GetxController {
   }
 
   /// Upload dynamic document item
-  Future<void> pickAndUploadDynamicDoc(LoanDocumentItem doc, {BuildContext? context}) async {
+  Future<void> pickAndUploadDynamicDoc(
+    LoanDocumentItem doc, {
+    BuildContext? context,
+  }) async {
     final key = doc.key ?? '';
     final file = await ImagePickerBottomSheet.show(
       context: context,
@@ -614,7 +638,10 @@ class ApplyLoanController extends GetxController {
       if (name.isNotEmpty) {
         final type = field.type?.toLowerCase() ?? 'text';
         if (type == 'select') {
-          map[name] = getDropdownValueForField(name, field.options.isNotEmpty ? field.options.first : '').value;
+          map[name] = getDropdownValueForField(
+            name,
+            field.options.isNotEmpty ? field.options.first : '',
+          ).value;
         } else {
           map[name] = getControllerForField(name).text.trim();
         }
@@ -624,8 +651,12 @@ class ApplyLoanController extends GetxController {
     // 2. Selected salary mode required fields
     final selectedModeKey = selectedSalaryMode.value.isNotEmpty
         ? selectedSalaryMode.value
-        : (activeSalaryModes.isNotEmpty ? (activeSalaryModes.first.key ?? '') : '');
-    final currentMode = activeSalaryModes.firstWhereOrNull((m) => m.key == selectedModeKey);
+        : (activeSalaryModes.isNotEmpty
+              ? (activeSalaryModes.first.key ?? '')
+              : '');
+    final currentMode = activeSalaryModes.firstWhereOrNull(
+      (m) => m.key == selectedModeKey,
+    );
     if (currentMode != null) {
       for (final req in currentMode.requires) {
         map[req] = getControllerForField(req).text.trim();
@@ -639,7 +670,10 @@ class ApplyLoanController extends GetxController {
         if (name.isNotEmpty) {
           final type = field.type?.toLowerCase() ?? 'text';
           if (type == 'select') {
-            map[name] = getDropdownValueForField(name, field.options.isNotEmpty ? field.options.first : '').value;
+            map[name] = getDropdownValueForField(
+              name,
+              field.options.isNotEmpty ? field.options.first : '',
+            ).value;
           } else {
             map[name] = getControllerForField(name).text.trim();
           }
@@ -691,8 +725,12 @@ class ApplyLoanController extends GetxController {
     // 3. Validate salary mode required fields without snackbars
     final selectedModeKey = selectedSalaryMode.value.isNotEmpty
         ? selectedSalaryMode.value
-        : (activeSalaryModes.isNotEmpty ? (activeSalaryModes.first.key ?? '') : '');
-    final currentMode = activeSalaryModes.firstWhereOrNull((m) => m.key == selectedModeKey);
+        : (activeSalaryModes.isNotEmpty
+              ? (activeSalaryModes.first.key ?? '')
+              : '');
+    final currentMode = activeSalaryModes.firstWhereOrNull(
+      (m) => m.key == selectedModeKey,
+    );
     if (currentMode != null) {
       for (final req in currentMode.requires) {
         final val = getControllerForField(req).text.trim();
@@ -719,7 +757,9 @@ class ApplyLoanController extends GetxController {
         uploadedFiles: uploadedDocXFiles,
       );
 
-      if (res['status_code'] == 200 || res['status_code'] == 201 || res['success'] == true) {
+      if (res['status_code'] == 200 ||
+          res['status_code'] == 201 ||
+          res['success'] == true) {
         final model = LeadStoreResponseModel.fromJson(res);
         if (model.data != null) {
           leadStoreData.value = model.data;
@@ -846,7 +886,10 @@ class ApplyLoanController extends GetxController {
 
   /// Opens ImagePickerBottomSheet to take photo or choose from gallery,
   /// then updates document name, size, and shows upload progress animation.
-  Future<void> pickAndUploadDocument(LoanDocItem doc, {BuildContext? context}) async {
+  Future<void> pickAndUploadDocument(
+    LoanDocItem doc, {
+    BuildContext? context,
+  }) async {
     final file = await ImagePickerBottomSheet.show(
       context: context,
       title: 'Upload ${doc.title}',

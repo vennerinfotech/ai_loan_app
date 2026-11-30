@@ -20,8 +20,9 @@ class BiometricService {
     if (phone == null || phone.trim().isEmpty) return _keySecureMpinPrefix;
     final digits = phone.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) return _keySecureMpinPrefix;
-    final normalized =
-        digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+    final normalized = digits.length > 10
+        ? digits.substring(digits.length - 10)
+        : digits;
     return '${_keySecureMpinPrefix}_$normalized';
   }
 
@@ -32,7 +33,8 @@ class BiometricService {
       final bool isSupported = await _auth.isDeviceSupported();
       if (!canCheck && !isSupported) return false;
 
-      final List<BiometricType> available = await _auth.getAvailableBiometrics();
+      final List<BiometricType> available = await _auth
+          .getAvailableBiometrics();
       return available.isNotEmpty || canCheck;
     } on PlatformException catch (e) {
       debugPrint('Error checking biometric availability: $e');

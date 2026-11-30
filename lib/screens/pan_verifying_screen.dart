@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/pan_kyc_controller.dart';
 import '../controller/aadhaar_kyc_controller.dart';
@@ -53,16 +55,20 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
       duration: const Duration(milliseconds: 3200),
     );
 
-    _progressAnimation = Tween<double>(begin: 0.15, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _progressController,
-        curve: Curves.easeInOutCubic,
-      ),
-    )..addListener(() {
-        setState(() {
-          _displayPercentage = (_progressAnimation.value * 100).toInt().clamp(0, 100);
+    _progressAnimation =
+        Tween<double>(begin: 0.15, end: 1.0).animate(
+          CurvedAnimation(
+            parent: _progressController,
+            curve: Curves.easeInOutCubic,
+          ),
+        )..addListener(() {
+          setState(() {
+            _displayPercentage = (_progressAnimation.value * 100).toInt().clamp(
+              0,
+              100,
+            );
+          });
         });
-      });
 
     _progressController.forward();
 
@@ -158,26 +164,30 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                     const SizedBox(height: 18),
 
                     // Dialog Title
-                    const Text(
+                    Text(
                       'PAN not linked with mobile',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.3,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
 
                     // Dialog Subtitle / explanation
-                    const Text(
+                    Text(
                       'Your PAN is not linked to your registered mobile number for instant verification. Please upload a clear photo or PDF of your PAN card to proceed.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                        height: 1.45,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 13,
+                          height: 1.45,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -198,20 +208,27 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                       Get.back(); // return to enter PAN screen
                                     },
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
-                                side: const BorderSide(color: AppColors.line, width: 1.2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                side: const BorderSide(
+                                  color: AppColors.line,
+                                  width: 1.2,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                              child: const FittedBox(
+                              child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   'Cancel',
-                                  style: TextStyle(
-                                    color: AppColors.muted,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -237,17 +254,24 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                       await panController.storePanCardApi();
 
                                       Get.back(); // close dialog
-                                      if (Get.isRegistered<KycFlowController>()) {
+                                      if (Get.isRegistered<
+                                        KycFlowController
+                                      >()) {
                                         Get.back(); // close PanVerifyingScreen
-                                        Get.find<KycFlowController>().setStep(KycSubStep.panUpload);
+                                        Get.find<KycFlowController>().setStep(
+                                          KycSubStep.panUpload,
+                                        );
                                       } else {
                                         Get.off(() => const UploadPanScreen());
                                       }
                                     },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.navy,
-                                disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.6),
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                disabledBackgroundColor: AppColors.navy
+                                    .withValues(alpha: 0.6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -259,20 +283,26 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
                                       ),
                                     )
-                                  : const FittedBox(
+                                  : FittedBox(
                                       fit: BoxFit.scaleDown,
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Text(
                                             'Upload PAN card',
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w800,
+                                            style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                             ),
                                           ),
                                           SizedBox(width: 4),
@@ -350,18 +380,23 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
               // 1. Top Capsule Badge: "Step 2 of 3 · PAN verification"
               Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Step 2 of 3 · PAN verification',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 ),
@@ -417,30 +452,36 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                               children: [
                                 Text(
                                   '$_displayPercentage',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 44,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -1.0,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 44,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -1.0,
+                                    ),
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   '%',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 2),
-                            const Text(
+                            Text(
                               'Verifying identity',
-                              style: TextStyle(
-                                color: AppColors.indigoTint,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w500,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.indigoTint,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
@@ -457,11 +498,13 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
               Text(
                 'Hang tight, $firstName',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.4,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -470,17 +513,21 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: const TextStyle(
-                    color: AppColors.indigoTint,
-                    fontSize: 13.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.indigoTint,
+                      fontSize: 13.5,
+                    ),
                   ),
                   children: [
                     const TextSpan(text: 'Securely checking PAN '),
                     TextSpan(
                       text: maskedPan,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -492,7 +539,10 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
               // 5. Checklist Status Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1B1A66).withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(22),
@@ -541,7 +591,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
               const Spacer(flex: 1),
 
               // 6. Footer Note: "Please keep the app open" with padlock icon
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -554,10 +604,12 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
                     SizedBox(width: 6),
                     Text(
                       'Please keep the app open',
-                      style: TextStyle(
-                        color: AppColors.indigoTint,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.indigoTint,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -595,12 +647,16 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
         Expanded(
           child: Text(
             title,
-            style: TextStyle(
-              color: status == _StepState.next
-                  ? Colors.white.withValues(alpha: 0.7)
-                  : Colors.white,
-              fontSize: 13.5,
-              fontWeight: status == _StepState.next ? FontWeight.w500 : FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: status == _StepState.next
+                    ? Colors.white.withValues(alpha: 0.7)
+                    : Colors.white,
+                fontSize: 13.5,
+                fontWeight: status == _StepState.next
+                    ? FontWeight.w500
+                    : FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -622,11 +678,7 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
             shape: BoxShape.circle,
           ),
           child: const Center(
-            child: Icon(
-              Icons.check_rounded,
-              color: AppColors.navy,
-              size: 15,
-            ),
+            child: Icon(Icons.check_rounded, color: AppColors.navy, size: 15),
           ),
         );
 
@@ -659,30 +711,36 @@ class _PanVerifyingScreenState extends State<PanVerifyingScreen>
   Widget _buildRightStatusBadge(_StepState status) {
     switch (status) {
       case _StepState.done:
-        return const Text(
+        return Text(
           'Done',
-          style: TextStyle(
-            color: AppColors.indigoTint,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.indigoTint,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         );
       case _StepState.live:
-        return const Text(
+        return Text(
           'Live',
-          style: TextStyle(
-            color: AppColors.amber,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.amber,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         );
       case _StepState.next:
         return Text(
           'Next',
-          style: TextStyle(
-            color: AppColors.indigoTint.withValues(alpha: 0.6),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.indigoTint.withValues(alpha: 0.6),
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         );
     }

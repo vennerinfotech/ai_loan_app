@@ -1,6 +1,8 @@
 import 'dart:typed_data';
+
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../models/my_documents_response_model.dart';
 import '../models/wallet_document_model.dart';
 import '../services/api_service.dart';
@@ -71,11 +73,14 @@ class DocumentWalletController extends GetxController {
   List<MyDocumentsCoApplicant> get coApplicantsWithDocuments {
     final list = myDocumentsData.value?.coApplicants ?? [];
     return list.where((ca) {
-      final hasAadhaar = (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
+      final hasAadhaar =
+          (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
           ca.aadhaarCardImageUrls.isNotEmpty;
-      final hasPan = (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
+      final hasPan =
+          (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
           (ca.panCardImageUrl != null && ca.panCardImageUrl!.isNotEmpty);
-      final hasDocs = ca.documents != null &&
+      final hasDocs =
+          ca.documents != null &&
           (ca.documents is List ? (ca.documents as List).isNotEmpty : true);
       return hasAadhaar || hasPan || hasDocs;
     }).toList();
@@ -95,12 +100,18 @@ class DocumentWalletController extends GetxController {
 
   /// Check if entire document wallet is empty
   bool get isEmptyWallet {
-    return !hasApplicantDocuments && !hasCoApplicantDocuments && !hasLoanApplicationDocuments;
+    return !hasApplicantDocuments &&
+        !hasCoApplicantDocuments &&
+        !hasLoanApplicationDocuments;
   }
 
   /// Check verification status for a co-applicant via GET {{baseUrl}}/co-applicants/{id}/documents/verification-status
-  Future<Map<String, dynamic>> checkCoApplicantVerificationStatus(dynamic coApplicantId) async {
-    return ApiService.getCoApplicantDocumentVerificationStatus(coApplicantId: coApplicantId);
+  Future<Map<String, dynamic>> checkCoApplicantVerificationStatus(
+    dynamic coApplicantId,
+  ) async {
+    return ApiService.getCoApplicantDocumentVerificationStatus(
+      coApplicantId: coApplicantId,
+    );
   }
 
   void onSearchChanged(String val) {

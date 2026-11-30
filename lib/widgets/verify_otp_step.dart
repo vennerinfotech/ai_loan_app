@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
+
 import '../controller/registration_controller.dart';
 import '../theme/theme.dart';
 
@@ -26,59 +27,69 @@ class VerifyOtpStep extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 // Title
-                const Text(
+                Text(
                   'Enter the code',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    letterSpacing: -0.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
 
                 // Subtitle with masked phone & Edit link
-                Obx(() => Row(
-                      children: [
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                const TextSpan(
-                                  text: 'We sent a 6-digit code to ',
-                                  style: TextStyle(
+                Obx(
+                  () => Row(
+                    children: [
+                      Flexible(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'We sent a 6-digit code to ',
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
                                     color: AppColors.textDarkSecondary,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
-                                TextSpan(
-                                  text: controller.maskedPhone,
-                                  style: const TextStyle(
+                              ),
+                              TextSpan(
+                                text: controller.maskedPhone,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
                                     color: AppColors.textDark,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const TextSpan(text: ' '),
-                              ],
-                            ),
+                              ),
+                              const TextSpan(text: ' '),
+                            ],
                           ),
                         ),
-                        GestureDetector(
-                          onTap: controller.goBack,
-                          child: const Text(
-                            'Edit',
-                            style: TextStyle(
+                      ),
+                      GestureDetector(
+                        onTap: controller.goBack,
+                        child: Text(
+                          'Edit',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
                               color: AppColors.linkText,
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                      ],
-                    )),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 24),
 
                 // 6 OTP cells using Pinput package
@@ -118,18 +129,17 @@ class VerifyOtpStep extends StatelessWidget {
     final defaultPinTheme = PinTheme(
       width: 48,
       height: 54,
-      textStyle: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       decoration: BoxDecoration(
         color: AppColors.otpEmptyBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.otpEmptyBorder,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.otpEmptyBorder, width: 1.2),
       ),
     );
 
@@ -138,27 +148,23 @@ class VerifyOtpStep extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.otpActiveBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.otpActiveBorder,
-          width: 2.0,
-        ),
+        border: Border.all(color: AppColors.otpActiveBorder, width: 2.0),
       ),
     );
 
     // Submitted / Filled Pin Theme
     final submittedPinTheme = defaultPinTheme.copyWith(
-      textStyle: const TextStyle(
-        color: AppColors.otpFilledText,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.otpFilledText,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       decoration: BoxDecoration(
         color: AppColors.otpFilledBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.otpFilledBackground,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.otpFilledBackground, width: 1.2),
       ),
     );
 
@@ -188,48 +194,54 @@ class VerifyOtpStep extends StatelessWidget {
 
   /// Resend timer: clock icon + "Resend in 00:57" + "Resend code" link
   Widget _buildResendRow() {
-    return Obx(() => Row(
-          children: [
-            const Icon(
-              Icons.access_time_rounded,
-              size: 16,
-              color: AppColors.resendTimerText,
-            ),
-            const SizedBox(width: 6),
-            const Text(
-              'Resend in ',
-              style: TextStyle(
+    return Obx(
+      () => Row(
+        children: [
+          const Icon(
+            Icons.access_time_rounded,
+            size: 16,
+            color: AppColors.resendTimerText,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Resend in ',
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
                 color: AppColors.resendTimerText,
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
               ),
             ),
-            Text(
-              controller.formattedCountdown,
-              style: const TextStyle(
+          ),
+          Text(
+            controller.formattedCountdown,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
                 color: AppColors.textDark,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const Spacer(),
-            GestureDetector(
-              onTap: (controller.canResend.value &&
-                      !controller.isResendingOtp.value)
-                  ? controller.resendOtp
-                  : null,
-              child: controller.isResendingOtp.value
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.resendLinkText,
-                      ),
-                    )
-                  : Text(
-                      'Resend code',
-                      style: TextStyle(
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap:
+                (controller.canResend.value && !controller.isResendingOtp.value)
+                ? controller.resendOtp
+                : null,
+            child: controller.isResendingOtp.value
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.resendLinkText,
+                    ),
+                  )
+                : Text(
+                    'Resend code',
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
                         color: controller.canResend.value
                             ? AppColors.resendLinkText
                             : AppColors.resendTimerText,
@@ -237,9 +249,11 @@ class VerifyOtpStep extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-            ),
-          ],
-        ));
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Security notice inside tinted capsule container
@@ -252,7 +266,7 @@ class VerifyOtpStep extends StatelessWidget {
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Icon(
             Icons.verified_user_outlined,
             size: 17,
@@ -262,11 +276,13 @@ class VerifyOtpStep extends StatelessWidget {
           Expanded(
             child: Text(
               'Never share this code. Finsphere will never call you to ask for it.',
-              style: TextStyle(
-                color: AppColors.securityText,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.securityText,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -277,12 +293,7 @@ class VerifyOtpStep extends StatelessWidget {
 
   /// Custom 3×4 number pad (1-9, empty, 0, backspace)
   Widget _buildNumberPad() {
-    final keys = [
-      '1', '2', '3',
-      '4', '5', '6',
-      '7', '8', '9',
-      '', '0', '⌫',
-    ];
+    final keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 
     return GridView.builder(
       shrinkWrap: true,
@@ -320,10 +331,7 @@ class VerifyOtpStep extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: isBackspace
                   ? null
-                  : Border.all(
-                      color: AppColors.numPadKeyBorder,
-                      width: 1,
-                    ),
+                  : Border.all(color: AppColors.numPadKeyBorder, width: 1),
             ),
             alignment: Alignment.center,
             child: isBackspace
@@ -334,10 +342,12 @@ class VerifyOtpStep extends StatelessWidget {
                   )
                 : Text(
                     key,
-                    style: const TextStyle(
-                      color: AppColors.numPadKeyText,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.numPadKeyText,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
           ),
@@ -375,13 +385,15 @@ class VerifyOtpStep extends StatelessWidget {
                 )
               : Text(
                   'Verify & continue',
-                  style: TextStyle(
-                    color: allFilled
-                        ? AppColors.primaryButtonText
-                        : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.1,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: allFilled
+                          ? AppColors.primaryButtonText
+                          : AppColors.primaryButtonText.withValues(alpha: 0.7),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.1,
+                    ),
                   ),
                 ),
         ),

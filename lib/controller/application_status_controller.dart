@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../models/loan_status_model.dart';
 import '../services/api_service.dart';
 
@@ -50,7 +51,11 @@ class ApplicationStatusController extends GetxController {
   String get formattedLoanAmount {
     final amount = loanStatus.value?.user?.loanAmount;
     if (amount == null) return '--';
-    final formatter = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+    final formatter = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: 0,
+    );
     return formatter.format(amount);
   }
 
@@ -76,18 +81,16 @@ class ApplicationStatusController extends GetxController {
     // Map each verification item directly from the API response
     verif.rawStatus.forEach((key, value) {
       final isDone = value == true || value == 1 || value == 'true';
-      
+
       // Clean readable title directly derived from API key
       final title = _formatKeyToTitle(key);
       final subtitle = isDone ? 'Verified' : 'Pending verification';
-      final status = isDone ? ApplicationStepStatus.done : ApplicationStepStatus.pending;
+      final status = isDone
+          ? ApplicationStepStatus.done
+          : ApplicationStepStatus.pending;
 
       list.add(
-        ProgressStepItem(
-          title: title,
-          subtitle: subtitle,
-          status: status,
-        ),
+        ProgressStepItem(title: title, subtitle: subtitle, status: status),
       );
     });
 
@@ -96,7 +99,8 @@ class ApplicationStatusController extends GetxController {
 
   /// Converts snake_case key (e.g. 'aadhaar_verified', 'pan_verified', 'business_proof') to formatted title
   String _formatKeyToTitle(String key) {
-    if (key == 'aadhaar_verified' || key == 'aadhaar') return 'Aadhaar Verification';
+    if (key == 'aadhaar_verified' || key == 'aadhaar')
+      return 'Aadhaar Verification';
     if (key == 'pan_verified' || key == 'pan') return 'PAN Verification';
     if (key == 'salaried_proof') return 'Salaried Proof';
     if (key == 'business_proof') return 'Business Proof';
@@ -113,7 +117,9 @@ class ApplicationStatusController extends GetxController {
 
   /// Completed count for segmented progress bar
   int get completedStepsCount {
-    return dynamicSteps.where((s) => s.status == ApplicationStepStatus.done).length;
+    return dynamicSteps
+        .where((s) => s.status == ApplicationStepStatus.done)
+        .length;
   }
 
   /// Active step label

@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+
 import '../controller/login_with_mobile_controller.dart';
 import '../theme/theme.dart';
 
@@ -47,12 +49,14 @@ class LoginWithMobileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Mobile number',
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -115,13 +119,15 @@ class LoginWithMobileScreen extends StatelessWidget {
                   children: [
                     _buildSaturnIcon(),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Finsphere AI',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   ],
@@ -130,36 +136,42 @@ class LoginWithMobileScreen extends StatelessWidget {
                 const Spacer(),
 
                 // Heading: "Welcome\nback."
-                const Text(
+                Text(
                   'Welcome',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 29,
-                    fontWeight: FontWeight.w800,
-                    height: 1.12,
-                    letterSpacing: -0.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      fontWeight: FontWeight.w700,
+                      height: 1.12,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Text(
                       'back',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 29,
-                        fontWeight: FontWeight.w800,
-                        height: 1.12,
-                        letterSpacing: -0.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 29,
+                          fontWeight: FontWeight.w700,
+                          height: 1.12,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     Text(
                       '.',
-                      style: TextStyle(
-                        color: AppColors.accentGold,
-                        fontSize: 29,
-                        fontWeight: FontWeight.w800,
-                        height: 1.12,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.accentGold,
+                          fontSize: 29,
+                          fontWeight: FontWeight.w700,
+                          height: 1.12,
+                        ),
                       ),
                     ),
                   ],
@@ -167,12 +179,14 @@ class LoginWithMobileScreen extends StatelessWidget {
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Sign in to continue your application.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary2,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textSecondary2,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -206,7 +220,9 @@ class LoginWithMobileScreen extends StatelessWidget {
               width: 17,
               height: 7,
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.elliptical(8.5, 3.5)),
+                borderRadius: const BorderRadius.all(
+                  Radius.elliptical(8.5, 3.5),
+                ),
                 border: Border.all(
                   color: AppColors.saturnRingColor,
                   width: 1.6,
@@ -231,34 +247,43 @@ class LoginWithMobileScreen extends StatelessWidget {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(10),
       ],
-      style: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
-        decoration: TextDecoration.none,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+          decoration: TextDecoration.none,
+        ),
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.inputBackground,
         hintText: '98765 43210',
-        hintStyle: const TextStyle(
-          color: AppColors.inputLabel,
-          fontSize: 15,
-          fontWeight: FontWeight.w400,
-          decoration: TextDecoration.none,
+        hintStyle: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.inputLabel,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            decoration: TextDecoration.none,
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         prefixIcon: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(width: 16),
-            const Text(
+            Text(
               '+91',
-              style: TextStyle(
-                color: AppColors.inputText,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.inputText,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             Container(
@@ -334,13 +359,17 @@ class LoginWithMobileScreen extends StatelessWidget {
                   children: [
                     Text(
                       'Get OTP',
-                      style: TextStyle(
-                        color: canSubmit
-                            ? AppColors.primaryButtonText
-                            : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.1,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: canSubmit
+                              ? AppColors.primaryButtonText
+                              : AppColors.primaryButtonText.withValues(
+                                  alpha: 0.7,
+                                ),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.1,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -361,22 +390,26 @@ class LoginWithMobileScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'New to Finsphere? ',
-          style: TextStyle(
-            color: AppColors.textDarkSecondary,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w400,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDarkSecondary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ),
         GestureDetector(
           onTap: controller.createAccount,
-          child: const Text(
+          child: Text(
             'Create an account',
-            style: TextStyle(
-              color: AppColors.linkText,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.linkText,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),

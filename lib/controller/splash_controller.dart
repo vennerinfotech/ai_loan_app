@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../screens/onboarding_screen.dart';
 import '../screens/main_nav_screen.dart';
 import '../screens/login_with_mobile_screen.dart';

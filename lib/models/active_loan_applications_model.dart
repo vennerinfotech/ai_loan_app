@@ -13,32 +13,36 @@ class ActiveLoanApplicationsResponseData {
     this.pagination,
   });
 
-  factory ActiveLoanApplicationsResponseData.fromJson(Map<String, dynamic> json) {
+  factory ActiveLoanApplicationsResponseData.fromJson(
+    Map<String, dynamic> json,
+  ) {
     // Unwrap 'data' if response wrapper is passed
     final Map<String, dynamic> data =
         (json['data'] != null && json['data'] is Map<String, dynamic>)
-            ? json['data'] as Map<String, dynamic>
-            : json;
+        ? json['data'] as Map<String, dynamic>
+        : json;
 
     return ActiveLoanApplicationsResponseData(
-      loanApplications: data['loan_applications'] != null &&
-              data['loan_applications'] is List
+      loanApplications:
+          data['loan_applications'] != null && data['loan_applications'] is List
           ? (data['loan_applications'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ApplicantLoanApplication.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ApplicantLoanApplication.fromJson(e))
+                .toList()
           : const [],
-      activeStatuses: data['active_statuses'] != null &&
-              data['active_statuses'] is List
+      activeStatuses:
+          data['active_statuses'] != null && data['active_statuses'] is List
           ? (data['active_statuses'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => ActiveStatusItem.fromJson(e))
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map((e) => ActiveStatusItem.fromJson(e))
+                .toList()
           : const [],
-      pagination: data['pagination'] != null &&
+      pagination:
+          data['pagination'] != null &&
               data['pagination'] is Map<String, dynamic>
           ? ActiveApplicationsPagination.fromJson(
-              data['pagination'] as Map<String, dynamic>)
+              data['pagination'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -66,9 +70,9 @@ class ActiveStatusItem {
   }
 
   Map<String, dynamic> toJson() => {
-        if (key != null) 'key': key,
-        if (label != null) 'label': label,
-      };
+    if (key != null) 'key': key,
+    if (label != null) 'label': label,
+  };
 }
 
 class ActiveApplicationsPagination {
@@ -105,10 +109,10 @@ class ActiveApplicationsPagination {
   }
 
   Map<String, dynamic> toJson() => {
-        if (currentPage != null) 'current_page': currentPage,
-        if (perPage != null) 'per_page': perPage,
-        if (total != null) 'total': total,
-        if (lastPage != null) 'last_page': lastPage,
-        if (hasMorePages != null) 'has_more_pages': hasMorePages,
-      };
+    if (currentPage != null) 'current_page': currentPage,
+    if (perPage != null) 'per_page': perPage,
+    if (total != null) 'total': total,
+    if (lastPage != null) 'last_page': lastPage,
+    if (hasMorePages != null) 'has_more_pages': hasMorePages,
+  };
 }

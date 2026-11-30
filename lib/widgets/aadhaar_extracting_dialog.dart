@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 
 /// Modal dialog shown for 5 seconds after Aadhaar document upload while extracting details.
@@ -12,9 +13,7 @@ class AadhaarExtractingDialog extends StatelessWidget {
       child: Dialog(
         backgroundColor: Colors.white,
         elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         insetPadding: const EdgeInsets.symmetric(horizontal: 36),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
@@ -30,7 +29,9 @@ class AadhaarExtractingDialog extends StatelessWidget {
                     height: 72,
                     child: CircularProgressIndicator(
                       strokeWidth: 3.0,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.navy),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppColors.navy,
+                      ),
                       backgroundColor: AppColors.navy.withValues(alpha: 0.1),
                     ),
                   ),
@@ -54,40 +55,47 @@ class AadhaarExtractingDialog extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Title: Extracting details...
-              const Text(
+              Text(
                 'Extracting details...',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
 
               // Subtitle
-              const Text(
+              Text(
                 'Please wait while we verify and read your Aadhaar details.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.textDarkSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.45,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDarkSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.45,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
 
               // Security notice pill
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.lightBackground,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.line),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -98,10 +106,12 @@ class AadhaarExtractingDialog extends StatelessWidget {
                     SizedBox(width: 5),
                     Text(
                       'AI OCR Extraction • Secure',
-                      style: TextStyle(
-                        color: AppColors.successGreen,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.successGreen,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

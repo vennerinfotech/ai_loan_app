@@ -59,7 +59,9 @@ class MpinLoginController extends GetxController
     final phone = userPhone.value.isNotEmpty
         ? userPhone.value
         : await SessionManager.getUserPhone();
-    final isReady = await BiometricService.instance.isBiometricReady(phone: phone);
+    final isReady = await BiometricService.instance.isBiometricReady(
+      phone: phone,
+    );
     isBiometricAvailable.value = isReady;
     if (isReady) {
       Future.delayed(const Duration(milliseconds: 600), () {
@@ -124,10 +126,7 @@ class MpinLoginController extends GetxController
 
   /// Displays a non-dismissible loader dialog during MPIN verification
   void _showVerifyingDialog() {
-    Get.dialog(
-      const MpinVerificationDialog(),
-      barrierDismissible: false,
-    );
+    Get.dialog(const MpinVerificationDialog(), barrierDismissible: false);
   }
 
   /// Submit Login with Phone & MPIN: POST /login
@@ -170,7 +169,8 @@ class MpinLoginController extends GetxController
         await Future.delayed(Duration(milliseconds: 3000 - elapsed));
       }
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -190,7 +190,10 @@ class MpinLoginController extends GetxController
         );
 
         // Keep Keystore MPIN updated with verified MPIN
-        await BiometricService.instance.saveStoredMpin(enteredMpin, phone: loggedPhone);
+        await BiometricService.instance.saveStoredMpin(
+          enteredMpin,
+          phone: loggedPhone,
+        );
 
         // Safely close loader dialog
         if (Get.isDialogOpen == true) {
@@ -279,7 +282,9 @@ class MpinLoginController extends GetxController
     final phone = userPhone.value.isNotEmpty
         ? userPhone.value
         : await SessionManager.getUserPhone();
-    final storedMpin = await BiometricService.instance.getStoredMpin(phone: phone);
+    final storedMpin = await BiometricService.instance.getStoredMpin(
+      phone: phone,
+    );
     if (storedMpin == null || storedMpin.trim().length != 6) {
       Get.snackbar(
         'Login with MPIN First',

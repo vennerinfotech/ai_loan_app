@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/profile_controller.dart';
@@ -72,55 +74,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       // User Banner Bar (Capsule)
                       _buildUserBanner(),
 
-                const SizedBox(height: 22),
+                      const SizedBox(height: 22),
 
-                // ACCOUNT Section
-                _buildSectionHeader('ACCOUNT'),
-                const SizedBox(height: 8),
-                _buildAccountCard(context),
+                      // ACCOUNT Section
+                      _buildSectionHeader('ACCOUNT'),
+                      const SizedBox(height: 8),
+                      _buildAccountCard(context),
 
-                const SizedBox(height: 22),
+                      const SizedBox(height: 22),
 
-                // SECURITY Section
-                _buildSectionHeader('SECURITY'),
-                const SizedBox(height: 8),
-                _buildSecurityCard(context),
+                      // SECURITY Section
+                      _buildSectionHeader('SECURITY'),
+                      const SizedBox(height: 8),
+                      _buildSecurityCard(context),
 
-                const SizedBox(height: 22),
+                      const SizedBox(height: 22),
 
-                // HELP & SUPPORT Section
-                _buildSectionHeader('HELP & SUPPORT'),
-                const SizedBox(height: 8),
-                _buildSupportCard(context),
+                      // HELP & SUPPORT Section
+                      _buildSectionHeader('HELP & SUPPORT'),
+                      const SizedBox(height: 8),
+                      _buildSupportCard(context),
 
-                const SizedBox(height: 24),
+                      const SizedBox(height: 24),
 
-                // Log out Button
-                _buildLogoutButton(context),
+                      // Log out Button
+                      _buildLogoutButton(context),
 
-                // App Version at bottom
-                Obx(() {
-                  final version = profileController.appVersion.value;
-                  if (version.isEmpty) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 18),
-                    child: Center(
-                      child: Text(
-                        version,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ],
+                      // App Version at bottom
+                      Obx(() {
+                        final version = profileController.appVersion.value;
+                        if (version.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 18),
+                          child: Center(
+                            child: Text(
+                              version,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
           ],
         ),
       ),
@@ -132,20 +136,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
+        Text(
           'Profile',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDark,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+            ),
           ),
         ),
         GestureDetector(
           onTap: () async {
-            await Get.to(() => const PersonalDetailsScreen(initiallyEditing: true));
+            await Get.to(
+              () => const PersonalDetailsScreen(initiallyEditing: true),
+            );
             if (Get.isRegistered<ProfileController>()) {
-              Get.find<ProfileController>().fetchApplicantProfile(isRefresh: true);
+              Get.find<ProfileController>().fetchApplicantProfile(
+                isRefresh: true,
+              );
             }
           },
           child: Container(
@@ -188,9 +198,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           // Background cosmic orbit lines
           Positioned.fill(
-            child: CustomPaint(
-              painter: const _UserCardCosmicPainter(),
-            ),
+            child: CustomPaint(painter: const _UserCardCosmicPainter()),
           ),
 
           Padding(
@@ -218,20 +226,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       height: 52,
                       errorBuilder: (context, error, stackTrace) => Text(
                         profileController.initials,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     );
                   } else {
                     avatarContent = Text(
                       profileController.initials,
-                      style: const TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     );
                   }
@@ -269,11 +281,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Obx(
                               () => Text(
                                 profileController.fullName,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17.5,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
+                                  ),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -292,12 +306,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             final badgeIcon = isDone
                                 ? Icons.check_circle_rounded
                                 : Icons.pending_actions_rounded;
-                            final badgeText =
-                                isDone ? 'KYC Done' : 'KYC Pending';
+                            final badgeText = isDone
+                                ? 'KYC Done'
+                                : 'KYC Pending';
 
                             return Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2.5),
+                                horizontal: 7,
+                                vertical: 2.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: badgeBg,
                                 borderRadius: BorderRadius.circular(6),
@@ -305,18 +322,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
-                                    badgeIcon,
-                                    size: 11,
-                                    color: badgeColor,
-                                  ),
+                                  Icon(badgeIcon, size: 11, color: badgeColor),
                                   const SizedBox(width: 3),
                                   Text(
                                     badgeText,
-                                    style: TextStyle(
-                                      color: badgeColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: badgeColor,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -335,17 +350,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             if (phone.isNotEmpty) ...[
                               Text(
                                 phone,
-                                style: const TextStyle(
-                                  color: AppColors.line,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.line,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
                             if (phone.isNotEmpty && role.isNotEmpty) ...[
                               Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 6),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
                                 width: 3,
                                 height: 3,
                                 decoration: const BoxDecoration(
@@ -357,10 +375,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             if (role.isNotEmpty) ...[
                               Text(
                                 role,
-                                style: const TextStyle(
-                                  color: AppColors.line,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.line,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
@@ -371,10 +391,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Obx(
                         () => Text(
                           profileController.email,
-                          style: const TextStyle(
-                            color: AppColors.indigoTint,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.indigoTint,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
@@ -393,11 +415,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.muted,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.8,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.muted,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+        ),
       ),
     );
   }
@@ -433,7 +457,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               iconBg: AppColors.indigoTint,
               iconColor: AppColors.indigo,
               title: 'Co-applicants',
-              trailingText: '${profileController.coApplicantsCount.value} added',
+              trailingText:
+                  '${profileController.coApplicantsCount.value} added',
               onTap: () async {
                 await Get.to(() => const ApplicantDetailsScreen());
                 profileController.fetchApplicantProfile(isRefresh: true);
@@ -481,9 +506,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             iconBg: AppColors.successGreenBg,
             iconColor: AppColors.successGreen,
             title: 'Change MPIN',
-            onTap: () => Get.to(() => ForgotMpinScreen(
-              initialPhone: profileController.user.value?.phone,
-            )),
+            onTap: () => Get.to(
+              () => ForgotMpinScreen(
+                initialPhone: profileController.user.value?.phone,
+              ),
+            ),
           ),
           const Divider(height: 1, color: AppColors.canvas, indent: 56),
           _buildToggleRow(
@@ -588,20 +615,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
             if (trailingText != null) ...[
               Text(
                 trailingText,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -643,10 +674,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -677,21 +710,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: 1.2,
           ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.logout_rounded,
-              color: AppColors.errorRed,
-              size: 18,
-            ),
+            Icon(Icons.logout_rounded, color: AppColors.errorRed, size: 18),
             SizedBox(width: 8),
             Text(
               'Log out',
-              style: TextStyle(
-                color: AppColors.errorRed,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.errorRed,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -733,10 +764,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.errorRedBg,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.errorRedBg,
-                    width: 1.5,
-                  ),
+                  border: Border.all(color: AppColors.errorRedBg, width: 1.5),
                 ),
                 child: Center(
                   child: Container(
@@ -757,25 +785,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 18),
 
               // Title
-              const Text(
+              Text(
                 'Log out',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
 
               // Subtitle
-              const Text(
+              Text(
                 'Are you sure you want to log out of Finsphere? You will need your MPIN to sign back in.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13.5,
-                  height: 1.45,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13.5,
+                    height: 1.45,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -798,12 +830,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               side: const BorderSide(color: AppColors.line),
                             ),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Cancel',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
@@ -823,8 +857,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.errorRed,
-                            disabledBackgroundColor:
-                                AppColors.errorRed.withValues(alpha: 0.7),
+                            disabledBackgroundColor: AppColors.errorRed
+                                .withValues(alpha: 0.7),
                             elevation: 0,
                             shadowColor: Colors.transparent,
                             shape: RoundedRectangleBorder(
@@ -840,7 +874,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     strokeWidth: 2.2,
                                   ),
                                 )
-                              : const Row(
+                              : Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(
@@ -851,10 +885,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     SizedBox(width: 6),
                                     Text(
                                       'Log out',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w700,
+                                      style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -898,11 +934,7 @@ class _UserCardCosmicPainter extends CustomPainter {
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(-28 * math.pi / 180);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 270,
-        height: 75,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 270, height: 75),
       orbitPaint..color = AppColors.cardOrbitLine.withValues(alpha: 0.32),
     );
     canvas.restore();

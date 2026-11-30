@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
+
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
+
 import 'loan_flow/choose_loan_type_screen.dart';
 import '../controller/cibil_score_controller.dart';
 
@@ -9,10 +12,7 @@ import '../controller/cibil_score_controller.dart';
 class CibilScoreScreen extends StatelessWidget {
   final double? score;
 
-  const CibilScoreScreen({
-    super.key,
-    this.score,
-  });
+  const CibilScoreScreen({super.key, this.score});
 
   @override
   Widget build(BuildContext context) {
@@ -84,20 +84,24 @@ class CibilScoreScreen extends StatelessWidget {
           ),
 
           // Header Title
-          const Text(
+          Text(
             'Credit score',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
 
           // Refresh Button
           Obx(
             () => GestureDetector(
-              onTap: controller.isLoading.value ? null : () => controller.fetchCibilScore(),
+              onTap: controller.isLoading.value
+                  ? null
+                  : () => controller.fetchCibilScore(),
               child: Container(
                 width: 40,
                 height: 40,
@@ -138,7 +142,10 @@ class CibilScoreScreen extends StatelessWidget {
   }
 
   /// Full-Height Hero Card with Speedometer Semicircular Gauge centered
-  Widget _buildHeroScoreCard(BuildContext context, CibilScoreController controller) {
+  Widget _buildHeroScoreCard(
+    BuildContext context,
+    CibilScoreController controller,
+  ) {
     return Obx(() {
       final currentScore = score ?? controller.cibilScore.value.toDouble();
       final rating = controller.getRatingForScore(currentScore.toInt());
@@ -165,25 +172,29 @@ class CibilScoreScreen extends StatelessWidget {
             const SizedBox(height: 42),
 
             // Top Title & Subtitle inside Hero Card
-            const Text(
+            Text(
               'CIBIL Score',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.4,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.4,
+                ),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Official credit health report from bureau',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.82),
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
-                letterSpacing: 0.1,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.82),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 0.1,
+                ),
               ),
             ),
 
@@ -261,12 +272,14 @@ class CibilScoreScreen extends StatelessWidget {
                             children: [
                               Text(
                                 '${currentScore.toInt()}',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: scoreFontSize,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -1.2,
-                                  height: 1.0,
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: scoreFontSize,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -1.2,
+                                    height: 1.0,
+                                  ),
                                 ),
                               ),
                               SizedBox(height: width * 0.024),
@@ -281,10 +294,12 @@ class CibilScoreScreen extends StatelessWidget {
                                 ),
                                 child: Text(
                                   rating, // ONLY show status
-                                  style: const TextStyle(
-                                    color: AppColors.navy,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: AppColors.navy,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -296,24 +311,28 @@ class CibilScoreScreen extends StatelessWidget {
                         Positioned(
                           left: labelsInset,
                           top: labelsTop,
-                          child: const Text(
+                          child: Text(
                             '300',
-                            style: TextStyle(
-                              color: AppColors.indigoTint,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.indigoTint,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
                         Positioned(
                           right: labelsInset,
                           top: labelsTop,
-                          child: const Text(
+                          child: Text(
                             '900',
-                            style: TextStyle(
-                              color: AppColors.indigoTint,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.indigoTint,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -356,49 +375,53 @@ class CibilScoreScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Report Date',
-                style: TextStyle(
-                  color: AppColors.textDarkSecondary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDarkSecondary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               Text(
                 reportDate,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(
-              color: AppColors.line,
-              height: 1,
-              thickness: 1,
-            ),
+            child: Divider(color: AppColors.line, height: 1, thickness: 1),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
+            children: [
               Text(
                 'Bureau Source',
-                style: TextStyle(
-                  color: AppColors.textDarkSecondary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDarkSecondary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               Text(
                 'CIBIL TransUnion',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -409,7 +432,10 @@ class CibilScoreScreen extends StatelessWidget {
   }
 
   /// Bottom CTA Section: "View loans you qualify for" & "Download report"
-  Widget _buildBottomCta(BuildContext context, CibilScoreController controller) {
+  Widget _buildBottomCta(
+    BuildContext context,
+    CibilScoreController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
@@ -430,15 +456,17 @@ class CibilScoreScreen extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'View loans you qualify for',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   SizedBox(width: 8),
@@ -477,7 +505,7 @@ class CibilScoreScreen extends StatelessWidget {
                           ),
                         ),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
@@ -488,10 +516,12 @@ class CibilScoreScreen extends StatelessWidget {
                           SizedBox(width: 6),
                           Text(
                             'Download report',
-                            style: TextStyle(
-                              color: AppColors.textDarkSecondary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.textDarkSecondary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],

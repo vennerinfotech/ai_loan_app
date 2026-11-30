@@ -64,8 +64,12 @@ class LeadStoreData {
           ? json['current_step']
           : int.tryParse(json['current_step']?.toString() ?? ''),
       employmentType: json['employment_type']?.toString(),
-      documents: (json['documents'] as List?)
-              ?.map((item) => LoanDocumentItem.fromJson(Map<String, dynamic>.from(item)))
+      documents:
+          (json['documents'] as List?)
+              ?.map(
+                (item) =>
+                    LoanDocumentItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
     );

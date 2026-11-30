@@ -30,23 +30,29 @@ class LoanTypesData {
       kycComplete: json['kyc_complete'] is bool
           ? json['kyc_complete']
           : (json['kyc_complete']?.toString() == 'true' ||
-              json['kyc_complete'] == 1),
+                json['kyc_complete'] == 1),
       kycPending: json['kyc_pending'],
-      amountPresets: (json['amount_presets'] as List?)
+      amountPresets:
+          (json['amount_presets'] as List?)
               ?.map((e) => int.tryParse(e.toString()) ?? 0)
               .where((e) => e > 0)
               .toList() ??
           const [],
-      amountLimits: json['amount_limits'] != null && json['amount_limits'] is Map
+      amountLimits:
+          json['amount_limits'] != null && json['amount_limits'] is Map
           ? AmountLimits.fromJson(
-              Map<String, dynamic>.from(json['amount_limits']))
+              Map<String, dynamic>.from(json['amount_limits']),
+            )
           : null,
-      tenureLimits: json['tenure_limits'] != null && json['tenure_limits'] is Map
+      tenureLimits:
+          json['tenure_limits'] != null && json['tenure_limits'] is Map
           ? TenureLimits.fromJson(
-              Map<String, dynamic>.from(json['tenure_limits']))
+              Map<String, dynamic>.from(json['tenure_limits']),
+            )
           : null,
       selectedLoanType: json['selected_loan_type']?.toString(),
-      loanTypes: (json['loan_types'] as List?)
+      loanTypes:
+          (json['loan_types'] as List?)
               ?.map((e) => LoanTypeItem.fromJson(Map<String, dynamic>.from(e)))
               .toList() ??
           const [],
@@ -87,10 +93,7 @@ class AmountLimits {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      if (min != null) 'min': min,
-      if (max != null) 'max': max,
-    };
+    return {if (min != null) 'min': min, if (max != null) 'max': max};
   }
 }
 
@@ -150,19 +153,18 @@ class LoanTypeItem {
       value: json['value']?.toString(),
       icon: json['icon']?.toString(),
       description: json['description']?.toString(),
-      features: (json['features'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
+      features:
+          (json['features'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
       label: json['label']?.toString(),
       isVehicleLoan: json['is_vehicle_loan'] is bool
           ? json['is_vehicle_loan']
           : (json['is_vehicle_loan']?.toString() == 'true' ||
-              json['is_vehicle_loan'] == 1),
+                json['is_vehicle_loan'] == 1),
       hasPropertyDocuments: json['has_property_documents'] is bool
           ? json['has_property_documents']
           : (json['has_property_documents']?.toString() == 'true' ||
-              json['has_property_documents'] == 1),
+                json['has_property_documents'] == 1),
     );
   }
 

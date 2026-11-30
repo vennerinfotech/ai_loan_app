@@ -71,28 +71,53 @@ class DashboardData {
           : null,
       greeting: json['greeting']?.toString(),
       trustedBadge: json['trusted_badge']?.toString(),
-      emiCalculator: json['emi_calculator'] != null && json['emi_calculator'] is Map
-          ? DashboardEmiCalculator.fromJson(Map<String, dynamic>.from(json['emi_calculator']))
+      emiCalculator:
+          json['emi_calculator'] != null && json['emi_calculator'] is Map
+          ? DashboardEmiCalculator.fromJson(
+              Map<String, dynamic>.from(json['emi_calculator']),
+            )
           : null,
       creditScore: json['credit_score'] != null && json['credit_score'] is Map
-          ? DashboardCreditScore.fromJson(Map<String, dynamic>.from(json['credit_score']))
+          ? DashboardCreditScore.fromJson(
+              Map<String, dynamic>.from(json['credit_score']),
+            )
           : null,
-      quickActions: (json['quick_actions'] as List?)
-              ?.map((item) => DashboardQuickAction.fromJson(Map<String, dynamic>.from(item)))
+      quickActions:
+          (json['quick_actions'] as List?)
+              ?.map(
+                (item) => DashboardQuickAction.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
               .toList() ??
           [],
-      applicationStatus: json['application_status'] != null && json['application_status'] is Map
-          ? DashboardApplicationStatus.fromJson(Map<String, dynamic>.from(json['application_status']))
+      applicationStatus:
+          json['application_status'] != null &&
+              json['application_status'] is Map
+          ? DashboardApplicationStatus.fromJson(
+              Map<String, dynamic>.from(json['application_status']),
+            )
           : null,
-      activeLoanApplications: json['active_loan_applications'] != null && json['active_loan_applications'] is Map
-          ? DashboardActiveLoanApplications.fromJson(Map<String, dynamic>.from(json['active_loan_applications']))
+      activeLoanApplications:
+          json['active_loan_applications'] != null &&
+              json['active_loan_applications'] is Map
+          ? DashboardActiveLoanApplications.fromJson(
+              Map<String, dynamic>.from(json['active_loan_applications']),
+            )
           : null,
-      mainActions: (json['main_actions'] as List?)
-              ?.map((item) => DashboardMainAction.fromJson(Map<String, dynamic>.from(item)))
+      mainActions:
+          (json['main_actions'] as List?)
+              ?.map(
+                (item) => DashboardMainAction.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
               .toList() ??
           [],
       aiInsights: json['ai_insights'] != null && json['ai_insights'] is Map
-          ? DashboardAiInsights.fromJson(Map<String, dynamic>.from(json['ai_insights']))
+          ? DashboardAiInsights.fromJson(
+              Map<String, dynamic>.from(json['ai_insights']),
+            )
           : null,
     );
   }
@@ -105,8 +130,10 @@ class DashboardData {
       if (emiCalculator != null) 'emi_calculator': emiCalculator!.toJson(),
       if (creditScore != null) 'credit_score': creditScore!.toJson(),
       'quick_actions': quickActions.map((e) => e.toJson()).toList(),
-      if (applicationStatus != null) 'application_status': applicationStatus!.toJson(),
-      if (activeLoanApplications != null) 'active_loan_applications': activeLoanApplications!.toJson(),
+      if (applicationStatus != null)
+        'application_status': applicationStatus!.toJson(),
+      if (activeLoanApplications != null)
+        'active_loan_applications': activeLoanApplications!.toJson(),
       'main_actions': mainActions.map((e) => e.toJson()).toList(),
       if (aiInsights != null) 'ai_insights': aiInsights!.toJson(),
     };
@@ -206,22 +233,26 @@ class EmiSliders {
   final EmiSliderConfig? interestRate;
   final EmiSliderConfig? tenureMonths;
 
-  EmiSliders({
-    this.loanAmount,
-    this.interestRate,
-    this.tenureMonths,
-  });
+  EmiSliders({this.loanAmount, this.interestRate, this.tenureMonths});
 
   factory EmiSliders.fromJson(Map<String, dynamic> json) {
     return EmiSliders(
       loanAmount: json['loan_amount'] != null && json['loan_amount'] is Map
-          ? EmiSliderConfig.fromJson(Map<String, dynamic>.from(json['loan_amount']))
+          ? EmiSliderConfig.fromJson(
+              Map<String, dynamic>.from(json['loan_amount']),
+            )
           : null,
-      interestRate: json['interest_rate'] != null && json['interest_rate'] is Map
-          ? EmiSliderConfig.fromJson(Map<String, dynamic>.from(json['interest_rate']))
+      interestRate:
+          json['interest_rate'] != null && json['interest_rate'] is Map
+          ? EmiSliderConfig.fromJson(
+              Map<String, dynamic>.from(json['interest_rate']),
+            )
           : null,
-      tenureMonths: json['tenure_months'] != null && json['tenure_months'] is Map
-          ? EmiSliderConfig.fromJson(Map<String, dynamic>.from(json['tenure_months']))
+      tenureMonths:
+          json['tenure_months'] != null && json['tenure_months'] is Map
+          ? EmiSliderConfig.fromJson(
+              Map<String, dynamic>.from(json['tenure_months']),
+            )
           : null,
     );
   }
@@ -241,18 +272,19 @@ class EmiSliderConfig {
   final num? step;
   final num? defaultValue;
 
-  EmiSliderConfig({
-    this.min,
-    this.max,
-    this.step,
-    this.defaultValue,
-  });
+  EmiSliderConfig({this.min, this.max, this.step, this.defaultValue});
 
   factory EmiSliderConfig.fromJson(Map<String, dynamic> json) {
     return EmiSliderConfig(
-      min: json['min'] is num ? json['min'] : num.tryParse(json['min']?.toString() ?? ''),
-      max: json['max'] is num ? json['max'] : num.tryParse(json['max']?.toString() ?? ''),
-      step: json['step'] is num ? json['step'] : num.tryParse(json['step']?.toString() ?? ''),
+      min: json['min'] is num
+          ? json['min']
+          : num.tryParse(json['min']?.toString() ?? ''),
+      max: json['max'] is num
+          ? json['max']
+          : num.tryParse(json['max']?.toString() ?? ''),
+      step: json['step'] is num
+          ? json['step']
+          : num.tryParse(json['step']?.toString() ?? ''),
       defaultValue: json['default'] is num
           ? json['default']
           : num.tryParse(json['default']?.toString() ?? ''),
@@ -369,8 +401,12 @@ class DashboardCreditScore {
           ? json['gauge_percent']
           : num.tryParse(json['gauge_percent']?.toString() ?? ''),
       isEstimated: json['is_estimated'] as bool?,
-      bands: (json['bands'] as List?)
-              ?.map((item) => CreditScoreBand.fromJson(Map<String, dynamic>.from(item)))
+      bands:
+          (json['bands'] as List?)
+              ?.map(
+                (item) =>
+                    CreditScoreBand.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
     );
@@ -396,18 +432,17 @@ class CreditScoreBand {
   final int? max;
   final String? color;
 
-  CreditScoreBand({
-    this.label,
-    this.min,
-    this.max,
-    this.color,
-  });
+  CreditScoreBand({this.label, this.min, this.max, this.color});
 
   factory CreditScoreBand.fromJson(Map<String, dynamic> json) {
     return CreditScoreBand(
       label: json['label']?.toString(),
-      min: json['min'] is int ? json['min'] : int.tryParse(json['min']?.toString() ?? ''),
-      max: json['max'] is int ? json['max'] : int.tryParse(json['max']?.toString() ?? ''),
+      min: json['min'] is int
+          ? json['min']
+          : int.tryParse(json['min']?.toString() ?? ''),
+      max: json['max'] is int
+          ? json['max']
+          : int.tryParse(json['max']?.toString() ?? ''),
       color: json['color']?.toString(),
     );
   }
@@ -493,12 +528,18 @@ class DashboardApplicationStatus {
       hasCoApplicant: json['has_co_applicant'] as bool?,
       coApplicantStatus: json['co_applicant_status']?.toString(),
       activeStep: json['active_step']?.toString(),
-      steps: (json['steps'] as List?)
-              ?.map((item) => ApplicationStep.fromJson(Map<String, dynamic>.from(item)))
+      steps:
+          (json['steps'] as List?)
+              ?.map(
+                (item) =>
+                    ApplicationStep.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
       nextAction: json['next_action'] != null && json['next_action'] is Map
-          ? ApplicationNextAction.fromJson(Map<String, dynamic>.from(json['next_action']))
+          ? ApplicationNextAction.fromJson(
+              Map<String, dynamic>.from(json['next_action']),
+            )
           : null,
       latestLead: json['latest_lead'],
     );
@@ -570,11 +611,7 @@ class ApplicationNextAction {
   final String? label;
   final String? endpoint;
 
-  ApplicationNextAction({
-    this.screen,
-    this.label,
-    this.endpoint,
-  });
+  ApplicationNextAction({this.screen, this.label, this.endpoint});
 
   factory ApplicationNextAction.fromJson(Map<String, dynamic> json) {
     return ApplicationNextAction(
@@ -650,7 +687,11 @@ class DashboardAiInsights {
 
     if (json['document_verification'] is List) {
       verifList = (json['document_verification'] as List)
-          .map((item) => DocumentVerificationItem.fromJson(Map<String, dynamic>.from(item)))
+          .map(
+            (item) => DocumentVerificationItem.fromJson(
+              Map<String, dynamic>.from(item),
+            ),
+          )
           .toList();
     } else if (json['document_verification'] is Map) {
       rawMap = Map<String, dynamic>.from(json['document_verification']);
@@ -658,14 +699,19 @@ class DashboardAiInsights {
         if (val is String) {
           verifList.add(DocumentVerificationItem(key: key, status: val));
         } else if (val is Map) {
-          verifList.add(DocumentVerificationItem.fromJson(Map<String, dynamic>.from(val)));
+          verifList.add(
+            DocumentVerificationItem.fromJson(Map<String, dynamic>.from(val)),
+          );
         }
       });
     }
 
     return DashboardAiInsights(
-      recommendation: json['recommendation'] != null && json['recommendation'] is Map
-          ? RecommendationItem.fromJson(Map<String, dynamic>.from(json['recommendation']))
+      recommendation:
+          json['recommendation'] != null && json['recommendation'] is Map
+          ? RecommendationItem.fromJson(
+              Map<String, dynamic>.from(json['recommendation']),
+            )
           : null,
       documentVerification: verifList,
       rawDocumentVerification: rawMap,
@@ -690,7 +736,9 @@ class DashboardAiInsights {
   Map<String, dynamic> toJson() {
     return {
       if (recommendation != null) 'recommendation': recommendation!.toJson(),
-      'document_verification': documentVerification.map((e) => e.toJson()).toList(),
+      'document_verification': documentVerification
+          .map((e) => e.toJson())
+          .toList(),
     };
   }
 }
@@ -700,11 +748,7 @@ class RecommendationItem {
   final String? subtitle;
   final String? message;
 
-  RecommendationItem({
-    this.title,
-    this.subtitle,
-    this.message,
-  });
+  RecommendationItem({this.title, this.subtitle, this.message});
 
   factory RecommendationItem.fromJson(Map<String, dynamic> json) {
     return RecommendationItem(
@@ -728,11 +772,7 @@ class DocumentVerificationItem {
   final String? title;
   final String? status;
 
-  DocumentVerificationItem({
-    this.key,
-    this.title,
-    this.status,
-  });
+  DocumentVerificationItem({this.key, this.title, this.status});
 
   factory DocumentVerificationItem.fromJson(Map<String, dynamic> json) {
     return DocumentVerificationItem(
@@ -778,9 +818,13 @@ class DashboardActiveLoanApplications {
       viewAllEndpoint: json['view_all_endpoint']?.toString(),
       items: json['items'] != null && json['items'] is List
           ? (json['items'] as List)
-              .whereType<Map>()
-              .map((e) => DashboardActiveLoanItem.fromJson(Map<String, dynamic>.from(e)))
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (e) => DashboardActiveLoanItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
           : const [],
     );
   }
@@ -849,7 +893,8 @@ class DashboardActiveLoanItem {
   Map<String, dynamic> toJson() {
     return {
       if (id != null) 'id': id,
-      if (loanApplicationNumber != null) 'loan_application_number': loanApplicationNumber,
+      if (loanApplicationNumber != null)
+        'loan_application_number': loanApplicationNumber,
       if (loanType != null) 'loan_type': loanType,
       if (loanAmount != null) 'loan_amount': loanAmount,
       if (employmentType != null) 'employment_type': employmentType,

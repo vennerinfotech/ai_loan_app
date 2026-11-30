@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'notification_service.dart';
 
 /// Simple and lightweight session manager using SharedPreferences.

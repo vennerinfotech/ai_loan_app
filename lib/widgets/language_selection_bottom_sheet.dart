@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/profile_controller.dart';
 
@@ -65,7 +66,7 @@ class _LanguageSelectionBottomSheetState
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
 
             // Header: Title & Subtitle + Close Button
             Row(
@@ -73,22 +74,26 @@ class _LanguageSelectionBottomSheetState
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Select language',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
                       ),
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Choose your preferred language',
-                      style: TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 12.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ),
                   ],
@@ -174,13 +179,15 @@ class _LanguageSelectionBottomSheetState
                   ],
                 ),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   'Confirm',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
               ),
@@ -235,10 +242,12 @@ class _LanguageSelectionBottomSheetState
               alignment: Alignment.center,
               child: Text(
                 badgeText,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.muted,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.muted,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -251,19 +260,23 @@ class _LanguageSelectionBottomSheetState
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      color: isSelected ? AppColors.navy : AppColors.textDark,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSelected ? AppColors.navy : AppColors.textDark,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textDarkSecondary,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDarkSecondary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

@@ -19,8 +19,11 @@ class UploadPanData {
       uploadMode: json['upload_mode']?.toString(),
       filename: json['filename']?.toString(),
       panStatus: json['pan_status']?.toString(),
-      extractedData: json['extracted_data'] != null && json['extracted_data'] is Map
-          ? PanExtractedData.fromJson(Map<String, dynamic>.from(json['extracted_data']))
+      extractedData:
+          json['extracted_data'] != null && json['extracted_data'] is Map
+          ? PanExtractedData.fromJson(
+              Map<String, dynamic>.from(json['extracted_data']),
+            )
           : null,
       userId: json['user_id'] is int
           ? json['user_id']
@@ -57,7 +60,8 @@ class PanExtractedData {
     return PanExtractedData(
       panNumber: json['pan_number']?.toString(),
       name: json['name']?.toString(),
-      fatherName: json['father_name']?.toString() ?? json['fathers_name']?.toString(),
+      fatherName:
+          json['father_name']?.toString() ?? json['fathers_name']?.toString(),
       dateOfBirth: json['date_of_birth']?.toString() ?? json['dob']?.toString(),
     );
   }

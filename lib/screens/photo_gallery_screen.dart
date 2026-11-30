@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../controller/photo_gallery_controller.dart';
 import '../theme/app_colors.dart';
 import '../utils/media_utility.dart';
@@ -77,12 +79,16 @@ class PhotoGalleryScreen extends StatelessWidget {
             final count = controller.selectedIndices.length;
             return Text(
               '$count Selected',
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(color: Colors.white, fontSize: 16),
+              ),
             );
           }
           return Text(
             'Photo ${controller.currentIndex.value + 1} of ${imagePaths.length}',
-            style: const TextStyle(color: Colors.white, fontSize: 16),
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(color: Colors.white, fontSize: 16),
+            ),
           );
         }),
         leading: Obx(() {
@@ -117,7 +123,9 @@ class PhotoGalleryScreen extends StatelessWidget {
                   itemCount: imagePaths.length,
                   itemBuilder: (context, index) {
                     return Obx(() {
-                      final isSelected = controller.selectedIndices.contains(index);
+                      final isSelected = controller.selectedIndices.contains(
+                        index,
+                      );
                       return GestureDetector(
                         onTap: () => controller.toggleSelection(index),
                         child: Stack(
@@ -126,7 +134,9 @@ class PhotoGalleryScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: () {
-                                final normalized = MediaUtility.normalizeUrl(imagePaths[index]);
+                                final normalized = MediaUtility.normalizeUrl(
+                                  imagePaths[index],
+                                );
                                 if (normalized.startsWith('http')) {
                                   return _buildNetworkImage(
                                     normalized,
@@ -170,7 +180,9 @@ class PhotoGalleryScreen extends StatelessWidget {
                               Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
-                                  color: AppColors.indigo.withValues(alpha: 0.3),
+                                  color: AppColors.indigo.withValues(
+                                    alpha: 0.3,
+                                  ),
                                   border: Border.all(
                                     color: AppColors.indigo,
                                     width: 2.5,
@@ -220,17 +232,16 @@ class PhotoGalleryScreen extends StatelessWidget {
                     maxScale: 4.0,
                     child: Center(
                       child: () {
-                        final normalized = MediaUtility.normalizeUrl(imagePaths[index]);
+                        final normalized = MediaUtility.normalizeUrl(
+                          imagePaths[index],
+                        );
                         if (normalized.startsWith('http')) {
                           return _buildNetworkImage(
                             normalized,
                             fit: BoxFit.contain,
                           );
                         } else if (normalized.startsWith('assets/')) {
-                          return Image.asset(
-                            normalized,
-                            fit: BoxFit.contain,
-                          );
+                          return Image.asset(normalized, fit: BoxFit.contain);
                         } else {
                           return Image.file(
                             File(normalized),
@@ -245,7 +256,8 @@ class PhotoGalleryScreen extends StatelessWidget {
             }),
           ),
           Obx(() {
-            if (controller.isSelectionMode.value) return const SizedBox.shrink();
+            if (controller.isSelectionMode.value)
+              return const SizedBox.shrink();
             if (imagePaths.length <= 1) return const SizedBox.shrink();
 
             return Container(
@@ -268,8 +280,9 @@ class PhotoGalleryScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color:
-                                isSelected ? Colors.white : Colors.transparent,
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.transparent,
                             width: 2,
                           ),
                         ),
@@ -279,7 +292,9 @@ class PhotoGalleryScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(6),
                               child: () {
-                                final normalized = MediaUtility.normalizeUrl(imagePaths[index]);
+                                final normalized = MediaUtility.normalizeUrl(
+                                  imagePaths[index],
+                                );
                                 if (normalized.startsWith('http')) {
                                   return _buildNetworkImage(
                                     normalized,

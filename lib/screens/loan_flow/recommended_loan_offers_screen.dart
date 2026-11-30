@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../controller/recommended_loan_offers_controller.dart';
 import '../../models/loan_suggestions_model.dart';
 import '../../theme/app_colors.dart';
@@ -37,7 +38,10 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   if (controller.displayedSuggestions.isEmpty) {
                     return SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 60,
+                      ),
                       child: Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -56,22 +60,26 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 18),
-                            const Text(
+                            Text(
                               'No Loan Suggestions Available',
-                              style: TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.textDark,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               'We could not find matching bank loan suggestions right now. Please try again.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: AppColors.muted,
-                                fontSize: 13,
-                                height: 1.4,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 13,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 22),
@@ -79,19 +87,32 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 OutlinedButton.icon(
-                                  onPressed: () => Get.offAll(() => const MainNavScreen()),
-                                  icon: const Icon(Icons.dashboard_rounded, size: 16, color: AppColors.navy),
-                                  label: const Text(
+                                  onPressed: () =>
+                                      Get.offAll(() => const MainNavScreen()),
+                                  icon: const Icon(
+                                    Icons.dashboard_rounded,
+                                    size: 16,
+                                    color: AppColors.navy,
+                                  ),
+                                  label: Text(
                                     'Dashboard',
-                                    style: TextStyle(
-                                      color: AppColors.navy,
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: AppColors.navy,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: AppColors.navy, width: 1.2),
-                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                                    side: const BorderSide(
+                                      color: AppColors.navy,
+                                      width: 1.2,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                      vertical: 12,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
@@ -99,20 +120,30 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 12),
                                 ElevatedButton.icon(
-                                  onPressed: () => controller.fetchLoanSuggestions(),
-                                  icon: const Icon(Icons.refresh_rounded, size: 16, color: Colors.white),
-                                  label: const Text(
+                                  onPressed: () =>
+                                      controller.fetchLoanSuggestions(),
+                                  icon: const Icon(
+                                    Icons.refresh_rounded,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                  label: Text(
                                     'Refresh',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.navy,
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 12,
+                                    ),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -189,14 +220,20 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              icon: const Icon(Icons.dashboard_rounded, size: 18, color: Colors.white),
-              label: const Text(
+              icon: const Icon(
+                Icons.dashboard_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
+              label: Text(
                 'Go to Dashboard',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
             ),
@@ -235,15 +272,17 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
           ),
 
           // Screen Title
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
                 'Loan Suggestions',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
@@ -306,10 +345,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
             child: Center(
               child: Text(
                 name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                style: const TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.navy,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -323,21 +364,25 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
                 if (phone != null && phone.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     '+91 $phone',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -355,10 +400,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
             ),
             child: Text(
               '$totalCount Offers',
-              style: const TextStyle(
-                color: AppColors.amber,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.amber,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -390,10 +437,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
               ),
               child: Text(
                 controller.filters[index],
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.textDark,
-                  fontSize: 12.5,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.textDark,
+                    fontSize: 12.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -451,11 +500,13 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       item.initials,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                   ),
@@ -466,10 +517,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     bankName,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -478,7 +531,9 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                 if (matchScore > 0)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.successGreenBg,
                       borderRadius: BorderRadius.circular(12),
@@ -494,10 +549,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           '$matchScore% Match',
-                          style: const TextStyle(
-                            color: AppColors.successGreen,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.successGreen,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -530,12 +587,8 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(
-                        child: _buildSpecItem('Tenure', tenure),
-                      ),
-                      Expanded(
-                        child: _buildSpecItem('Processing fee', fee),
-                      ),
+                      Expanded(child: _buildSpecItem('Tenure', tenure)),
+                      Expanded(child: _buildSpecItem('Processing fee', fee)),
                     ],
                   ),
                 ],
@@ -547,8 +600,10 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
             if (item.reason != null && item.reason!.trim().isNotEmpty) ...[
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.indigoTint,
                   borderRadius: BorderRadius.circular(10),
@@ -569,11 +624,13 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         item.reason!,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          height: 1.35,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
                         ),
                       ),
                     ),
@@ -591,7 +648,9 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                 children: item.pros.map((pro) {
                   return Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3.5),
+                      horizontal: 8,
+                      vertical: 3.5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.successGreenBg,
                       borderRadius: BorderRadius.circular(6),
@@ -607,10 +666,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           pro,
-                          style: const TextStyle(
-                            color: AppColors.successGreen,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.successGreen,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -629,7 +690,9 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                 children: item.cons.map((con) {
                   return Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3.5),
+                      horizontal: 8,
+                      vertical: 3.5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.warningAmberBg,
                       borderRadius: BorderRadius.circular(6),
@@ -645,10 +708,12 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           con,
-                          style: const TextStyle(
-                            color: AppColors.warningAmber,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.warningAmber,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -674,13 +739,15 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
+                  children: [
                     Text(
                       'Apply now',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(width: 6),
@@ -706,19 +773,23 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 2),
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -765,11 +836,32 @@ class RecommendedLoanOffersScreen extends StatelessWidget {
           // Filters Skeleton
           Row(
             children: [
-              Container(width: 90, height: 36, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10))),
+              Container(
+                width: 90,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
               const SizedBox(width: 8),
-              Container(width: 80, height: 36, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10))),
+              Container(
+                width: 80,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
               const SizedBox(width: 8),
-              Container(width: 100, height: 36, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10))),
+              Container(
+                width: 100,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),

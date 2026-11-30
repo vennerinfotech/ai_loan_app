@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/emi_calculator_controller.dart';
 import '../controller/dashboard_controller.dart';
@@ -9,10 +11,7 @@ import '../controller/dashboard_controller.dart';
 class EmiCalculatorScreen extends StatelessWidget {
   final bool showBackButton;
 
-  const EmiCalculatorScreen({
-    super.key,
-    this.showBackButton = false,
-  });
+  const EmiCalculatorScreen({super.key, this.showBackButton = false});
 
   @override
   Widget build(BuildContext context) {
@@ -92,15 +91,17 @@ class EmiCalculatorScreen extends StatelessWidget {
             ),
 
           // Title
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
                 'EMI calculator',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
@@ -152,22 +153,26 @@ class EmiCalculatorScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Monthly EMI',
-                    style: TextStyle(
-                      color: AppColors.line,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.line,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     controller.formatCurrency(controller.monthlyEmi.value),
-                    style: const TextStyle(
-                      color: AppColors.amber,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.amber,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -185,10 +190,12 @@ class EmiCalculatorScreen extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         'Principal ${controller.formatCurrency(controller.loanAmount.value)}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -208,10 +215,12 @@ class EmiCalculatorScreen extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         'Interest ${controller.formatCurrency(controller.totalInterest.value)}',
-                        style: const TextStyle(
-                          color: AppColors.indigoTint,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.indigoTint,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -241,12 +250,18 @@ class EmiCalculatorScreen extends StatelessWidget {
           Obx(() {
             return _buildSliderItem(
               title: 'Loan amount',
-              valueString: controller.formatCurrency(controller.loanAmount.value),
+              valueString: controller.formatCurrency(
+                controller.loanAmount.value,
+              ),
               currentValue: controller.loanAmount.value,
               minValue: controller.minLoanAmount.value,
               maxValue: controller.maxLoanAmount.value,
-              minLabel: controller.formatCurrency(controller.minLoanAmount.value),
-              maxLabel: controller.formatCurrency(controller.maxLoanAmount.value),
+              minLabel: controller.formatCurrency(
+                controller.minLoanAmount.value,
+              ),
+              maxLabel: controller.formatCurrency(
+                controller.maxLoanAmount.value,
+              ),
               onChanged: controller.updateLoanAmount,
             );
           }),
@@ -257,12 +272,15 @@ class EmiCalculatorScreen extends StatelessWidget {
           Obx(() {
             return _buildSliderItem(
               title: 'Interest rate (p.a.)',
-              valueString: '${controller.interestRate.value.toStringAsFixed(1)}%',
+              valueString:
+                  '${controller.interestRate.value.toStringAsFixed(1)}%',
               currentValue: controller.interestRate.value,
               minValue: controller.minInterestRate.value,
               maxValue: controller.maxInterestRate.value,
-              minLabel: '${controller.minInterestRate.value.toStringAsFixed(0)}%',
-              maxLabel: '${controller.maxInterestRate.value.toStringAsFixed(0)}%',
+              minLabel:
+                  '${controller.minInterestRate.value.toStringAsFixed(0)}%',
+              maxLabel:
+                  '${controller.maxInterestRate.value.toStringAsFixed(0)}%',
               onChanged: controller.updateInterestRate,
             );
           }),
@@ -316,19 +334,23 @@ class EmiCalculatorScreen extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             Text(
               valueString,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
           ],
@@ -377,18 +399,22 @@ class EmiCalculatorScreen extends StatelessWidget {
           children: [
             Text(
               minLabel,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Text(
               maxLabel,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -409,22 +435,26 @@ class EmiCalculatorScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             'Total payable',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.muted,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           Obx(() {
             return Text(
               controller.formatCurrency(controller.totalPayable.value),
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                ),
               ),
             );
           }),
@@ -463,23 +493,11 @@ class _EmiDonutPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // Draw background full circle or interest arc
-    canvas.drawArc(
-      baseRect,
-      0,
-      2 * math.pi,
-      false,
-      interestPaint,
-    );
+    canvas.drawArc(baseRect, 0, 2 * math.pi, false, interestPaint);
 
     // Draw principal arc starting from top (-pi / 2)
     final sweepAngle = 2 * math.pi * principalRatio;
-    canvas.drawArc(
-      baseRect,
-      -math.pi / 2,
-      sweepAngle,
-      false,
-      principalPaint,
-    );
+    canvas.drawArc(baseRect, -math.pi / 2, sweepAngle, false, principalPaint);
   }
 
   @override

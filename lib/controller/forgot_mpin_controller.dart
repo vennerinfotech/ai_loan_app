@@ -38,7 +38,8 @@ class ForgotMpinController extends GetxController {
       final response = await ApiService.forgotMpinOtp(phone: phone);
       isSendingOtp.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 

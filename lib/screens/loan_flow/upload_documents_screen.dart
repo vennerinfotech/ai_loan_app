@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../../theme/app_colors.dart';
 import '../../controller/apply_loan_controller.dart';
 import '../../models/employment_type_model.dart';
@@ -50,11 +51,13 @@ class UploadDocumentsBody extends StatelessWidget {
                       children: [
                         Text(
                           '$empType Business Proof',
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.3,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                            ),
                           ),
                         ),
                         IconButton(
@@ -126,13 +129,15 @@ class UploadDocumentsBody extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'Employment Details',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
               ),
             ),
           ],
@@ -166,7 +171,10 @@ class UploadDocumentsBody extends StatelessWidget {
                 final type = field.type?.toLowerCase() ?? 'text';
 
                 if (type == 'select' && field.options.isNotEmpty) {
-                  final dropVal = controller.getDropdownValueForField(name, field.options.first);
+                  final dropVal = controller.getDropdownValueForField(
+                    name,
+                    field.options.first,
+                  );
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Obx(
@@ -201,7 +209,9 @@ class UploadDocumentsBody extends StatelessWidget {
                     isRequired: isReq,
                     hintText: 'Enter $label',
                     controller: textCtrl,
-                    keyboardType: isNum ? TextInputType.number : TextInputType.text,
+                    keyboardType: isNum
+                        ? TextInputType.number
+                        : TextInputType.text,
                   ),
                 );
               }),
@@ -219,16 +229,21 @@ class UploadDocumentsBody extends StatelessWidget {
     );
   }
 
-  Widget _buildSalaryModesField(ApplyLoanController controller, List<SalaryModeItem> salaryModes) {
+  Widget _buildSalaryModesField(
+    ApplyLoanController controller,
+    List<SalaryModeItem> salaryModes,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Salary Mode',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDark,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -248,7 +263,10 @@ class UploadDocumentsBody extends StatelessWidget {
               return GestureDetector(
                 onTap: () => controller.selectedSalaryMode.value = key,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isSel ? AppColors.navy : AppColors.canvas,
                     borderRadius: BorderRadius.circular(10),
@@ -258,10 +276,12 @@ class UploadDocumentsBody extends StatelessWidget {
                   ),
                   child: Text(
                     label,
-                    style: TextStyle(
-                      color: isSel ? Colors.white : AppColors.textDark,
-                      fontSize: 12.5,
-                      fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSel ? Colors.white : AppColors.textDark,
+                        fontSize: 12.5,
+                        fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -275,7 +295,9 @@ class UploadDocumentsBody extends StatelessWidget {
           final currentModeKey = controller.selectedSalaryMode.value.isNotEmpty
               ? controller.selectedSalaryMode.value
               : (salaryModes.first.key ?? '');
-          final currentMode = salaryModes.firstWhereOrNull((m) => m.key == currentModeKey);
+          final currentMode = salaryModes.firstWhereOrNull(
+            (m) => m.key == currentModeKey,
+          );
           if (currentMode != null && currentMode.requires.isNotEmpty) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,8 +307,8 @@ class UploadDocumentsBody extends StatelessWidget {
                   final label = req == 'cash_salary_amount'
                       ? 'Cash Salary Amount'
                       : (req == 'bank_salary_amount'
-                          ? 'Bank Salary Amount'
-                          : req.replaceAll('_', ' ').capitalizeFirst ?? req);
+                            ? 'Bank Salary Amount'
+                            : req.replaceAll('_', ' ').capitalizeFirst ?? req);
                   final textCtrl = controller.getControllerForField(req);
 
                   return Padding(
@@ -312,7 +334,10 @@ class UploadDocumentsBody extends StatelessWidget {
   // ==========================================
   // Section 2: Required Document Proofs (Strictly from POST /loan/store-amount)
   // ==========================================
-  Widget _buildRequiredDocumentProofsSection(ApplyLoanController controller, BuildContext context) {
+  Widget _buildRequiredDocumentProofsSection(
+    ApplyLoanController controller,
+    BuildContext context,
+  ) {
     // Documents loaded dynamically directly from POST /loan/store-amount API without static filtering
     final dynamicDocs = controller.dynamicDocuments;
 
@@ -338,13 +363,15 @@ class UploadDocumentsBody extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'Required Document Proofs',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
               ),
             ),
           ],
@@ -353,7 +380,9 @@ class UploadDocumentsBody extends StatelessWidget {
 
         // Only render documents from POST /loan/store-amount API
         if (dynamicDocs.isNotEmpty)
-          ...dynamicDocs.map((doc) => _buildDemoStyleDynamicDocCard(controller, doc, context))
+          ...dynamicDocs.map(
+            (doc) => _buildDemoStyleDynamicDocCard(controller, doc, context),
+          )
         else
           Container(
             width: double.infinity,
@@ -363,13 +392,15 @@ class UploadDocumentsBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.line),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'No additional document proofs required for this loan selection.',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
@@ -391,7 +422,8 @@ class UploadDocumentsBody extends StatelessWidget {
     return Obx(() {
       final fileName = controller.uploadedDocFileNames[key];
       final fileSize = controller.uploadedDocFileSizes[key];
-      final isUploaded = doc.uploaded == true || (fileName != null && fileName.isNotEmpty);
+      final isUploaded =
+          doc.uploaded == true || (fileName != null && fileName.isNotEmpty);
       final isUploading = controller.uploadingDocKeys[key] == true;
 
       return Container(
@@ -402,7 +434,9 @@ class UploadDocumentsBody extends StatelessWidget {
           border: Border.all(
             color: isUploading
                 ? AppColors.indigo
-                : (isUploaded ? AppColors.indigo.withValues(alpha: 0.35) : AppColors.line),
+                : (isUploaded
+                      ? AppColors.indigo.withValues(alpha: 0.35)
+                      : AppColors.line),
             width: isUploading ? 1.4 : 1.2,
           ),
           boxShadow: [
@@ -430,20 +464,24 @@ class UploadDocumentsBody extends StatelessWidget {
                       children: [
                         Text(
                           label,
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 2),
                         if (isUploading)
-                          const Text(
+                          Text(
                             'Uploading...',
-                            style: TextStyle(
-                              color: AppColors.indigo,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.indigo,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           )
                         else if (isUploaded)
@@ -451,10 +489,12 @@ class UploadDocumentsBody extends StatelessWidget {
                             fileName != null && fileName.isNotEmpty
                                 ? '$fileName${fileSize != null ? ' · $fileSize' : ''}'
                                 : 'Uploaded ✓',
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -464,10 +504,12 @@ class UploadDocumentsBody extends StatelessWidget {
                             doc.acceptedFormats.isNotEmpty
                                 ? '${doc.acceptedFormats.join(', ')} · max ${doc.maxSizeMb ?? 5} MB'
                                 : 'PDF, JPG or PNG · max ${doc.maxSizeMb ?? 5} MB',
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w400,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                       ],
@@ -504,14 +546,20 @@ class UploadDocumentsBody extends StatelessWidget {
                     )
                   else
                     GestureDetector(
-                      onTap: () => controller.pickAndUploadDynamicDoc(doc, context: context),
+                      onTap: () => controller.pickAndUploadDynamicDoc(
+                        doc,
+                        context: context,
+                      ),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.navy,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -522,10 +570,12 @@ class UploadDocumentsBody extends StatelessWidget {
                             SizedBox(width: 5),
                             Text(
                               'Upload',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -582,11 +632,7 @@ class UploadDocumentsBody extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: const Center(
-          child: Icon(
-            Icons.upload_rounded,
-            color: AppColors.indigo,
-            size: 20,
-          ),
+          child: Icon(Icons.upload_rounded, color: AppColors.indigo, size: 20),
         ),
       );
     } else {
@@ -598,7 +644,9 @@ class UploadDocumentsBody extends StatelessWidget {
         icon = Icons.account_balance_outlined;
       } else if (lower.contains('slip') || lower.contains('salary')) {
         icon = Icons.receipt_long_outlined;
-      } else if (lower.contains('tax') || lower.contains('itr') || lower.contains('form')) {
+      } else if (lower.contains('tax') ||
+          lower.contains('itr') ||
+          lower.contains('form')) {
         icon = Icons.request_quote_outlined;
       } else if (lower.contains('gst') ||
           lower.contains('licence') ||
@@ -617,13 +665,7 @@ class UploadDocumentsBody extends StatelessWidget {
           color: AppColors.indigoTint,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Center(
-          child: Icon(
-            icon,
-            color: AppColors.indigo,
-            size: 20,
-          ),
-        ),
+        child: Center(child: Icon(icon, color: AppColors.indigo, size: 20)),
       );
     }
   }
@@ -646,19 +688,23 @@ class UploadDocumentsBody extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             if (isRequired)
-              const Text(
+              Text(
                 ' *',
-                style: TextStyle(
-                  color: AppColors.errorRed,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.errorRed,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
           ],
@@ -667,7 +713,8 @@ class UploadDocumentsBody extends StatelessWidget {
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
-          validator: validator ??
+          validator:
+              validator ??
               (val) {
                 final text = val?.trim() ?? '';
                 if (isRequired && text.isEmpty) {
@@ -686,21 +733,28 @@ class UploadDocumentsBody extends StatelessWidget {
                 }
                 return null;
               },
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(
-              color: AppColors.muted,
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
+            hintStyle: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
             ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(color: AppColors.line, width: 1.0),
@@ -715,16 +769,24 @@ class UploadDocumentsBody extends StatelessWidget {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.errorRed, width: 1.2),
+              borderSide: const BorderSide(
+                color: AppColors.errorRed,
+                width: 1.2,
+              ),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.errorRed, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.errorRed,
+                width: 1.5,
+              ),
             ),
-            errorStyle: const TextStyle(
-              color: AppColors.errorRed,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
+            errorStyle: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.errorRed,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             isDense: true,
           ),
@@ -733,11 +795,13 @@ class UploadDocumentsBody extends StatelessWidget {
     );
   }
 
-
   // ==========================================
   // Bottom Action Buttons
   // ==========================================
-  Widget _buildBottomButtons(BuildContext context, ApplyLoanController controller) {
+  Widget _buildBottomButtons(
+    BuildContext context,
+    ApplyLoanController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: SizedBox(
@@ -764,15 +828,17 @@ class UploadDocumentsBody extends StatelessWidget {
                       color: Colors.white,
                     ),
                   )
-                : const Row(
+                : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'Save & Continue',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       SizedBox(width: 8),

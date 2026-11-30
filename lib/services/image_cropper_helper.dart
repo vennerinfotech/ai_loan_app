@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../theme/app_colors.dart';
 
 /// Helper service for consistent, themed image cropping across the whole app.

@@ -12,7 +12,8 @@ class SupportService {
 
   /// Launches WhatsApp directly with the support number: 95372 90307
   static Future<void> openWhatsApp({String? customMessage}) async {
-    final message = customMessage ??
+    final message =
+        customMessage ??
         'Hello Finsphere Support, I need help with my loan application.';
     final whatsappUrl = Uri.parse(
       'https://wa.me/$phoneCountryCode?text=${Uri.encodeComponent(message)}',
@@ -44,12 +45,10 @@ class SupportService {
   }
 
   /// Opens default email client directly addressed to finsphereaipvtltd@gmail.com
-  static Future<void> openEmail({
-    String? subject,
-    String? body,
-  }) async {
+  static Future<void> openEmail({String? subject, String? body}) async {
     final emailSubject = subject ?? 'Support Request - Finsphere Loan App';
-    final emailBody = body ??
+    final emailBody =
+        body ??
         'Hello Finsphere Team,\n\nI need assistance regarding my loan application.\n\nThank you.';
 
     final emailUri = Uri(
@@ -78,8 +77,10 @@ class SupportService {
   /// Helper to encode query parameters safely for mailto
   static String? _encodeQueryParameters(Map<String, String> params) {
     return params.entries
-        .map((MapEntry<String, String> e) =>
-            '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+        .map(
+          (MapEntry<String, String> e) =>
+              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+        )
         .join('&');
   }
 

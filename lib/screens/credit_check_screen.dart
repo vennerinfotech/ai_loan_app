@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../widgets/kyc_stepper.dart';
 import 'main_nav_screen.dart';
@@ -95,9 +96,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
         children: [
           // Background cosmic orbit design pattern at top right
           const Positioned.fill(
-            child: CustomPaint(
-              painter: _CreditHeroOrbitPainter(),
-            ),
+            child: CustomPaint(painter: _CreditHeroOrbitPainter()),
           ),
 
           // Content
@@ -125,24 +124,28 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                 const SizedBox(height: 16),
 
                 // Heading
-                const Text(
+                Text(
                   'Fetch your credit report',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'We\'ll pull your report from CIBIL / CRIF to find loans you qualify for.',
-                  style: TextStyle(
-                    color: AppColors.indigoTint,
-                    fontSize: 12.5,
-                    height: 1.35,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.indigoTint,
+                      fontSize: 12.5,
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ],
@@ -185,7 +188,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                     color: AppColors.successGreenBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.add_rounded,
                       color: AppColors.successGreen,
@@ -195,22 +198,26 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Bureau data',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Straight from CIBIL & CRIF',
-                      style: TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 11,
-                        height: 1.25,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 11,
+                          height: 1.25,
+                        ),
                       ),
                     ),
                   ],
@@ -249,7 +256,7 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                     color: AppColors.indigoTint,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.lock_outline_rounded,
                       color: AppColors.primaryPurple,
@@ -259,22 +266,26 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Private',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Shared only with lenders you pick',
-                      style: TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 11,
-                        height: 1.25,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 11,
+                          height: 1.25,
+                        ),
                       ),
                     ),
                   ],
@@ -333,20 +344,26 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                       ),
                       child: isBureauAuthorized.value
                           ? const Center(
-                              child: Icon(Icons.check_rounded, color: Colors.white, size: 16),
+                              child: Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
                             )
                           : null,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'I authorise Finsphere AI to fetch my credit report from CIBIL / CRIF for this loan application.',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                        height: 1.35,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.35,
+                        ),
                       ),
                     ),
                   ),
@@ -383,20 +400,26 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                       ),
                       child: isWhatsAppOptIn.value
                           ? const Center(
-                              child: Icon(Icons.check_rounded, color: Colors.white, size: 16),
+                              child: Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
                             )
                           : null,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Send me a monthly score update on WhatsApp (optional).',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                        height: 1.35,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.35,
+                        ),
                       ),
                     ),
                   ),
@@ -426,13 +449,15 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.line, width: 1.2),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Later',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -453,21 +478,25 @@ class _CreditCheckBodyState extends State<CreditCheckBody> {
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryButtonBackground,
-                    disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.5),
+                    disabledBackgroundColor: AppColors.navy.withValues(
+                      alpha: 0.5,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                     elevation: 0,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'I agree, fetch report',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       SizedBox(width: 8),

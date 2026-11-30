@@ -1,7 +1,9 @@
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../theme/app_colors.dart';
 import '../screens/upload_pan_screen.dart';
 import '../screens/pan_verifying_screen.dart';
@@ -61,7 +63,6 @@ class PanKycController extends GetxController {
     return RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$').hasMatch(clean);
   }
 
-
   void setTargetFeature(String feature) {
     targetFeature.value = feature;
   }
@@ -108,12 +109,15 @@ class PanKycController extends GetxController {
       );
       isStoringPan.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
       if (isSuccess && response['data'] != null && response['data'] is Map) {
-        final data = StorePanData.fromJson(Map<String, dynamic>.from(response['data']));
+        final data = StorePanData.fromJson(
+          Map<String, dynamic>.from(response['data']),
+        );
         storePanData.value = data;
         if (data.documentId != null) {
           panDocumentId.value = data.documentId;
@@ -171,7 +175,8 @@ class PanKycController extends GetxController {
   }) async {
     final path = filePath ?? panImagePath.value;
     final bytes = fileBytes ?? panImageBytes.value;
-    final resolvedFilename = filename ??
+    final resolvedFilename =
+        filename ??
         (panUploadedFilename.value.isNotEmpty
             ? panUploadedFilename.value
             : (path.isNotEmpty ? path.split('/').last : 'pan_card.jpg'));
@@ -200,7 +205,8 @@ class PanKycController extends GetxController {
       );
       isUploadingPan.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -212,11 +218,18 @@ class PanKycController extends GetxController {
 
           // Legacy StorePanData support
           final legacyData = StorePanData.fromJson(dataMap);
-          final resolvedUserId = uploadData.userId ?? legacyData.userId ?? dataMap['user_id'];
+          final resolvedUserId =
+              uploadData.userId ?? legacyData.userId ?? dataMap['user_id'];
           storePanData.value = StorePanData(
-            panCardNumber: uploadData.extractedData?.panNumber ?? storePanData.value?.panCardNumber ?? panNumber.value,
+            panCardNumber:
+                uploadData.extractedData?.panNumber ??
+                storePanData.value?.panCardNumber ??
+                panNumber.value,
             userId: resolvedUserId ?? storePanData.value?.userId,
-            documentId: legacyData.documentId ?? storePanData.value?.documentId ?? panDocumentId.value,
+            documentId:
+                legacyData.documentId ??
+                storePanData.value?.documentId ??
+                panDocumentId.value,
             filename: uploadData.filename ?? legacyData.filename,
           );
 
@@ -233,7 +246,8 @@ class PanKycController extends GetxController {
           // Populate extracted OCR details directly from API
           final extracted = uploadData.extractedData;
           if (extracted != null) {
-            if (extracted.panNumber != null && extracted.panNumber!.isNotEmpty) {
+            if (extracted.panNumber != null &&
+                extracted.panNumber!.isNotEmpty) {
               panNumber.value = extracted.panNumber!;
               if (panController.text != extracted.panNumber!) {
                 panController.text = extracted.panNumber!;
@@ -242,10 +256,12 @@ class PanKycController extends GetxController {
             if (extracted.name != null && extracted.name!.isNotEmpty) {
               nameAsPerPan.value = extracted.name!;
             }
-            if (extracted.fatherName != null && extracted.fatherName!.isNotEmpty) {
+            if (extracted.fatherName != null &&
+                extracted.fatherName!.isNotEmpty) {
               fathersName.value = extracted.fatherName!;
             }
-            if (extracted.dateOfBirth != null && extracted.dateOfBirth!.isNotEmpty) {
+            if (extracted.dateOfBirth != null &&
+                extracted.dateOfBirth!.isNotEmpty) {
               dob.value = extracted.dateOfBirth!;
             }
           }
@@ -387,7 +403,8 @@ class PanKycController extends GetxController {
       return;
     }
 
-    final hasFile = isCardUploaded.value ||
+    final hasFile =
+        isCardUploaded.value ||
         panImagePath.value.isNotEmpty ||
         panImageBytes.value != null;
 
@@ -420,7 +437,9 @@ class PanKycController extends GetxController {
     if (Get.isRegistered<KycFlowController>()) {
       Get.find<KycFlowController>().setStep(KycSubStep.nextStepPlaceholder);
     } else {
-      Get.to(() => KycNextStepPlaceholderScreen(targetFeature: targetFeature.value));
+      Get.to(
+        () => KycNextStepPlaceholderScreen(targetFeature: targetFeature.value),
+      );
     }
   }
 

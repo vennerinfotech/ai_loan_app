@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../models/cibil_score_model.dart';
 import '../models/applicant_detail_model.dart';
 import '../services/api_service.dart';
@@ -88,12 +89,14 @@ class CibilScoreController extends GetxController {
       );
       isLoading.value = false;
 
-      final isSuccess = response['success'] == true ||
-          response['status_code'] == 200;
+      final isSuccess =
+          response['success'] == true || response['status_code'] == 200;
 
       if (isSuccess && response['data'] != null && response['data'] is Map) {
         // Parse directly into CibilScoreData model
-        final data = CibilScoreData.fromJson(Map<String, dynamic>.from(response['data']));
+        final data = CibilScoreData.fromJson(
+          Map<String, dynamic>.from(response['data']),
+        );
         cibilScoreData.value = data;
 
         // Store separate CIBIL data model
@@ -107,7 +110,9 @@ class CibilScoreController extends GetxController {
         if (separateCibilData != null) {
           if (separateCibilData.cibilScore != null) {
             cibilScore.value = separateCibilData.cibilScore!;
-            scoreRating.value = getRatingForScore(separateCibilData.cibilScore!);
+            scoreRating.value = getRatingForScore(
+              separateCibilData.cibilScore!,
+            );
 
             // Synchronize with DashboardController if registered
             if (Get.isRegistered<DashboardController>()) {
@@ -176,68 +181,77 @@ class CibilScoreController extends GetxController {
 
     try {
       // 1. Get user ID from session or previous PAN upload
-      final userId = int.tryParse(await SessionManager.getUserId()) ??
+      final userId =
+          int.tryParse(await SessionManager.getUserId()) ??
           (Get.isRegistered<PanKycController>()
               ? Get.find<PanKycController>().uploadedPanData.value?.userId
               : null);
 
       ApplicantDetailModel? applicantData;
       if (userId != null) {
-        applicantData =
-            await ApiService.getApplicantDetailModel(userId: userId);
+        applicantData = await ApiService.getApplicantDetailModel(
+          userId: userId,
+        );
       }
 
       final applicant = applicantData?.applicant;
       final kyc = applicantData?.kyc;
 
       // 2. Resolve all user fields dynamically
-      final name = (applicant?.name ??
-              (Get.isRegistered<AadhaarKycController>()
-                  ? Get.find<AadhaarKycController>().userName.value
-                  : ''))
-          .trim();
+      final name =
+          (applicant?.name ??
+                  (Get.isRegistered<AadhaarKycController>()
+                      ? Get.find<AadhaarKycController>().userName.value
+                      : ''))
+              .trim();
 
-      final dob = (applicant?.dateOfBirth ??
-              (Get.isRegistered<AadhaarKycController>()
-                  ? Get.find<AadhaarKycController>().dob.value
-                  : ''))
-          .trim();
+      final dob =
+          (applicant?.dateOfBirth ??
+                  (Get.isRegistered<AadhaarKycController>()
+                      ? Get.find<AadhaarKycController>().dob.value
+                      : ''))
+              .trim();
 
-      final gender = (applicant?.gender ??
-              (Get.isRegistered<AadhaarKycController>()
-                  ? Get.find<AadhaarKycController>().gender.value
-                  : 'Female'))
-          .trim();
+      final gender =
+          (applicant?.gender ??
+                  (Get.isRegistered<AadhaarKycController>()
+                      ? Get.find<AadhaarKycController>().gender.value
+                      : 'Female'))
+              .trim();
 
       final pan = panNumber.value.trim().isNotEmpty
           ? panNumber.value.trim().toUpperCase()
           : (applicant?.panCardNumber ?? '').trim().toUpperCase();
 
-      final aadhaar = (kyc?.aadhaar?.number ??
-              applicant?.aadhaarCardNumber ??
-              (Get.isRegistered<AadhaarKycController>()
-                  ? Get.find<AadhaarKycController>().maskedAadhaarDisplay.value
-                  : ''))
-          .trim();
+      final aadhaar =
+          (kyc?.aadhaar?.number ??
+                  applicant?.aadhaarCardNumber ??
+                  (Get.isRegistered<AadhaarKycController>()
+                      ? Get.find<AadhaarKycController>()
+                            .maskedAadhaarDisplay
+                            .value
+                      : ''))
+              .trim();
 
-      final phone = (applicant?.phone ??
-              (Get.isRegistered<AadhaarKycController>()
-                  ? Get.find<AadhaarKycController>().linkedMobile.value
-                  : await SessionManager.getUserPhone()))
-          .trim();
+      final phone =
+          (applicant?.phone ??
+                  (Get.isRegistered<AadhaarKycController>()
+                      ? Get.find<AadhaarKycController>().linkedMobile.value
+                      : await SessionManager.getUserPhone()))
+              .trim();
 
       final email = (applicant?.email ?? '').trim();
 
-      final address = (applicant?.address != null &&
-              applicant!.address!.isNotEmpty)
+      final address =
+          (applicant?.address != null && applicant!.address!.isNotEmpty)
           ? applicant.address!
           : ((applicant?.communicationAddress != null &&
-                  applicant!.communicationAddress!.isNotEmpty)
-              ? applicant.communicationAddress!
-              : (applicant?.permanentAddress ??
-                  (Get.isRegistered<AadhaarKycController>()
-                      ? Get.find<AadhaarKycController>().address.value
-                      : '')));
+                    applicant!.communicationAddress!.isNotEmpty)
+                ? applicant.communicationAddress!
+                : (applicant?.permanentAddress ??
+                      (Get.isRegistered<AadhaarKycController>()
+                          ? Get.find<AadhaarKycController>().address.value
+                          : '')));
 
       // 3. Dynamic Credit Score directly from this screen/controller!
       final dynamicScore = cibilScore.value > 0
@@ -256,9 +270,7 @@ class CibilScoreController extends GetxController {
         score: dynamicScore,
       );
 
-      await CibilReportPdfService.saveOrDownloadPdf(
-        data: reportData,
-      );
+      await CibilReportPdfService.saveOrDownloadPdf(data: reportData);
     } catch (e) {
       debugPrint('Error downloading CIBIL PDF: $e');
     } finally {

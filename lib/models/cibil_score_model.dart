@@ -3,10 +3,7 @@ class CibilScoreData {
   final String? panNumber;
   final CibilData? cibilData;
 
-  CibilScoreData({
-    this.panNumber,
-    this.cibilData,
-  });
+  CibilScoreData({this.panNumber, this.cibilData});
 
   factory CibilScoreData.fromJson(Map<String, dynamic> json) {
     return CibilScoreData(
@@ -37,12 +34,7 @@ class CibilData {
   final String? reportDate;
   final String? provider;
 
-  CibilData({
-    this.pan,
-    this.cibilScore,
-    this.reportDate,
-    this.provider,
-  });
+  CibilData({this.pan, this.cibilScore, this.reportDate, this.provider});
 
   factory CibilData.fromJson(Map<String, dynamic> json) {
     return CibilData(

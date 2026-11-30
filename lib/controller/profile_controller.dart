@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+
 import '../models/user_model.dart';
 import '../models/applicant_detail_model.dart';
 import '../services/api_service.dart';
@@ -109,14 +110,18 @@ class ProfileController extends GetxController {
       if (savedId.isNotEmpty) {
         effectiveUserId = savedId;
       }
-      if ((effectiveUserId == null || effectiveUserId.toString().trim().isEmpty) &&
+      if ((effectiveUserId == null ||
+              effectiveUserId.toString().trim().isEmpty) &&
           Get.isRegistered<DashboardController>()) {
-        final dashId = Get.find<DashboardController>().dashboardData.value?.user?.id;
+        final dashId =
+            Get.find<DashboardController>().dashboardData.value?.user?.id;
         if (dashId != null) effectiveUserId = dashId;
       }
       effectiveUserId ??= 1;
 
-      final model = await ApiService.getApplicantDetailModel(userId: effectiveUserId);
+      final model = await ApiService.getApplicantDetailModel(
+        userId: effectiveUserId,
+      );
       if (model != null) {
         applicantDetail.value = model;
         final mappedUser = model.toUserModel();
@@ -131,9 +136,11 @@ class ProfileController extends GetxController {
         if (model.summary?.kycCompleted != null) {
           isKycDone.value = model.summary!.kycCompleted!;
         } else if (model.kyc != null) {
-          final aadhaarDone = model.kyc!.aadhaar?.status?.toLowerCase() == 'accepted' ||
+          final aadhaarDone =
+              model.kyc!.aadhaar?.status?.toLowerCase() == 'accepted' ||
               model.kyc!.aadhaar?.uploaded == true;
-          final panDone = model.kyc!.pan?.status?.toLowerCase() == 'accepted' ||
+          final panDone =
+              model.kyc!.pan?.status?.toLowerCase() == 'accepted' ||
               model.kyc!.pan?.uploaded == true;
           isKycDone.value = aadhaarDone && panDone;
         }
@@ -197,7 +204,9 @@ class ProfileController extends GetxController {
 
     user.value = (user.value ?? UserModel()).copyWith(
       name: resolvedName.isNotEmpty ? resolvedName : null,
-      email: (emailAddress != null && emailAddress.isNotEmpty) ? emailAddress : null,
+      email: (emailAddress != null && emailAddress.isNotEmpty)
+          ? emailAddress
+          : null,
       dob: (dateOfBirth != null && dateOfBirth.isNotEmpty) ? dateOfBirth : null,
       gender: (userGender != null && userGender.isNotEmpty) ? userGender : null,
       maritalStatus: (userMaritalStatus != null && userMaritalStatus.isNotEmpty)
@@ -235,8 +244,9 @@ class ProfileController extends GetxController {
           fileBytes: tempImageBytes.value,
         );
 
-        final photoModel =
-            UpdateProfilePhotoResponseModel.fromJson(photoResponse);
+        final photoModel = UpdateProfilePhotoResponseModel.fromJson(
+          photoResponse,
+        );
 
         if (photoModel.success &&
             photoModel.photoUrl != null &&
@@ -273,8 +283,9 @@ class ProfileController extends GetxController {
         addressType: addrType,
       );
 
-      final personalModel =
-          UpdatePersonalInfoResponseModel.fromJson(personalResponse);
+      final personalModel = UpdatePersonalInfoResponseModel.fromJson(
+        personalResponse,
+      );
 
       if (personalModel.success) {
         if (personalModel.user != null) {
@@ -339,8 +350,8 @@ class ProfileController extends GetxController {
             errorMsg.isNotEmpty
                 ? errorMsg
                 : (personalModel.message.isNotEmpty
-                    ? personalModel.message
-                    : 'Failed to update personal details.'),
+                      ? personalModel.message
+                      : 'Failed to update personal details.'),
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: AppColors.errorRed,
             colorText: Colors.white,

@@ -1,6 +1,7 @@
 import 'package:ai_loan_app/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../../controller/apply_loan_controller.dart';
 import '../../widgets/loan_flow_stepper.dart';
 import 'choose_loan_type_screen.dart';
@@ -17,10 +18,7 @@ import 'upload_documents_screen.dart';
 class ApplyLoanFlowScreen extends StatelessWidget {
   final int initialStep;
 
-  const ApplyLoanFlowScreen({
-    super.key,
-    this.initialStep = 1,
-  });
+  const ApplyLoanFlowScreen({super.key, this.initialStep = 1});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +27,8 @@ class ApplyLoanFlowScreen extends StatelessWidget {
         : Get.put(ApplyLoanController());
 
     // Sync initial step if navigated directly
-    if (controller.currentStep.value != initialStep && controller.stepHistory.length <= 1) {
+    if (controller.currentStep.value != initialStep &&
+        controller.stepHistory.length <= 1) {
       controller.currentStep.value = initialStep;
     }
 

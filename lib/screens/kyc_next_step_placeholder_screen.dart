@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import 'kyc_success_screen.dart';
 
@@ -6,18 +7,13 @@ import 'kyc_success_screen.dart';
 class KycNextStepPlaceholderScreen extends StatelessWidget {
   final String? targetFeature;
 
-  const KycNextStepPlaceholderScreen({
-    super.key,
-    this.targetFeature,
-  });
+  const KycNextStepPlaceholderScreen({super.key, this.targetFeature});
 
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.lightBackground,
-      body: SafeArea(
-        child: KycSuccessBody(),
-      ),
+      body: SafeArea(child: KycSuccessBody()),
     );
   }
 }
@@ -25,10 +21,7 @@ class KycNextStepPlaceholderScreen extends StatelessWidget {
 class KycNextStepPlaceholderBody extends StatelessWidget {
   final String? targetFeature;
 
-  const KycNextStepPlaceholderBody({
-    super.key,
-    this.targetFeature,
-  });
+  const KycNextStepPlaceholderBody({super.key, this.targetFeature});
 
   @override
   Widget build(BuildContext context) {

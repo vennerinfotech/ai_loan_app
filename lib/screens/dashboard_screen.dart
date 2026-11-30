@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../models/dashboard_response_model.dart';
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
@@ -20,7 +22,8 @@ class DashboardScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: Obx(() {
-          final isLoading = controller.isLoading.value &&
+          final isLoading =
+              controller.isLoading.value &&
               controller.dashboardData.value == null;
 
           if (isLoading) {
@@ -145,7 +148,9 @@ class DashboardScreen extends StatelessWidget {
                               flex: 6,
                               child: Bone.button(
                                 height: 38,
-                                borderRadius: BorderRadius.all(Radius.circular(10)),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(10),
+                                ),
                               ),
                             ),
                             SizedBox(width: 8),
@@ -153,7 +158,9 @@ class DashboardScreen extends StatelessWidget {
                               flex: 4,
                               child: Bone.button(
                                 height: 38,
-                                borderRadius: BorderRadius.all(Radius.circular(10)),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(10),
+                                ),
                               ),
                             ),
                           ],
@@ -215,11 +222,13 @@ class DashboardScreen extends StatelessWidget {
                               ),
                               child: const Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Bone.circle(size: 32),
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Bone.text(words: 2, fontSize: 13),
                                       SizedBox(height: 5),
@@ -267,8 +276,10 @@ class DashboardScreen extends StatelessWidget {
   }
 
   /// Sticky top user bar: Avatar, Greeting, User Name, Notification icon
-  Widget _buildStickyTopHeader(DashboardController controller,
-      {bool isLoading = false}) {
+  Widget _buildStickyTopHeader(
+    DashboardController controller, {
+    bool isLoading = false,
+  }) {
     return Container(
       color: AppColors.lightBackground,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -276,7 +287,8 @@ class DashboardScreen extends StatelessWidget {
         children: [
           // Avatar (Dynamic)
           Obx(() {
-            final photoUrl = controller.dashboardData.value?.user?.profilePhotoUrl;
+            final photoUrl =
+                controller.dashboardData.value?.user?.profilePhotoUrl;
             final initials = controller.userInitials.value;
             return Container(
               width: 38,
@@ -293,10 +305,12 @@ class DashboardScreen extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) => Center(
                         child: Text(
                           initials.isNotEmpty ? initials : '',
-                          style: const TextStyle(
-                            color: AppColors.mpinAvatarText,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.mpinAvatarText,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -305,10 +319,12 @@ class DashboardScreen extends StatelessWidget {
                       child: initials.isNotEmpty
                           ? Text(
                               initials,
-                              style: const TextStyle(
-                                color: AppColors.mpinAvatarText,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.mpinAvatarText,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             )
                           : const Icon(
@@ -332,10 +348,12 @@ class DashboardScreen extends StatelessWidget {
                   if (g.isEmpty && !isLoading) return const SizedBox.shrink();
                   return Text(
                     g.isNotEmpty ? g.toLowerCase() : 'good morning',
-                    style: const TextStyle(
-                      color: AppColors.textDarkSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDarkSecondary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   );
                 }),
@@ -344,11 +362,13 @@ class DashboardScreen extends StatelessWidget {
                     controller.userName.value.isNotEmpty
                         ? controller.userName.value
                         : (isLoading ? 'Loading User' : ''),
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   ),
                 ),
@@ -365,7 +385,10 @@ class DashboardScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
+                  border: Border.all(
+                    color: AppColors.dashboardCardBorder,
+                    width: 1.2,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.03),
@@ -421,9 +444,7 @@ class DashboardScreen extends StatelessWidget {
           Positioned.fill(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: CustomPaint(
-                painter: _CibilCosmicOrbitPainter(),
-              ),
+              child: CustomPaint(painter: _CibilCosmicOrbitPainter()),
             ),
           ),
 
@@ -439,12 +460,14 @@ class DashboardScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Your CIBIL score',
-                            style: TextStyle(
-                              color: AppColors.indigoTint,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.indigoTint,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -457,19 +480,23 @@ class DashboardScreen extends StatelessWidget {
                                   controller.cibilScore.value > 0
                                       ? '${controller.cibilScore.value}'
                                       : '--',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.5,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.5,
+                                    ),
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Obx(() {
                                 final status = controller.cibilStatus.value;
-                                if (status.isEmpty) return const SizedBox.shrink();
-                                final cs = controller.dashboardData.value?.creditScore;
+                                if (status.isEmpty)
+                                  return const SizedBox.shrink();
+                                final cs =
+                                    controller.dashboardData.value?.creditScore;
                                 Color tagColor = AppColors.cibilGoodTagText;
                                 Color tagBg = AppColors.cibilGoodTagBg;
                                 if (cs?.bandColor != null) {
@@ -478,17 +505,22 @@ class DashboardScreen extends StatelessWidget {
                                   tagBg = parsed.withValues(alpha: 0.15);
                                 }
                                 return Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: tagBg,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     status,
-                                    style: TextStyle(
-                                      color: tagColor,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: tagColor,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 );
@@ -497,13 +529,23 @@ class DashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Obx(() {
-                            final isEst = controller.dashboardData.value?.creditScore?.isEstimated == true;
+                            final isEst =
+                                controller
+                                    .dashboardData
+                                    .value
+                                    ?.creditScore
+                                    ?.isEstimated ==
+                                true;
                             return Text(
-                              isEst ? 'Estimated score · updated live' : 'Credit score · free refresh',
-                              style: const TextStyle(
-                                color: AppColors.indigoTint,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w400,
+                              isEst
+                                  ? 'Estimated score · updated live'
+                                  : 'Credit score · free refresh',
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.indigoTint,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
                             );
                           }),
@@ -518,7 +560,9 @@ class DashboardScreen extends StatelessWidget {
                       if (cs != null) {
                         if (cs.gaugePercent != null) {
                           progress = cs.gaugePercent! / 100.0;
-                        } else if (cs.score != null && cs.maxScore != null && cs.maxScore! > 0) {
+                        } else if (cs.score != null &&
+                            cs.maxScore != null &&
+                            cs.maxScore! > 0) {
                           progress = cs.score! / cs.maxScore!;
                         }
                       }
@@ -526,7 +570,9 @@ class DashboardScreen extends StatelessWidget {
                         width: 54,
                         height: 54,
                         child: CustomPaint(
-                          painter: _CibilRingPainter(progress: progress.clamp(0.0, 1.0)),
+                          painter: _CibilRingPainter(
+                            progress: progress.clamp(0.0, 1.0),
+                          ),
                         ),
                       );
                     }),
@@ -540,14 +586,16 @@ class DashboardScreen extends StatelessWidget {
                     Expanded(
                       flex: 6,
                       child: GestureDetector(
-                        onTap: () => controller.onDashboardOptionSelected('Apply for loan'),
+                        onTap: () => controller.onDashboardOptionSelected(
+                          'Apply for loan',
+                        ),
                         child: Container(
                           height: 38,
                           decoration: BoxDecoration(
                             color: AppColors.accentGold,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Row(
@@ -555,10 +603,12 @@ class DashboardScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     'Apply for a loan',
-                                    style: TextStyle(
-                                      color: AppColors.navy,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: AppColors.navy,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: 5),
@@ -578,7 +628,9 @@ class DashboardScreen extends StatelessWidget {
                     Expanded(
                       flex: 4,
                       child: GestureDetector(
-                        onTap: () => controller.onDashboardOptionSelected('CIBIL Report'),
+                        onTap: () => controller.onDashboardOptionSelected(
+                          'CIBIL Report',
+                        ),
                         child: Container(
                           height: 38,
                           decoration: BoxDecoration(
@@ -589,13 +641,15 @@ class DashboardScreen extends StatelessWidget {
                               width: 1,
                             ),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text(
                               'Report',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -627,13 +681,18 @@ class DashboardScreen extends StatelessWidget {
       }
 
       return GestureDetector(
-        onTap: isKycDone ? null : () => controller.onDashboardOptionSelected('Complete your KYC'),
+        onTap: isKycDone
+            ? null
+            : () => controller.onDashboardOptionSelected('Complete your KYC'),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
+            border: Border.all(
+              color: AppColors.dashboardCardBorder,
+              width: 1.2,
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.02),
@@ -658,8 +717,12 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     child: Center(
                       child: Icon(
-                        isKycDone ? Icons.verified_user_rounded : Icons.shield_outlined,
-                        color: isKycDone ? AppColors.successGreen : AppColors.warningAmber,
+                        isKycDone
+                            ? Icons.verified_user_rounded
+                            : Icons.shield_outlined,
+                        color: isKycDone
+                            ? AppColors.successGreen
+                            : AppColors.warningAmber,
                         size: 19,
                       ),
                     ),
@@ -672,19 +735,27 @@ class DashboardScreen extends StatelessWidget {
                       children: [
                         Text(
                           isKycDone ? 'KYC Completed' : 'Complete your KYC',
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 1),
                         Text(
                           stepsText,
-                          style: TextStyle(
-                            color: isKycDone ? AppColors.successGreen : AppColors.textDarkSecondary,
-                            fontSize: 11,
-                            fontWeight: isKycDone ? FontWeight.w600 : FontWeight.w400,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: isKycDone
+                                  ? AppColors.successGreen
+                                  : AppColors.textDarkSecondary,
+                              fontSize: 11,
+                              fontWeight: isKycDone
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
                         ),
                       ],
@@ -692,8 +763,12 @@ class DashboardScreen extends StatelessWidget {
                   ),
 
                   Icon(
-                    isKycDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
-                    color: isKycDone ? AppColors.successGreen : AppColors.textDarkSecondary,
+                    isKycDone
+                        ? Icons.check_circle_rounded
+                        : Icons.chevron_right_rounded,
+                    color: isKycDone
+                        ? AppColors.successGreen
+                        : AppColors.textDarkSecondary,
                     size: 20,
                   ),
                 ],
@@ -711,17 +786,23 @@ class DashboardScreen extends StatelessWidget {
                         Container(
                           height: 2.5,
                           decoration: BoxDecoration(
-                            color: isKycDone ? AppColors.successGreen : AppColors.primaryPurple,
+                            color: isKycDone
+                                ? AppColors.successGreen
+                                : AppColors.primaryPurple,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Mobile ✓',
-                          style: TextStyle(
-                            color: isKycDone ? AppColors.successGreen : AppColors.primaryPurple,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: isKycDone
+                                  ? AppColors.successGreen
+                                  : AppColors.primaryPurple,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -738,20 +819,30 @@ class DashboardScreen extends StatelessWidget {
                           height: 2.5,
                           decoration: BoxDecoration(
                             color: (isKycDone || isAadhaarDone)
-                                ? (isKycDone ? AppColors.successGreen : AppColors.primaryPurple)
+                                ? (isKycDone
+                                      ? AppColors.successGreen
+                                      : AppColors.primaryPurple)
                                 : AppColors.indicatorInactive,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          (isKycDone || isAadhaarDone) ? 'Aadhaar ✓' : 'Aadhaar',
-                          style: TextStyle(
-                            color: (isKycDone || isAadhaarDone)
-                                ? (isKycDone ? AppColors.successGreen : AppColors.primaryPurple)
-                                : AppColors.textDarkSecondary,
-                            fontSize: 10.5,
-                            fontWeight: (isKycDone || isAadhaarDone) ? FontWeight.w700 : FontWeight.w500,
+                          (isKycDone || isAadhaarDone)
+                              ? 'Aadhaar ✓'
+                              : 'Aadhaar',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: (isKycDone || isAadhaarDone)
+                                  ? (isKycDone
+                                        ? AppColors.successGreen
+                                        : AppColors.primaryPurple)
+                                  : AppColors.textDarkSecondary,
+                              fontSize: 10.5,
+                              fontWeight: (isKycDone || isAadhaarDone)
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -768,7 +859,9 @@ class DashboardScreen extends StatelessWidget {
                           height: 2.5,
                           decoration: BoxDecoration(
                             color: (isKycDone || isPanDone)
-                                ? (isKycDone ? AppColors.successGreen : AppColors.primaryPurple)
+                                ? (isKycDone
+                                      ? AppColors.successGreen
+                                      : AppColors.primaryPurple)
                                 : AppColors.indicatorInactive,
                             borderRadius: BorderRadius.circular(2),
                           ),
@@ -776,12 +869,18 @@ class DashboardScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           (isKycDone || isPanDone) ? 'PAN ✓' : 'PAN',
-                          style: TextStyle(
-                            color: (isKycDone || isPanDone)
-                                ? (isKycDone ? AppColors.successGreen : AppColors.primaryPurple)
-                                : AppColors.textDarkSecondary,
-                            fontSize: 10.5,
-                            fontWeight: (isKycDone || isPanDone) ? FontWeight.w700 : FontWeight.w500,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: (isKycDone || isPanDone)
+                                  ? (isKycDone
+                                        ? AppColors.successGreen
+                                        : AppColors.primaryPurple)
+                                  : AppColors.textDarkSecondary,
+                              fontSize: 10.5,
+                              fontWeight: (isKycDone || isPanDone)
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -813,7 +912,8 @@ class DashboardScreen extends StatelessWidget {
                 titleColor: Colors.white,
                 subtitle: 'Home, business, personal...',
                 subtitleColor: Colors.white.withValues(alpha: 0.8),
-                onTap: () => controller.onDashboardOptionSelected('Apply for loan'),
+                onTap: () =>
+                    controller.onDashboardOptionSelected('Apply for loan'),
               ),
             ),
             const SizedBox(width: 10),
@@ -849,7 +949,8 @@ class DashboardScreen extends StatelessWidget {
                 subtitle: 'Track your application',
                 subtitleColor: AppColors.textDarkSecondary,
                 hasBorder: true,
-                onTap: () => controller.onDashboardOptionSelected('Loan updates'),
+                onTap: () =>
+                    controller.onDashboardOptionSelected('Loan updates'),
               ),
             ),
             const SizedBox(width: 10),
@@ -866,7 +967,8 @@ class DashboardScreen extends StatelessWidget {
                 subtitle: 'Track existing EMIs',
                 subtitleColor: AppColors.textDarkSecondary,
                 hasBorder: true,
-                onTap: () => controller.onDashboardOptionSelected('Other loans'),
+                onTap: () =>
+                    controller.onDashboardOptionSelected('Other loans'),
               ),
             ),
           ],
@@ -895,7 +997,9 @@ class DashboardScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(14),
-          border: hasBorder ? Border.all(color: AppColors.dashboardCardBorder, width: 1.2) : null,
+          border: hasBorder
+              ? Border.all(color: AppColors.dashboardCardBorder, width: 1.2)
+              : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -911,32 +1015,31 @@ class DashboardScreen extends StatelessWidget {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(
-                color: iconBg,
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Icon(icon, color: iconColor, size: 17),
-              ),
+              decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+              child: Center(child: Icon(icon, color: iconColor, size: 17)),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    color: titleColor,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: titleColor,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    color: subtitleColor,
-                    fontSize: 10.5,
-                    height: 1.15,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: subtitleColor,
+                      fontSize: 10.5,
+                      height: 1.15,
+                    ),
                   ),
                 ),
               ],
@@ -949,18 +1052,22 @@ class DashboardScreen extends StatelessWidget {
 
   /// Active Application Section: Strictly dynamic, zero static fallback data.
   /// Hidden when there is no active loan application (shows skeleton bone while loading).
-  Widget _buildActiveApplicationSection(DashboardController controller,
-      {bool isLoading = false}) {
+  Widget _buildActiveApplicationSection(
+    DashboardController controller, {
+    bool isLoading = false,
+  }) {
     if (isLoading) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Active application',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -972,20 +1079,24 @@ class DashboardScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.dashboardCardBorder),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Loan application status',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 SizedBox(height: 6),
                 Text(
                   'Loading application progress details...',
-                  style: TextStyle(fontSize: 12),
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(fontSize: 12),
+                  ),
                 ),
               ],
             ),
@@ -1025,8 +1136,11 @@ class DashboardScreen extends StatelessWidget {
                 ),
             ];
 
-      final sectionTitle = activeApps?.title ??
-          (displayItems.length > 1 ? 'Active applications' : 'Active application');
+      final sectionTitle =
+          activeApps?.title ??
+          (displayItems.length > 1
+              ? 'Active applications'
+              : 'Active application');
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1036,24 +1150,29 @@ class DashboardScreen extends StatelessWidget {
             children: [
               Text(
                 sectionTitle,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
               GestureDetector(
-                onTap: () => controller.onDashboardOptionSelected('All Applications'),
+                onTap: () =>
+                    controller.onDashboardOptionSelected('All Applications'),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Text(
                       'View all',
-                      style: TextStyle(
-                        color: AppColors.primaryPurple,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.primaryPurple,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(width: 2),
@@ -1088,7 +1207,11 @@ class DashboardScreen extends StatelessWidget {
   }) {
     final loanTitle = item.loanType ?? 'Loan application';
     final amountFormatted = item.loanAmount != null
-        ? NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0).format(item.loanAmount)
+        ? NumberFormat.currency(
+            locale: 'en_IN',
+            symbol: '₹',
+            decimalDigits: 0,
+          ).format(item.loanAmount)
         : '';
     final loanSubtitle = [
       if (amountFormatted.isNotEmpty) amountFormatted,
@@ -1096,7 +1219,8 @@ class DashboardScreen extends StatelessWidget {
       if (item.bankName?.isNotEmpty == true) item.bankName!,
     ].join(' • ');
 
-    final statusText = item.statusLabel ??
+    final statusText =
+        item.statusLabel ??
         item.status ??
         (appStatus?.isSubmitted == true ? 'Submitted' : 'In review');
 
@@ -1109,7 +1233,10 @@ class DashboardScreen extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
+            border: Border.all(
+              color: AppColors.dashboardCardBorder,
+              width: 1.2,
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.02),
@@ -1146,20 +1273,24 @@ class DashboardScreen extends StatelessWidget {
                       children: [
                         Text(
                           loanTitle,
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         if (loanSubtitle.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(
                             loanSubtitle,
-                            style: const TextStyle(
-                              color: AppColors.textDarkSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDarkSecondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
@@ -1169,17 +1300,22 @@ class DashboardScreen extends StatelessWidget {
 
                   // Status pill
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: _getStatusBgColor(statusText),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       statusText,
-                      style: TextStyle(
-                        color: _getStatusTextColor(statusText),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: _getStatusTextColor(statusText),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -1194,14 +1330,20 @@ class DashboardScreen extends StatelessWidget {
                     if (item.createdAt != null)
                       Row(
                         children: [
-                          const Icon(Icons.access_time_rounded, size: 12, color: AppColors.muted),
+                          const Icon(
+                            Icons.access_time_rounded,
+                            size: 12,
+                            color: AppColors.muted,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             _formatShortDate(item.createdAt!),
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
@@ -1211,10 +1353,12 @@ class DashboardScreen extends StatelessWidget {
                     if (item.id != null)
                       Text(
                         'Ref: #${item.id}',
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                   ],
@@ -1233,11 +1377,14 @@ class DashboardScreen extends StatelessWidget {
     if (type.contains('home')) return Icons.home_outlined;
     if (type.contains('business')) return Icons.business_center_outlined;
     if (type.contains('education')) return Icons.school_outlined;
-    if (type.contains('vehicle') || type.contains('car') || type.contains('auto')) {
+    if (type.contains('vehicle') ||
+        type.contains('car') ||
+        type.contains('auto')) {
       return Icons.directions_car_outlined;
     }
     if (type.contains('personal')) return Icons.person_outline;
-    if (type.contains('lap') || type.contains('property')) return Icons.apartment_outlined;
+    if (type.contains('lap') || type.contains('property'))
+      return Icons.apartment_outlined;
     return Icons.account_balance_outlined;
   }
 
@@ -1251,7 +1398,9 @@ class DashboardScreen extends StatelessWidget {
 
   Color _getStatusBgColor(String? status) {
     final s = status?.toLowerCase() ?? '';
-    if (s.contains('approved') || s.contains('disbursed') || s.contains('completed')) {
+    if (s.contains('approved') ||
+        s.contains('disbursed') ||
+        s.contains('completed')) {
       return AppColors.successGreenBg;
     }
     if (s.contains('reject')) {
@@ -1262,7 +1411,9 @@ class DashboardScreen extends StatelessWidget {
 
   Color _getStatusTextColor(String? status) {
     final s = status?.toLowerCase() ?? '';
-    if (s.contains('approved') || s.contains('disbursed') || s.contains('completed')) {
+    if (s.contains('approved') ||
+        s.contains('disbursed') ||
+        s.contains('completed')) {
       return AppColors.successGreen;
     }
     if (s.contains('reject')) {
@@ -1343,11 +1494,7 @@ class _CibilCosmicOrbitPainter extends CustomPainter {
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(-28 * math.pi / 180);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 270,
-        height: 75,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 270, height: 75),
       orbitPaint..color = AppColors.cardOrbitLine.withValues(alpha: 0.32),
     );
     canvas.restore();
@@ -1358,7 +1505,10 @@ class _CibilCosmicOrbitPainter extends CustomPainter {
 }
 
 /// Helper to parse hex color strings like "#059669" or "ef4444"
-Color _parseHexColor(String? hexString, {Color fallback = const Color(0xFF10B981)}) {
+Color _parseHexColor(
+  String? hexString, {
+  Color fallback = const Color(0xFF10B981),
+}) {
   if (hexString == null || hexString.trim().isEmpty) return fallback;
   final cleanHex = hexString.replaceAll('#', '').trim();
   final buffer = StringBuffer();

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/co_applicant_form_options_model.dart';
 import '../models/add_co_applicant_model.dart';
 import '../models/co_applicants_list_model.dart';
@@ -66,7 +67,8 @@ class ApplicantDetailsController extends GetxController {
   dynamic get currentLeadId {
     if (leadId.value != null) return leadId.value;
     if (Get.isRegistered<ApplyLoanController>()) {
-      final appLeadId = Get.find<ApplyLoanController>().leadStoreData.value?.leadId;
+      final appLeadId =
+          Get.find<ApplyLoanController>().leadStoreData.value?.leadId;
       if (appLeadId != null) return appLeadId;
     }
     // Also check applicantDetailsData loanApplications for active lead
@@ -127,7 +129,8 @@ class ApplicantDetailsController extends GetxController {
   List<ApplicantDocumentItem> get primaryApplicantDocuments {
     final apps = applicantDetailsData.value?.loanApplications;
     if (apps != null && apps.isNotEmpty) {
-      final activeApp = apps.firstWhereOrNull((a) => a.isActive == true) ?? apps.first;
+      final activeApp =
+          apps.firstWhereOrNull((a) => a.isActive == true) ?? apps.first;
       return activeApp.documents;
     }
     return const [];
@@ -144,7 +147,9 @@ class ApplicantDetailsController extends GetxController {
     if (coApplicantId == null) return false;
     isDeletingCoApplicant.value = true;
     try {
-      final res = await ApiService.deleteCoApplicant(coApplicantId: coApplicantId);
+      final res = await ApiService.deleteCoApplicant(
+        coApplicantId: coApplicantId,
+      );
       if (res['success'] == true || res['status_code'] == 200) {
         coApplicantsList.removeWhere((item) => item.id == coApplicantId);
 
@@ -225,10 +230,12 @@ class ApplicantDetailsController extends GetxController {
         if (profile.relationship != null && profile.relationship!.isNotEmpty) {
           selectedRelationship.value = profile.relationship!;
         }
-        if (profile.applicantType != null && profile.applicantType!.isNotEmpty) {
+        if (profile.applicantType != null &&
+            profile.applicantType!.isNotEmpty) {
           selectedApplicantType.value = profile.applicantType!;
         }
-        if (profile.employmentType != null && profile.employmentType!.isNotEmpty) {
+        if (profile.employmentType != null &&
+            profile.employmentType!.isNotEmpty) {
           selectedEmploymentType.value = profile.employmentType!;
         }
       }
@@ -249,10 +256,13 @@ class ApplicantDetailsController extends GetxController {
             if (d.files.isNotEmpty) {
               for (int i = 0; i < d.files.length; i++) {
                 final f = d.files[i];
-                final isFront = f.docKey == 'aadhar_card_front' ||
+                final isFront =
+                    f.docKey == 'aadhar_card_front' ||
                     (f.name?.toLowerCase().contains('front') == true) ||
                     i == 0;
-                final targetKey = isFront ? 'aadhar_card_front' : 'aadhar_card_back';
+                final targetKey = isFront
+                    ? 'aadhar_card_front'
+                    : 'aadhar_card_back';
                 coAppExistingFiles[targetKey] = [
                   {
                     'doc_key': targetKey,
@@ -260,7 +270,7 @@ class ApplicantDetailsController extends GetxController {
                     'name': f.name,
                     'url': f.url,
                     'status': f.status,
-                  }
+                  },
                 ];
               }
             }
@@ -300,23 +310,29 @@ class ApplicantDetailsController extends GetxController {
           }
 
           // If this document wasn't in coAppDocuments, add it dynamically
-          final existingDoc = coAppDocuments.firstWhereOrNull((item) => item.key == targetKey);
+          final existingDoc = coAppDocuments.firstWhereOrNull(
+            (item) => item.key == targetKey,
+          );
           if (existingDoc == null) {
             coAppDocuments.add(
               CoAppDocumentItem(
                 key: targetKey,
-                label: d.label?.isNotEmpty == true ? d.label : _formatDocKey(targetKey),
+                label: d.label?.isNotEmpty == true
+                    ? d.label
+                    : _formatDocKey(targetKey),
                 allowMultiple: d.allowMultiple,
                 acceptedFormats: d.acceptedFormats,
                 maxSizeMb: d.maxSizeMb,
-                uploadField: d.uploadField ?? getUploadFieldForDocKey(targetKey),
+                uploadField:
+                    d.uploadField ?? getUploadFieldForDocKey(targetKey),
                 ocrAutofill: d.ocrAutofill,
                 uploaded: d.uploaded ?? fileList.isNotEmpty,
                 status: d.status,
                 files: d.files.map((f) => f.toJson()).toList(),
               ),
             );
-          } else if (d.label?.isNotEmpty == true && existingDoc.label != d.label) {
+          } else if (d.label?.isNotEmpty == true &&
+              existingDoc.label != d.label) {
             // Update label from API response if cleaner
             final idx = coAppDocuments.indexOf(existingDoc);
             if (idx != -1) {
@@ -404,19 +420,25 @@ class ApplicantDetailsController extends GetxController {
     // Find and remove existing aadhaar entries
     coAppDocuments.removeWhere((d) {
       final k = d.key ?? '';
-      return k == 'aadhar_card' || k == 'aadhaar_card' ||
-          k == 'aadhar_card_front' || k == 'aadhar_card_back' ||
+      return k == 'aadhar_card' ||
+          k == 'aadhaar_card' ||
+          k == 'aadhar_card_front' ||
+          k == 'aadhar_card_back' ||
           k == 'aadhar_card_combined_pdf';
     });
 
     // Find the insertion index (after profile_image if exists, else at start)
     int insertIndex = 0;
-    final profileIdx = coAppDocuments.indexWhere((d) => d.key == 'profile_image');
+    final profileIdx = coAppDocuments.indexWhere(
+      (d) => d.key == 'profile_image',
+    );
     if (profileIdx >= 0) insertIndex = profileIdx + 1;
 
     if (selectedAadhaarUploadMode.value == 'combined') {
       // Single combined PDF mode
-      final combinedMode = doc.uploadModes?.firstWhereOrNull((m) => m.key == 'combined');
+      final combinedMode = doc.uploadModes?.firstWhereOrNull(
+        (m) => m.key == 'combined',
+      );
       coAppDocuments.insert(
         insertIndex,
         CoAppDocumentItem(
@@ -437,7 +459,9 @@ class ApplicantDetailsController extends GetxController {
       );
     } else {
       // Separate Front & Back mode
-      final separateMode = doc.uploadModes?.firstWhereOrNull((m) => m.key == 'separate');
+      final separateMode = doc.uploadModes?.firstWhereOrNull(
+        (m) => m.key == 'separate',
+      );
       final frontField = separateMode != null && separateMode.fields.isNotEmpty
           ? separateMode.fields.first
           : 'documents[aadhar_card_front]';
@@ -446,7 +470,9 @@ class ApplicantDetailsController extends GetxController {
           : 'documents[aadhar_card_back]';
       final formats = separateMode?.acceptedFormats.isNotEmpty == true
           ? separateMode!.acceptedFormats
-          : (doc.acceptedFormats.isNotEmpty ? doc.acceptedFormats : ['pdf', 'jpg', 'jpeg', 'png']);
+          : (doc.acceptedFormats.isNotEmpty
+                ? doc.acceptedFormats
+                : ['pdf', 'jpg', 'jpeg', 'png']);
 
       coAppDocuments.insert(
         insertIndex,
@@ -480,7 +506,10 @@ class ApplicantDetailsController extends GetxController {
   }
 
   /// Update Co-Applicant API: PUT {{baseUrl}}/co-applicants/{id}
-  Future<bool> updateCoApplicant({required dynamic coApplicantId, String? role}) async {
+  Future<bool> updateCoApplicant({
+    required dynamic coApplicantId,
+    String? role,
+  }) async {
     if (addCoAppFormKey.currentState?.validate() != true) {
       return false;
     }
@@ -508,14 +537,17 @@ class ApplicantDetailsController extends GetxController {
         leadId: currentLeadId,
       );
 
-      if (res['status_code'] == 200 || res['status_code'] == 201 || res['success'] == true) {
+      if (res['status_code'] == 200 ||
+          res['status_code'] == 201 ||
+          res['success'] == true) {
         String successMsg =
             res['message']?.toString() ?? 'Co-Applicant updated successfully!';
 
         // Upload any newly selected documents via dedicated upload endpoint
         if (coAppUploadedFiles.isNotEmpty) {
           final uploadRes = await _uploadSelectedCoAppDocs(coApplicantId);
-          final isUploadOk = uploadRes != null &&
+          final isUploadOk =
+              uploadRes != null &&
               (uploadRes['success'] == true ||
                   uploadRes['status_code'] == 200 ||
                   uploadRes['status_code'] == 201);
@@ -582,15 +614,21 @@ class ApplicantDetailsController extends GetxController {
   }
 
   /// Fetch Co-Applicant Details API: GET {{baseUrl}}/co-applicants/{id}
-  Future<CoApplicantDetailData?> fetchCoApplicantDetails(dynamic coApplicantId) async {
+  Future<CoApplicantDetailData?> fetchCoApplicantDetails(
+    dynamic coApplicantId,
+  ) async {
     if (coApplicantId == null) return null;
     isLoadingCoAppDetails.value = true;
     selectedCoApplicantDetails.value = null;
     try {
-      final res = await ApiService.getCoApplicantDetails(coApplicantId: coApplicantId);
+      final res = await ApiService.getCoApplicantDetails(
+        coApplicantId: coApplicantId,
+      );
       if (res['success'] == true || res['status_code'] == 200) {
         if (res['data'] != null && res['data'] is Map<String, dynamic>) {
-          final data = CoApplicantDetailData.fromJson(res['data'] as Map<String, dynamic>);
+          final data = CoApplicantDetailData.fromJson(
+            res['data'] as Map<String, dynamic>,
+          );
           selectedCoApplicantDetails.value = data;
           return data;
         }
@@ -684,13 +722,16 @@ class ApplicantDetailsController extends GetxController {
     isLoadingApplicantDetails.value = true;
     try {
       dynamic effectiveUserId = userId;
-      if (effectiveUserId == null || effectiveUserId.toString().trim().isEmpty) {
+      if (effectiveUserId == null ||
+          effectiveUserId.toString().trim().isEmpty) {
         final savedId = await SessionManager.getUserId();
         if (savedId.isNotEmpty) effectiveUserId = savedId;
       }
-      if ((effectiveUserId == null || effectiveUserId.toString().trim().isEmpty) &&
+      if ((effectiveUserId == null ||
+              effectiveUserId.toString().trim().isEmpty) &&
           Get.isRegistered<DashboardController>()) {
-        final dashId = Get.find<DashboardController>().dashboardData.value?.user?.id;
+        final dashId =
+            Get.find<DashboardController>().dashboardData.value?.user?.id;
         if (dashId != null) effectiveUserId = dashId;
       }
       // Fallback default user ID 1 matching collection
@@ -776,7 +817,8 @@ class ApplicantDetailsController extends GetxController {
         }
         if (field.defaultValue != null && field.defaultValue!.isNotEmpty) {
           selectedApplicantType.value = field.defaultValue!;
-        } else if (selectedApplicantType.value.isEmpty && field.options.isNotEmpty) {
+        } else if (selectedApplicantType.value.isEmpty &&
+            field.options.isNotEmpty) {
           selectedApplicantType.value = field.options.first;
         }
       } else if (name == 'employment_type') {
@@ -837,13 +879,16 @@ class ApplicantDetailsController extends GetxController {
           if (doc.uploadModes != null && doc.uploadModes!.isNotEmpty) {
             // Use the selected mode to expand
             if (selectedAadhaarUploadMode.value == 'combined') {
-              final combinedMode = doc.uploadModes!.firstWhereOrNull((m) => m.key == 'combined');
+              final combinedMode = doc.uploadModes!.firstWhereOrNull(
+                (m) => m.key == 'combined',
+              );
               expandedDocs.add(
                 CoAppDocumentItem(
                   key: 'aadhar_card_combined_pdf',
                   label: 'Aadhaar Card (Single PDF)',
                   allowMultiple: false,
-                  acceptedFormats: combinedMode?.acceptedFormats.isNotEmpty == true
+                  acceptedFormats:
+                      combinedMode?.acceptedFormats.isNotEmpty == true
                       ? combinedMode!.acceptedFormats
                       : ['pdf'],
                   maxSizeMb: doc.maxSizeMb ?? 5,
@@ -856,16 +901,22 @@ class ApplicantDetailsController extends GetxController {
                 ),
               );
             } else {
-              final separateMode = doc.uploadModes!.firstWhereOrNull((m) => m.key == 'separate');
-              final frontField = separateMode != null && separateMode.fields.isNotEmpty
+              final separateMode = doc.uploadModes!.firstWhereOrNull(
+                (m) => m.key == 'separate',
+              );
+              final frontField =
+                  separateMode != null && separateMode.fields.isNotEmpty
                   ? separateMode.fields.first
                   : 'documents[aadhar_card_front]';
-              final backField = separateMode != null && separateMode.fields.length > 1
+              final backField =
+                  separateMode != null && separateMode.fields.length > 1
                   ? separateMode.fields[1]
                   : 'documents[aadhar_card_back]';
               final formats = separateMode?.acceptedFormats.isNotEmpty == true
                   ? separateMode!.acceptedFormats
-                  : (doc.acceptedFormats.isNotEmpty ? doc.acceptedFormats : ['pdf', 'jpg', 'jpeg', 'png']);
+                  : (doc.acceptedFormats.isNotEmpty
+                        ? doc.acceptedFormats
+                        : ['pdf', 'jpg', 'jpeg', 'png']);
 
               expandedDocs.add(
                 CoAppDocumentItem(
@@ -985,7 +1036,9 @@ class ApplicantDetailsController extends GetxController {
       final errMap = response['errors'] as Map;
       errMap.forEach((k, v) {
         final keyStr = k.toString();
-        final msg = v is List ? (v.isNotEmpty ? v.first.toString() : '') : v.toString();
+        final msg = v is List
+            ? (v.isNotEmpty ? v.first.toString() : '')
+            : v.toString();
         if (msg.isNotEmpty) {
           coAppDocumentErrors[keyStr] = msg;
           for (final doc in coAppDocuments) {
@@ -1005,23 +1058,30 @@ class ApplicantDetailsController extends GetxController {
   /// Clears document error for a specific document key
   void clearCoAppDocError(String docKey) {
     coAppDocumentErrors.remove(docKey);
-    coAppDocumentErrors.removeWhere((k, _) =>
-        k.contains(docKey) || (docKey.contains('aadhar') && k.contains('aadhar')));
+    coAppDocumentErrors.removeWhere(
+      (k, _) =>
+          k.contains(docKey) ||
+          (docKey.contains('aadhar') && k.contains('aadhar')),
+    );
   }
 
   /// Returns the API upload_field for a document key
   String getUploadFieldForDocKey(String docKey) {
     if (docKey == 'aadhar_card_front') return 'documents[aadhar_card_front]';
     if (docKey == 'aadhar_card_back') return 'documents[aadhar_card_back]';
-    if (docKey == 'aadhar_card_combined_pdf') return 'documents[aadhar_card_combined_pdf]';
-    if (docKey == 'pan_card' || docKey == 'pan_card_image') return 'documents[pan_card_image]';
+    if (docKey == 'aadhar_card_combined_pdf')
+      return 'documents[aadhar_card_combined_pdf]';
+    if (docKey == 'pan_card' || docKey == 'pan_card_image')
+      return 'documents[pan_card_image]';
     if (docKey == 'profile_image') return 'documents[profile_image]';
 
     final docItem = coAppDocuments.firstWhereOrNull((d) => d.key == docKey);
     if (docItem?.uploadField != null && docItem!.uploadField!.isNotEmpty) {
       return docItem.uploadField!;
     }
-    if (docItem?.allowMultiple == true || docKey == 'bank_statement' || docKey == 'latest_salary_slips') {
+    if (docItem?.allowMultiple == true ||
+        docKey == 'bank_statement' ||
+        docKey == 'latest_salary_slips') {
       return 'co_multi_files[$docKey][]';
     }
     return 'documents[$docKey]';
@@ -1029,7 +1089,8 @@ class ApplicantDetailsController extends GetxController {
 
   /// Helper to upload all files in [coAppUploadedFiles] using each document's API upload_field
   Future<Map<String, dynamic>?> _uploadSelectedCoAppDocs(
-      dynamic coApplicantId) async {
+    dynamic coApplicantId,
+  ) async {
     if (coApplicantId == null || coAppUploadedFiles.isEmpty) return null;
 
     final Map<String, String> fieldMapping = {};
@@ -1073,7 +1134,9 @@ class ApplicantDetailsController extends GetxController {
         // Ensure local existing files state has this uploaded file
         final docItem = coAppDocuments.firstWhereOrNull((d) => d.key == docKey);
         final isMulti = docItem?.allowMultiple == true;
-        final list = List<Map<String, dynamic>>.from(coAppExistingFiles[docKey] ?? []);
+        final list = List<Map<String, dynamic>>.from(
+          coAppExistingFiles[docKey] ?? [],
+        );
         if (isMulti) {
           list.add({
             'doc_key': docKey,
@@ -1147,7 +1210,9 @@ class ApplicantDetailsController extends GetxController {
     } else if (coAppExistingFiles.containsKey(docKey) &&
         (coAppExistingFiles[docKey]?.isNotEmpty == true)) {
       if (index != null && coAppExistingFiles[docKey] != null) {
-        final list = List<Map<String, dynamic>>.from(coAppExistingFiles[docKey]!);
+        final list = List<Map<String, dynamic>>.from(
+          coAppExistingFiles[docKey]!,
+        );
         if (index >= 0 && index < list.length) {
           list.removeAt(index);
           if (list.isEmpty) {
@@ -1191,10 +1256,16 @@ class ApplicantDetailsController extends GetxController {
           if (dataMap['documents'] is List) {
             updateDocumentsFromDeleteResponse(dataMap['documents'] as List);
           } else {
-            removeCoAppFile(docKey, index is int ? index : int.tryParse(index?.toString() ?? ''));
+            removeCoAppFile(
+              docKey,
+              index is int ? index : int.tryParse(index?.toString() ?? ''),
+            );
           }
         } else {
-          removeCoAppFile(docKey, index is int ? index : int.tryParse(index?.toString() ?? ''));
+          removeCoAppFile(
+            docKey,
+            index is int ? index : int.tryParse(index?.toString() ?? ''),
+          );
         }
 
         // Also refresh co-applicants details and list in background
@@ -1261,8 +1332,10 @@ class ApplicantDetailsController extends GetxController {
             final f = filesRaw[i];
             if (f is Map) {
               final subKey = f['doc_key']?.toString() ?? '';
-              final isFront = subKey == 'aadhar_card_front' ||
-                  (f['name']?.toString().toLowerCase().contains('front') ?? false) ||
+              final isFront =
+                  subKey == 'aadhar_card_front' ||
+                  (f['name']?.toString().toLowerCase().contains('front') ??
+                      false) ||
                   i == 0;
               final target = isFront ? 'aadhar_card_front' : 'aadhar_card_back';
               if (isFront) hasFront = true;
@@ -1274,7 +1347,7 @@ class ApplicantDetailsController extends GetxController {
                   'name': f['name'] ?? 'Aadhaar File',
                   'status': f['status'],
                   'url': f['url'],
-                }
+                },
               ];
             }
           }
@@ -1284,7 +1357,9 @@ class ApplicantDetailsController extends GetxController {
         continue;
       }
 
-      final targetKey = (key == 'pan_card' || key == 'pan_card_image') ? 'pan_card_image' : key;
+      final targetKey = (key == 'pan_card' || key == 'pan_card_image')
+          ? 'pan_card_image'
+          : key;
 
       if (!isUploaded || filesRaw.isEmpty) {
         coAppExistingFiles.remove(targetKey);
@@ -1419,7 +1494,9 @@ class ApplicantDetailsController extends GetxController {
         leadId: activeLeadId,
       );
 
-      if (res['status_code'] == 200 || res['status_code'] == 201 || res['success'] == true) {
+      if (res['status_code'] == 200 ||
+          res['status_code'] == 201 ||
+          res['success'] == true) {
         final model = AddCoApplicantResponseModel.fromJson(res);
 
         // Store OTP and expiry from add co-applicant API response
@@ -1439,13 +1516,16 @@ class ApplicantDetailsController extends GetxController {
               // Store original and expand based on selected mode
               _originalAadhaarDocItem = doc;
               if (selectedAadhaarUploadMode.value == 'combined') {
-                final combinedMode = doc.uploadModes?.firstWhereOrNull((m) => m.key == 'combined');
+                final combinedMode = doc.uploadModes?.firstWhereOrNull(
+                  (m) => m.key == 'combined',
+                );
                 expandedApiDocs.add(
                   CoAppDocumentItem(
                     key: 'aadhar_card_combined_pdf',
                     label: 'Aadhaar Card (Single PDF)',
                     allowMultiple: false,
-                    acceptedFormats: combinedMode?.acceptedFormats.isNotEmpty == true
+                    acceptedFormats:
+                        combinedMode?.acceptedFormats.isNotEmpty == true
                         ? combinedMode!.acceptedFormats
                         : ['pdf'],
                     maxSizeMb: doc.maxSizeMb ?? 5,
@@ -1458,16 +1538,22 @@ class ApplicantDetailsController extends GetxController {
                   ),
                 );
               } else {
-                final separateMode = doc.uploadModes?.firstWhereOrNull((m) => m.key == 'separate');
-                final frontField = separateMode != null && separateMode.fields.isNotEmpty
+                final separateMode = doc.uploadModes?.firstWhereOrNull(
+                  (m) => m.key == 'separate',
+                );
+                final frontField =
+                    separateMode != null && separateMode.fields.isNotEmpty
                     ? separateMode.fields.first
                     : 'documents[aadhar_card_front]';
-                final backField = separateMode != null && separateMode.fields.length > 1
+                final backField =
+                    separateMode != null && separateMode.fields.length > 1
                     ? separateMode.fields[1]
                     : 'documents[aadhar_card_back]';
                 final formats = separateMode?.acceptedFormats.isNotEmpty == true
                     ? separateMode!.acceptedFormats
-                    : (doc.acceptedFormats.isNotEmpty ? doc.acceptedFormats : ['pdf', 'jpg', 'jpeg', 'png']);
+                    : (doc.acceptedFormats.isNotEmpty
+                          ? doc.acceptedFormats
+                          : ['pdf', 'jpg', 'jpeg', 'png']);
 
                 expandedApiDocs.add(
                   CoAppDocumentItem(
@@ -1513,7 +1599,9 @@ class ApplicantDetailsController extends GetxController {
             employmentType: model.data?.employmentType ?? empType,
             role: assignedRole,
             status: 'Documents pending',
-            documents: List<CoAppDocumentItem>.from(model.data?.documents ?? coAppDocuments),
+            documents: List<CoAppDocumentItem>.from(
+              model.data?.documents ?? coAppDocuments,
+            ),
             uploadedFiles: Map.from(coAppUploadedFiles),
           ),
         );
@@ -1530,7 +1618,8 @@ class ApplicantDetailsController extends GetxController {
 
         if (createdCoAppId != null && coAppUploadedFiles.isNotEmpty) {
           final uploadRes = await _uploadSelectedCoAppDocs(createdCoAppId);
-          final isUploadOk = uploadRes != null &&
+          final isUploadOk =
+              uploadRes != null &&
               (uploadRes['success'] == true ||
                   uploadRes['status_code'] == 200 ||
                   uploadRes['status_code'] == 201);

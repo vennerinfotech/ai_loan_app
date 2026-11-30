@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/document_wallet_controller.dart';
 import '../models/document_detail_model.dart';
@@ -20,11 +22,7 @@ class DocumentViewScreen extends StatefulWidget {
   final DocumentDetailModel? detail;
   final WalletDocumentModel? document;
 
-  const DocumentViewScreen({
-    super.key,
-    this.detail,
-    this.document,
-  });
+  const DocumentViewScreen({super.key, this.detail, this.document});
 
   @override
   State<DocumentViewScreen> createState() => _DocumentViewScreenState();
@@ -50,19 +48,23 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
       final List<DocumentDetailImageItem> images = [];
       if (d.frontImageUrl != null && d.frontImageUrl!.isNotEmpty) {
         final isPdf = d.frontImageUrl!.toLowerCase().contains('.pdf');
-        images.add(DocumentDetailImageItem(
-          side: 'front',
-          url: d.frontImageUrl,
-          isImage: !isPdf,
-        ));
+        images.add(
+          DocumentDetailImageItem(
+            side: 'front',
+            url: d.frontImageUrl,
+            isImage: !isPdf,
+          ),
+        );
       }
       if (d.backImageUrl != null && d.backImageUrl!.isNotEmpty) {
         final isPdf = d.backImageUrl!.toLowerCase().contains('.pdf');
-        images.add(DocumentDetailImageItem(
-          side: 'back',
-          url: d.backImageUrl,
-          isImage: !isPdf,
-        ));
+        images.add(
+          DocumentDetailImageItem(
+            side: 'back',
+            url: d.backImageUrl,
+            isImage: !isPdf,
+          ),
+        );
       }
       documentDetail = DocumentDetailModel(
         type: d.id,
@@ -119,12 +121,13 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = documentDetail.title ??
+    final title =
+        documentDetail.title ??
         (docType.contains('aadhaar')
             ? 'Aadhaar Card'
             : docType.contains('pan')
-                ? 'PAN Card'
-                : docType.capitalizeFirst ?? 'Document');
+            ? 'PAN Card'
+            : docType.capitalizeFirst ?? 'Document');
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -135,9 +138,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             _buildTopBar(context, title),
 
             // Main Document Content (rendered instantly from model)
-            Expanded(
-              child: _buildDocumentContent(),
-            ),
+            Expanded(child: _buildDocumentContent()),
 
             // Bottom Actions (Download, Share, Replace)
             _buildBottomActionButtons(context),
@@ -182,11 +183,13 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
@@ -247,7 +250,10 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                 onTap: () => setState(() => _selectedImageIndex = index),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.navy : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
@@ -263,10 +269,12 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                   ),
                   child: Text(
                     label,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.muted,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.muted,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -340,10 +348,12 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             }
           }
           if (galleryUrls.isNotEmpty) {
-            Get.to(() => PhotoGalleryScreen(
-                  imagePaths: galleryUrls,
-                  initialIndex: adjustedIndex,
-                ));
+            Get.to(
+              () => PhotoGalleryScreen(
+                imagePaths: galleryUrls,
+                initialIndex: adjustedIndex,
+              ),
+            );
           }
         }
       },
@@ -394,21 +404,25 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                       const SizedBox(height: 10),
                       Text(
                         currentItem?.name ?? 'PDF Document',
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'PDF document uploaded',
-                        style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -434,7 +448,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                   errorWidget: (context, url, error) {
                     return Container(
                       color: AppColors.canvas,
-                      child: const Center(
+                      child: Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -446,9 +460,11 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                             SizedBox(height: 8),
                             Text(
                               'Unable to load document image',
-                              style: TextStyle(
-                                color: AppColors.muted,
-                                fontSize: 12,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -461,7 +477,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                 Container(
                   color: AppColors.canvas,
                   alignment: Alignment.center,
-                  child: const Column(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
@@ -472,10 +488,12 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                       SizedBox(height: 8),
                       Text(
                         'No document preview available',
-                        style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -489,7 +507,9 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                   right: 10,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 9, vertical: 4.5),
+                      horizontal: 9,
+                      vertical: 4.5,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(8),
@@ -507,11 +527,13 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                         const SizedBox(width: 4),
                         Text(
                           chipLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
                       ],
@@ -565,13 +587,15 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Document Information',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -581,12 +605,14 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Document Number',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -599,11 +625,13 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                         child: Text(
                           _isNumberHidden ? _maskNumber(number) : number,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
                       ),
@@ -654,26 +682,33 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Status',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   status.capitalizeFirst ?? status,
-                  style: TextStyle(
-                    color: statusTextColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: statusTextColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -688,20 +723,24 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Uploaded Date',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Text(
                 createdAt,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -714,20 +753,24 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Last Updated',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 Text(
                   updatedAt,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -808,18 +851,16 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
                 ),
               )
             else
-              Icon(
-                icon,
-                size: 20,
-                color: AppColors.amber,
-              ),
+              Icon(icon, size: 20, color: AppColors.amber),
             const SizedBox(height: 3),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -860,7 +901,8 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
       }
 
       final contentType = response.headers['content-type']?.toLowerCase() ?? '';
-      final isPdf = _isPdfItem(currentItem) || contentType.contains('application/pdf');
+      final isPdf =
+          _isPdfItem(currentItem) || contentType.contains('application/pdf');
 
       String ext;
       if (isPdf) {
@@ -877,7 +919,10 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
       }
 
       final safeDocType = docType.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-      final sidePart = (currentItem?.side ?? 'doc').replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final sidePart = (currentItem?.side ?? 'doc').replaceAll(
+        RegExp(r'[^a-zA-Z0-9_-]'),
+        '_',
+      );
       final fileName =
           '${safeDocType}_${sidePart}_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
@@ -988,7 +1033,8 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
       }
 
       final contentType = response.headers['content-type']?.toLowerCase() ?? '';
-      final isPdf = _isPdfItem(currentItem) || contentType.contains('application/pdf');
+      final isPdf =
+          _isPdfItem(currentItem) || contentType.contains('application/pdf');
 
       String ext;
       if (isPdf) {
@@ -1005,7 +1051,10 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
       }
 
       final safeDocType = docType.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-      final sidePart = (currentItem?.side ?? 'doc').replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final sidePart = (currentItem?.side ?? 'doc').replaceAll(
+        RegExp(r'[^a-zA-Z0-9_-]'),
+        '_',
+      );
       final tempDir = await getTemporaryDirectory();
       final tempFile = File('${tempDir.path}/${safeDocType}_$sidePart.$ext');
       await tempFile.writeAsBytes(response.bodyBytes, flush: true);

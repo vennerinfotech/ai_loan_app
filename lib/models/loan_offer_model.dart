@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import 'loan_suggestions_model.dart';
 
@@ -65,7 +67,9 @@ class LoanOfferItem {
         if (words.length >= 2) {
           initials = '${words[0][0]}${words[1][0]}'.toUpperCase();
         } else if (words.isNotEmpty && words[0].isNotEmpty) {
-          initials = words[0].substring(0, words[0].length >= 2 ? 2 : 1).toUpperCase();
+          initials = words[0]
+              .substring(0, words[0].length >= 2 ? 2 : 1)
+              .toUpperCase();
         }
       }
     }
@@ -90,19 +94,29 @@ class LoanOfferItem {
     }
 
     // Extract numeric interest rate for sorting
-    final rateClean = (item.interestRate ?? '').replaceAll(RegExp(r'[^0-9.]'), '');
+    final rateClean = (item.interestRate ?? '').replaceAll(
+      RegExp(r'[^0-9.]'),
+      '',
+    );
     final double rateVal = double.tryParse(rateClean) ?? 8.5;
 
     // Extract numeric fee for sorting
-    final feeClean = (item.processingFee ?? '').replaceAll(RegExp(r'[^0-9.]'), '');
-    final double feeVal = double.tryParse(feeClean) ??
+    final feeClean = (item.processingFee ?? '').replaceAll(
+      RegExp(r'[^0-9.]'),
+      '',
+    );
+    final double feeVal =
+        double.tryParse(feeClean) ??
         (item.processingFee?.toLowerCase() == 'nil' ? 0.0 : 1.0);
 
     // Calculate approximate monthly EMI based on max amount or default ₹25L
     String calculatedEmi = '₹12,450';
     try {
       double p = 2500000;
-      final maxClean = (item.maxLoanAmount ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+      final maxClean = (item.maxLoanAmount ?? '').replaceAll(
+        RegExp(r'[^0-9]'),
+        '',
+      );
       if (maxClean.isNotEmpty) {
         final parsedP = double.tryParse(maxClean);
         if (parsedP != null && parsedP > 0) {
@@ -115,7 +129,8 @@ class LoanOfferItem {
       final int tenureYears = int.tryParse(tenureClean) ?? 20;
       final int n = tenureYears * 12;
       if (monthlyRate > 0 && n > 0) {
-        final double emi = (p * monthlyRate * math.pow(1 + monthlyRate, n)) /
+        final double emi =
+            (p * monthlyRate * math.pow(1 + monthlyRate, n)) /
             (math.pow(1 + monthlyRate, n) - 1);
         calculatedEmi =
             '₹${emi.round().toString().replaceAllMapped(RegExp(r'(\d+?)(?=(\d\d)+(\d)(?!\d))'), (Match m) => '${m[1]},')}';
@@ -152,7 +167,9 @@ class LoanOfferItem {
       final colorStr = json['logo_color'].toString().replaceAll('#', '');
       final intVal = int.tryParse(colorStr, radix: 16);
       if (intVal != null) {
-        parsedColor = Color(colorStr.length <= 6 ? (0xFF000000 | intVal) : intVal);
+        parsedColor = Color(
+          colorStr.length <= 6 ? (0xFF000000 | intVal) : intVal,
+        );
       }
     }
 
@@ -163,15 +180,19 @@ class LoanOfferItem {
       logoText: json['logo_text']?.toString() ?? '',
       logoColor: parsedColor,
       interestRate: json['interest_rate']?.toString() ?? '',
-      interestRateValue: (json['interest_rate_value'] as num?)?.toDouble() ?? 8.5,
+      interestRateValue:
+          (json['interest_rate_value'] as num?)?.toDouble() ?? 8.5,
       maxAmount: json['max_amount']?.toString() ?? '',
       tenure: json['tenure']?.toString() ?? '',
       processingFee: json['processing_fee']?.toString() ?? '',
-      processingFeeValue: (json['processing_fee_value'] as num?)?.toDouble() ?? 1.0,
+      processingFeeValue:
+          (json['processing_fee_value'] as num?)?.toDouble() ?? 1.0,
       monthlyEmi: json['monthly_emi']?.toString() ?? '',
       matchPercent: (json['match_percent'] as num?)?.toInt() ?? 90,
       isTopPick: json['is_top_pick'] == true,
-      keyFeatures: (json['key_features'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      keyFeatures:
+          (json['key_features'] as List?)?.map((e) => e.toString()).toList() ??
+          [],
       reason: json['reason']?.toString(),
       pros: (json['pros'] as List?)?.map((e) => e.toString()).toList() ?? [],
       cons: (json['cons'] as List?)?.map((e) => e.toString()).toList() ?? [],
@@ -184,7 +205,8 @@ class LoanOfferItem {
       'bank_name': bankName,
       'policy_subtitle': policySubtitle,
       'logo_text': logoText,
-      'logo_color': '#${logoColor.toARGB32().toRadixString(16).padLeft(8, '0')}',
+      'logo_color':
+          '#${logoColor.toARGB32().toRadixString(16).padLeft(8, '0')}',
       'interest_rate': interestRate,
       'interest_rate_value': interestRateValue,
       'max_amount': maxAmount,
@@ -223,11 +245,7 @@ class MatchCriterion {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'title': title,
-      'subtitle': subtitle,
-      'is_success': isSuccess,
-    };
+    return {'title': title, 'subtitle': subtitle, 'is_success': isSuccess};
   }
 }
 
@@ -246,8 +264,11 @@ class WhyMatchedData {
   factory WhyMatchedData.fromJson(Map<String, dynamic> json) {
     return WhyMatchedData(
       profileStrength: (json['profile_strength'] as num?)?.toDouble() ?? 0.8,
-      criteria: (json['criteria'] as List?)
-              ?.map((e) => MatchCriterion.fromJson(Map<String, dynamic>.from(e)))
+      criteria:
+          (json['criteria'] as List?)
+              ?.map(
+                (e) => MatchCriterion.fromJson(Map<String, dynamic>.from(e)),
+              )
               .toList() ??
           [],
       hintText: json['hint_text']?.toString() ?? '',
@@ -315,7 +336,8 @@ class LoanOffersSummaryData {
   factory LoanOffersSummaryData.fromJson(Map<String, dynamic> json) {
     return LoanOffersSummaryData(
       loanType: json['loan_type']?.toString() ?? 'Home loan',
-      amountAndTenure: json['amount_and_tenure']?.toString() ?? '₹4,50,000 · 15 yrs',
+      amountAndTenure:
+          json['amount_and_tenure']?.toString() ?? '₹4,50,000 · 15 yrs',
       cibilScore: json['cibil_score']?.toString() ?? 'CIBIL 762',
     );
   }

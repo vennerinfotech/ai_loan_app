@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../screens/aadhaar_otp_screen.dart';
 import '../screens/upload_aadhaar_screen.dart';
@@ -121,7 +123,9 @@ class AadhaarKycController extends GetxController {
   /// Format Aadhaar number with spaces: "4821 7730 1234"
   void onAadhaarChanged(String val) {
     final digitsOnly = val.replaceAll(RegExp(r'\D'), '');
-    final limited = digitsOnly.length > 12 ? digitsOnly.substring(0, 12) : digitsOnly;
+    final limited = digitsOnly.length > 12
+        ? digitsOnly.substring(0, 12)
+        : digitsOnly;
     aadhaarNumber.value = limited;
 
     // Dynamically update masked display
@@ -155,7 +159,9 @@ class AadhaarKycController extends GetxController {
   }) async {
     final file = await ImagePickerBottomSheet.show(
       context: context,
-      title: isFront ? 'Upload Aadhaar (Front Side)' : 'Upload Aadhaar (Back Side)',
+      title: isFront
+          ? 'Upload Aadhaar (Front Side)'
+          : 'Upload Aadhaar (Back Side)',
       subtitle: 'Take a photo or choose an image from gallery',
     );
 
@@ -209,7 +215,8 @@ class AadhaarKycController extends GetxController {
         final path = file.path!;
         final name = file.name;
 
-        if (!name.toLowerCase().endsWith('.pdf') && !path.toLowerCase().endsWith('.pdf')) {
+        if (!name.toLowerCase().endsWith('.pdf') &&
+            !path.toLowerCase().endsWith('.pdf')) {
           Get.snackbar(
             'PDF Required',
             'The file must be a PDF.',
@@ -254,7 +261,8 @@ class AadhaarKycController extends GetxController {
     final isSingle = isSinglePdfMode;
 
     if (isSingle) {
-      final hasSingle = singlePdfPath.value.isNotEmpty || singlePdfBytes.value != null;
+      final hasSingle =
+          singlePdfPath.value.isNotEmpty || singlePdfBytes.value != null;
       if (!hasSingle) {
         Get.snackbar(
           'Document Required',
@@ -280,8 +288,10 @@ class AadhaarKycController extends GetxController {
         return;
       }
     } else {
-      final hasFront = frontImagePath.value.isNotEmpty || frontImageBytes.value != null;
-      final hasBack = backImagePath.value.isNotEmpty || backImageBytes.value != null;
+      final hasFront =
+          frontImagePath.value.isNotEmpty || frontImageBytes.value != null;
+      final hasBack =
+          backImagePath.value.isNotEmpty || backImageBytes.value != null;
 
       if (!hasFront || !hasBack) {
         Get.snackbar(
@@ -305,7 +315,9 @@ class AadhaarKycController extends GetxController {
               uploadMode: 'combined',
               singlePdfPath: singlePdfPath.value,
               singlePdfBytes: singlePdfBytes.value,
-              singlePdfFilename: singlePdfFilename.value.isNotEmpty ? singlePdfFilename.value : null,
+              singlePdfFilename: singlePdfFilename.value.isNotEmpty
+                  ? singlePdfFilename.value
+                  : null,
             )
           : await ApiService.uploadAadhaar(
               uploadMode: 'separate',
@@ -313,18 +325,25 @@ class AadhaarKycController extends GetxController {
               backPath: backImagePath.value,
               frontBytes: frontImageBytes.value,
               backBytes: backImageBytes.value,
-              frontFilename: frontUploadedFilename.value.isNotEmpty ? frontUploadedFilename.value : null,
-              backFilename: backUploadedFilename.value.isNotEmpty ? backUploadedFilename.value : null,
+              frontFilename: frontUploadedFilename.value.isNotEmpty
+                  ? frontUploadedFilename.value
+                  : null,
+              backFilename: backUploadedFilename.value.isNotEmpty
+                  ? backUploadedFilename.value
+                  : null,
             );
       isUploadingDocuments.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
       if (isSuccess) {
         final uploadData = response['data'] != null && response['data'] is Map
-            ? UploadAadhaarData.fromJson(Map<String, dynamic>.from(response['data']))
+            ? UploadAadhaarData.fromJson(
+                Map<String, dynamic>.from(response['data']),
+              )
             : null;
         uploadedAadhaarData.value = uploadData;
 
@@ -342,7 +361,8 @@ class AadhaarKycController extends GetxController {
             userName.value = extracted.name!;
             _updateInitials(extracted.name!);
           }
-          if (extracted.dateOfBirth != null && extracted.dateOfBirth!.isNotEmpty) {
+          if (extracted.dateOfBirth != null &&
+              extracted.dateOfBirth!.isNotEmpty) {
             dob.value = extracted.dateOfBirth!;
           }
           if (extracted.gender != null && extracted.gender!.isNotEmpty) {
@@ -351,7 +371,8 @@ class AadhaarKycController extends GetxController {
           if (extracted.address != null && extracted.address!.isNotEmpty) {
             address.value = extracted.address!;
           }
-          if (extracted.aadhaarNumber != null && extracted.aadhaarNumber!.isNotEmpty) {
+          if (extracted.aadhaarNumber != null &&
+              extracted.aadhaarNumber!.isNotEmpty) {
             final raw = extracted.aadhaarNumber!.replaceAll(RegExp(r'\D'), '');
             if (raw.length == 12) {
               aadhaarNumber.value = raw;
@@ -361,10 +382,7 @@ class AadhaarKycController extends GetxController {
         }
 
         // Show "Extracting details..." modal loader dialog for 5 seconds
-        Get.dialog(
-          const AadhaarExtractingDialog(),
-          barrierDismissible: false,
-        );
+        Get.dialog(const AadhaarExtractingDialog(), barrierDismissible: false);
 
         await Future.delayed(const Duration(seconds: 5));
 
@@ -471,14 +489,16 @@ class AadhaarKycController extends GetxController {
                 const SizedBox(height: 22),
 
                 // Title: Aadhaar Verified!
-                const Text(
+                Text(
                   'Aadhaar Verified!',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -487,17 +507,21 @@ class AadhaarKycController extends GetxController {
                 Text.rich(
                   TextSpan(
                     text: 'Aadhaar ',
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 14.5,
-                      height: 1.45,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 14.5,
+                        height: 1.45,
+                      ),
                     ),
                     children: [
                       TextSpan(
                         text: aadhaarNumber.value,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textDark,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textDark,
+                          ),
                         ),
                       ),
                       const TextSpan(
@@ -510,45 +534,46 @@ class AadhaarKycController extends GetxController {
                 const SizedBox(height: 22),
 
                 // "Proceed" CTA Button with loader while isSendingOtp is true
-                Obx(
-                  () {
-                    final isSending = isSendingOtp.value;
-                    return SizedBox(
-                      width: 130,
-                      height: 46,
-                      child: ElevatedButton(
-                        onPressed: isSending ? null : () => sendOtp(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.navy,
-                          disabledBackgroundColor:
-                              AppColors.navy.withValues(alpha: 0.8),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: EdgeInsets.zero,
+                Obx(() {
+                  final isSending = isSendingOtp.value;
+                  return SizedBox(
+                    width: 130,
+                    height: 46,
+                    child: ElevatedButton(
+                      onPressed: isSending ? null : () => sendOtp(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.navy,
+                        disabledBackgroundColor: AppColors.navy.withValues(
+                          alpha: 0.8,
                         ),
-                        child: isSending
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2.2,
-                                ),
-                              )
-                            : const Text(
-                                'Proceed',
-                                style: TextStyle(
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: isSending
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.2,
+                              ),
+                            )
+                          : Text(
+                              'Proceed',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
                                   color: Colors.white,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                      ),
-                    );
-                  },
-                ),
+                            ),
+                    ),
+                  );
+                }),
               ],
             ),
           ),
@@ -582,13 +607,16 @@ class AadhaarKycController extends GetxController {
       );
       isSendingOtp.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
       if (isSuccess) {
         if (response['data'] != null && response['data'] is Map) {
-          final model = AadhaarKycModel.fromJson(Map<String, dynamic>.from(response['data']));
+          final model = AadhaarKycModel.fromJson(
+            Map<String, dynamic>.from(response['data']),
+          );
           aadhaarKycData.value = model;
 
           if (model.documentId != null) {
@@ -692,13 +720,16 @@ class AadhaarKycController extends GetxController {
       );
       isResendingOtp.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
       if (isSuccess) {
         if (response['data'] != null && response['data'] is Map) {
-          final model = AadhaarKycModel.fromJson(Map<String, dynamic>.from(response['data']));
+          final model = AadhaarKycModel.fromJson(
+            Map<String, dynamic>.from(response['data']),
+          );
           aadhaarKycData.value = model;
 
           if (model.documentId != null) {
@@ -776,13 +807,16 @@ class AadhaarKycController extends GetxController {
       );
       isVerifyingOtp.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
       if (isSuccess) {
         if (response['data'] != null && response['data'] is Map) {
-          final model = AadhaarKycModel.fromJson(Map<String, dynamic>.from(response['data']));
+          final model = AadhaarKycModel.fromJson(
+            Map<String, dynamic>.from(response['data']),
+          );
           aadhaarKycData.value = model;
           if (model.documentId != null) {
             documentId.value = model.documentId;
@@ -794,7 +828,8 @@ class AadhaarKycController extends GetxController {
 
         Get.snackbar(
           'OTP Verified',
-          response['message']?.toString() ?? 'Aadhaar OTP verified successfully.',
+          response['message']?.toString() ??
+              'Aadhaar OTP verified successfully.',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
@@ -814,9 +849,7 @@ class AadhaarKycController extends GetxController {
 
         Get.snackbar(
           'Verification Unsuccessful',
-          errorMsg.isNotEmpty
-              ? errorMsg
-              : 'Failed to verify Aadhaar OTP. Please check the code and try again.',
+          errorMsg.isNotEmpty ? errorMsg : 'Failed to verify Aadhaar OTP. Please check the code and try again.',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
@@ -856,23 +889,22 @@ class AadhaarKycController extends GetxController {
       final response = await ApiService.updateOnboardingStep(step: step);
       isUpdatingStep.value = false;
 
-      final isSuccess = response['success'] == true ||
-          response['status_code'] == 200;
+      final isSuccess =
+          response['success'] == true || response['status_code'] == 200;
 
       if (isSuccess) {
         final currentStep = response['data']?['current_step'] ?? step;
         await SessionManager.saveCurrentStep(
-          currentStep is int ? currentStep : int.tryParse(currentStep.toString()) ?? step,
+          currentStep is int
+              ? currentStep
+              : int.tryParse(currentStep.toString()) ?? step,
         );
       }
       return response;
     } catch (e) {
       isUpdatingStep.value = false;
       debugPrint('updateOnboardingStep exception: $e');
-      return {
-        'success': false,
-        'message': e.toString(),
-      };
+      return {'success': false, 'message': e.toString()};
     }
   }
 
@@ -886,8 +918,8 @@ class AadhaarKycController extends GetxController {
       final response = await ApiService.downloadVerificationReceipt();
       isDownloadingReceipt.value = false;
 
-      final isSuccess = response['success'] == true ||
-          response['status_code'] == 200;
+      final isSuccess =
+          response['success'] == true || response['status_code'] == 200;
 
       if (isSuccess && response['data'] != null) {
         final dataMap = Map<String, dynamic>.from(response['data']);
@@ -897,69 +929,80 @@ class AadhaarKycController extends GetxController {
         final rawUser = dataMap['user'] is Map
             ? Map<String, dynamic>.from(dataMap['user'])
             : (dataMap['extracted_data'] is Map
-                ? Map<String, dynamic>.from(dataMap['extracted_data'])
-                : dataMap);
+                  ? Map<String, dynamic>.from(dataMap['extracted_data'])
+                  : dataMap);
         receiptUser.value = rawUser;
 
         // Persist user ID from receipt if available
-        final receiptUserId = rawUser['id'] ?? dataMap['user_id'] ?? model.user?.id;
+        final receiptUserId =
+            rawUser['id'] ?? dataMap['user_id'] ?? model.user?.id;
         if (receiptUserId != null) {
           SessionManager.saveUserId(receiptUserId);
         }
 
         // 1. Full name & initials directly from API
-        final name = (rawUser['name'] ?? model.user?.name ?? '').toString().trim();
+        final name = (rawUser['name'] ?? model.user?.name ?? '')
+            .toString()
+            .trim();
         if (name.isNotEmpty && name.toLowerCase() != 'null') {
           userName.value = name;
           _updateInitials(name);
         }
 
         // 2. Mobile number directly from API
-        final phone = (rawUser['phone'] ??
-                rawUser['mobile'] ??
-                rawUser['linked_mobile'] ??
-                model.user?.phone ??
-                '')
-            .toString()
-            .trim();
+        final phone =
+            (rawUser['phone'] ??
+                    rawUser['mobile'] ??
+                    rawUser['linked_mobile'] ??
+                    model.user?.phone ??
+                    '')
+                .toString()
+                .trim();
         if (phone.isNotEmpty && phone.toLowerCase() != 'null') {
           linkedMobile.value = phone.startsWith('+91') ? phone : '+91 $phone';
         }
 
         // 3. Date of birth directly from API
-        final rawDob = (rawUser['dob'] ??
-                rawUser['date_of_birth'] ??
-                model.user?.dob ??
-                '')
-            .toString()
-            .trim();
+        final rawDob =
+            (rawUser['dob'] ??
+                    rawUser['date_of_birth'] ??
+                    model.user?.dob ??
+                    '')
+                .toString()
+                .trim();
         if (rawDob.isNotEmpty && rawDob.toLowerCase() != 'null') {
           dob.value = rawDob;
         }
 
         // 4. Gender directly from API
-        final rawGender = (rawUser['gender'] ?? model.user?.gender ?? '').toString().trim();
+        final rawGender = (rawUser['gender'] ?? model.user?.gender ?? '')
+            .toString()
+            .trim();
         if (rawGender.isNotEmpty && rawGender.toLowerCase() != 'null') {
           gender.value = rawGender;
         }
 
         // 5. Address directly from API
-        final rawAddress = (rawUser['address'] ?? model.user?.address ?? '').toString().trim();
+        final rawAddress = (rawUser['address'] ?? model.user?.address ?? '')
+            .toString()
+            .trim();
         if (rawAddress.isNotEmpty && rawAddress.toLowerCase() != 'null') {
           address.value = rawAddress;
         }
 
         // 6. Masked Aadhaar directly from API or input
-        final rawAadhaar = (rawUser['aadhaar_number'] ??
-                rawUser['aadhaar_no'] ??
-                rawUser['masked_aadhaar'] ??
-                aadhaarNumber.value)
-            .toString()
-            .trim();
+        final rawAadhaar =
+            (rawUser['aadhaar_number'] ??
+                    rawUser['aadhaar_no'] ??
+                    rawUser['masked_aadhaar'] ??
+                    aadhaarNumber.value)
+                .toString()
+                .trim();
         final digits = rawAadhaar.replaceAll(RegExp(r'\D'), '');
         if (digits.length == 12) {
           maskedAadhaarDisplay.value = 'XXXX XXXX ${digits.substring(8)}';
-        } else if (rawAadhaar.isNotEmpty && rawAadhaar.toLowerCase() != 'null') {
+        } else if (rawAadhaar.isNotEmpty &&
+            rawAadhaar.toLowerCase() != 'null') {
           maskedAadhaarDisplay.value = rawAadhaar;
         }
       }

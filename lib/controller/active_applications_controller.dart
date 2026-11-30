@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../models/active_application_model.dart';
 import '../models/active_loan_applications_model.dart';
 import '../models/applicant_detail_model.dart';
@@ -134,7 +136,9 @@ class ActiveApplicationsController extends GetxController {
 
         currentPage.value = data.pagination?.currentPage ?? 1;
         final lastPage = data.pagination?.lastPage ?? 1;
-        hasMore.value = (data.pagination?.hasMorePages == true) || (currentPage.value < lastPage);
+        hasMore.value =
+            (data.pagination?.hasMorePages == true) ||
+            (currentPage.value < lastPage);
 
         // Map into UI models
         final uiModels = data.loanApplications.map(_mapToUiModel).toList();
@@ -175,7 +179,9 @@ class ActiveApplicationsController extends GetxController {
           currentPage.value = data.pagination?.currentPage ?? nextPage;
 
           final lastPage = data.pagination?.lastPage ?? nextPage;
-          hasMore.value = (data.pagination?.hasMorePages == true) || (currentPage.value < lastPage);
+          hasMore.value =
+              (data.pagination?.hasMorePages == true) ||
+              (currentPage.value < lastPage);
 
           final uiModels = data.loanApplications.map(_mapToUiModel).toList();
           applications.addAll(uiModels);
@@ -198,7 +204,9 @@ class ActiveApplicationsController extends GetxController {
     final statusLabel = app.statusLabel ?? app.status ?? 'In Process';
 
     ApplicationStatusType type;
-    if (statusRaw == 'sanction' || statusRaw == 'approved' || statusRaw == 'disbursed') {
+    if (statusRaw == 'sanction' ||
+        statusRaw == 'approved' ||
+        statusRaw == 'disbursed') {
       type = ApplicationStatusType.approved;
     } else if (statusRaw == 'rejected') {
       type = ApplicationStatusType.rejected;
@@ -210,15 +218,19 @@ class ActiveApplicationsController extends GetxController {
 
     // Format currency
     final amountNum = app.loanAmount ?? app.bankDetails?.sanctionedAmount ?? 0;
-    final currencyFormatter = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+    final currencyFormatter = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: 0,
+    );
     final formattedAmount = currencyFormatter.format(amountNum);
 
     // Format tenure & EMI
     final tenureMonths = app.bankDetails?.tenureMonths;
     final tenureText = tenureMonths != null && tenureMonths > 0
         ? (tenureMonths >= 12 && tenureMonths % 12 == 0
-            ? '${tenureMonths ~/ 12} Yrs'
-            : '$tenureMonths Mos')
+              ? '${tenureMonths ~/ 12} Yrs'
+              : '$tenureMonths Mos')
         : '36 Mos';
 
     final emiNum = app.bankDetails?.emi;
@@ -251,7 +263,9 @@ class ActiveApplicationsController extends GetxController {
       progressPercent = '65%';
     }
 
-    final appIdStr = app.loanApplicationNumber != null && app.loanApplicationNumber!.isNotEmpty
+    final appIdStr =
+        app.loanApplicationNumber != null &&
+            app.loanApplicationNumber!.isNotEmpty
         ? app.loanApplicationNumber!
         : (app.id != null ? 'APP-${app.id}' : 'APP-01');
 

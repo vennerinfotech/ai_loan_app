@@ -1,8 +1,11 @@
 import 'dart:math' as math;
+
 import '../../theme/app_colors.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../controller/applicant_details_controller.dart';
 import '../../models/co_applicants_list_model.dart';
 import '../../models/co_applicant_detail_model.dart';
@@ -42,7 +45,10 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -54,9 +60,15 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       // Switch between Primary Applicant and Co-applicants card list
                       Obx(() {
                         if (controller.selectedTabIndex.value == 0) {
-                          return _buildPrimaryApplicantContent(context, controller);
+                          return _buildPrimaryApplicantContent(
+                            context,
+                            controller,
+                          );
                         } else {
-                          return _buildCoApplicantsCardList(context, controller);
+                          return _buildCoApplicantsCardList(
+                            context,
+                            controller,
+                          );
                         }
                       }),
 
@@ -175,36 +187,43 @@ class ApplicantDetailsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'No Co-Applicants Added',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Adding a co-applicant can increase your loan eligibility and approval speed.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
             ),
           ),
           const SizedBox(height: 20),
           ElevatedButton.icon(
-            onPressed: () => _showSelectMemberRoleBottomSheet(context, controller),
+            onPressed: () =>
+                _showSelectMemberRoleBottomSheet(context, controller),
             icon: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
-            label: const Text(
+            label: Text(
               'Add Co-Applicant',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             style: ElevatedButton.styleFrom(
@@ -230,11 +249,11 @@ class ApplicantDetailsScreen extends StatelessWidget {
   ) {
     final initials = (item.name != null && item.name!.trim().isNotEmpty)
         ? item.name!
-            .trim()
-            .split(' ')
-            .take(2)
-            .map((e) => e.isNotEmpty ? e[0].toUpperCase() : '')
-            .join()
+              .trim()
+              .split(' ')
+              .take(2)
+              .map((e) => e.isNotEmpty ? e[0].toUpperCase() : '')
+              .join()
         : 'CA';
 
     final hasPhone = item.phone != null && item.phone!.trim().isNotEmpty;
@@ -244,7 +263,8 @@ class ApplicantDetailsScreen extends StatelessWidget {
     final hasPan =
         item.panCardNumber != null && item.panCardNumber!.trim().isNotEmpty;
     final hasAadhaar =
-        item.aadhaarCardNumber != null && item.aadhaarCardNumber!.trim().isNotEmpty;
+        item.aadhaarCardNumber != null &&
+        item.aadhaarCardNumber!.trim().isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -287,10 +307,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text(
                     initials,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -305,11 +327,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
                         item.name?.trim().isNotEmpty == true
                             ? item.name!
                             : 'Co-Applicant #${index + 1}',
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -321,21 +345,27 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               item.relationship!.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.amber.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: AppColors.amber.withValues(alpha: 0.35),
+                                  color: AppColors.amber.withValues(
+                                    alpha: 0.35,
+                                  ),
                                   width: 0.8,
                                 ),
                               ),
                               child: Text(
                                 item.relationship!,
-                                style: const TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.textDark,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
@@ -343,7 +373,9 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               item.applicantType!.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: item.applicantType == 'Financial'
                                     ? AppColors.indigoTint
@@ -358,12 +390,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               ),
                               child: Text(
                                 item.applicantType!,
-                                style: TextStyle(
-                                  color: item.applicantType == 'Financial'
-                                      ? AppColors.indigo
-                                      : AppColors.muted,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: item.applicantType == 'Financial'
+                                        ? AppColors.indigo
+                                        : AppColors.muted,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
@@ -375,24 +409,28 @@ class ApplicantDetailsScreen extends StatelessWidget {
 
                 // Status Pill
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppColors.successGreenBg,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.check_circle_rounded,
-                          size: 12, color: AppColors.successGreen),
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 12,
+                        color: AppColors.successGreen,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'Added',
-                        style: TextStyle(
-                          color: AppColors.successGreen,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.successGreen,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -459,21 +497,30 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 // 1. Edit Action
                 Expanded(
                   child: InkWell(
-                    onTap: () => _handleEditCoApplicant(context, controller, item),
-                    borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(18)),
+                    onTap: () =>
+                        _handleEditCoApplicant(context, controller, item),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(18),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: EdgeInsets.symmetric(vertical: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.edit_outlined, size: 15, color: AppColors.navy),
+                        children: [
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 15,
+                            color: AppColors.navy,
+                          ),
                           SizedBox(width: 5),
                           Text(
                             'Edit',
-                            style: TextStyle(
-                              color: AppColors.navy,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.navy,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -501,18 +548,24 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       item.name ?? 'Co-Applicant #${index + 1}',
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: EdgeInsets.symmetric(vertical: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.visibility_outlined, size: 15, color: AppColors.navy),
+                        children: [
+                          Icon(
+                            Icons.visibility_outlined,
+                            size: 15,
+                            color: AppColors.navy,
+                          ),
                           SizedBox(width: 5),
                           Text(
                             'View Details',
-                            style: TextStyle(
-                              color: AppColors.navy,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.navy,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -533,21 +586,33 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 // 3. Delete Action
                 Expanded(
                   child: InkWell(
-                    onTap: () => _showDeleteCoAppConfirmationDialog(context, controller, item),
-                    borderRadius: const BorderRadius.only(bottomRight: Radius.circular(18)),
+                    onTap: () => _showDeleteCoAppConfirmationDialog(
+                      context,
+                      controller,
+                      item,
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      bottomRight: Radius.circular(18),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: EdgeInsets.symmetric(vertical: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.delete_outline_rounded, size: 15, color: AppColors.errorRed),
+                        children: [
+                          Icon(
+                            Icons.delete_outline_rounded,
+                            size: 15,
+                            color: AppColors.errorRed,
+                          ),
                           SizedBox(width: 5),
                           Text(
                             'Delete',
-                            style: TextStyle(
-                              color: AppColors.errorRed,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.errorRed,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -599,12 +664,16 @@ class ApplicantDetailsScreen extends StatelessWidget {
     CoApplicantItem item,
   ) {
     controller.prepareEditCoApplicant(item);
-    final role = item.relationship?.toLowerCase() == 'guarantor' ? 'Guarantor' : 'Co-Applicant';
-    Get.to(() => AddCoApplicantScreen(
-      role: role,
-      isEdit: true,
-      coApplicantId: item.id,
-    ));
+    final role = item.relationship?.toLowerCase() == 'guarantor'
+        ? 'Guarantor'
+        : 'Co-Applicant';
+    Get.to(
+      () => AddCoApplicantScreen(
+        role: role,
+        isEdit: true,
+        coApplicantId: item.id,
+      ),
+    );
   }
 
   /// Show delete confirmation dialog
@@ -636,24 +705,28 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Delete Co-Applicant',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Are you sure you want to remove ${item.name ?? 'this co-applicant'}? This action cannot be undone.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -670,12 +743,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Cancel',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -706,12 +781,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
+                              : Text(
                                   'Delete',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                         ),
@@ -771,14 +848,16 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Co-Applicant Details',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -817,30 +896,46 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 if (details == null || details.coApplicant == null) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 40,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 36, color: AppColors.muted),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 36,
+                            color: AppColors.muted,
+                          ),
                           const SizedBox(height: 10),
-                          const Text(
+                          Text(
                             'No details available',
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
                           ElevatedButton(
-                            onPressed: () => controller.fetchCoApplicantDetails(coApplicantId),
+                            onPressed: () => controller.fetchCoApplicantDetails(
+                              coApplicantId,
+                            ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.navy,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            child: const Text('Retry', style: TextStyle(color: Colors.white)),
+                            child: Text(
+                              'Retry',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(color: Colors.white),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -862,197 +957,298 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                      // Profile Hero Card
-                      _buildDetailHeroCard(context, controller, profile, details),
+                        // Profile Hero Card
+                        _buildDetailHeroCard(
+                          context,
+                          controller,
+                          profile,
+                          details,
+                        ),
 
-                      const SizedBox(height: 10),
+                        const SizedBox(height: 10),
 
-                      // Section 1: Personal Details
-                      _buildDetailCard(
-                        title: 'PERSONAL DETAILS',
-                        icon: Icons.person_outline_rounded,
-                        children: [
-                          if (profile.name?.isNotEmpty == true)
-                            _buildDetailItem('Full Name', profile.name!),
-                          if (profile.phone?.isNotEmpty == true)
-                            _buildDetailItem('Mobile', profile.phone!),
-                          if (profile.email?.isNotEmpty == true)
-                            _buildDetailItem('Email', profile.email!),
-                          if (profile.panCardNumber?.isNotEmpty == true)
-                            _buildDetailItem('PAN Card Number', profile.panCardNumber!),
-                          if (profile.aadhaarCardNumber?.isNotEmpty == true)
-                            _buildDetailItem('Aadhaar Card Number', profile.aadhaarCardNumber!),
-                          if (profile.dateOfBirth?.isNotEmpty == true)
-                            _buildDetailItem('Date of Birth', profile.dateOfBirth!),
-                          if (profile.gender?.isNotEmpty == true)
-                            _buildDetailItem('Gender', profile.gender!),
-                          if (profile.maritalStatus?.isNotEmpty == true)
-                            _buildDetailItem('Marital Status', profile.maritalStatus!),
-                          if (profile.religion?.isNotEmpty == true)
-                            _buildDetailItem('Religion', profile.religion!),
-                          if (profile.fatherName?.isNotEmpty == true)
-                            _buildDetailItem("Father's Name", profile.fatherName!),
-                          if (profile.motherName?.isNotEmpty == true)
-                            _buildDetailItem("Mother's Name", profile.motherName!),
-                          if (profile.currentResidenceType?.isNotEmpty == true)
-                            _buildDetailItem('Residence Type', profile.currentResidenceType!),
-                          if (profile.permanentAddress?.isNotEmpty == true)
-                            _buildDetailItem('Permanent Address', profile.permanentAddress!),
-                          if (profile.communicationAddress?.isNotEmpty == true)
-                            _buildDetailItem('Communication Address', profile.communicationAddress!),
-                        ],
-                      ),
-
-                      // Section 2: Employment & Income
-                      _buildDetailCard(
-                        title: 'EMPLOYMENT & INCOME',
-                        icon: Icons.work_outline_rounded,
-                        children: [
-                          if (profile.employmentType?.isNotEmpty == true)
-                            _buildDetailItem('Employment Type', profile.employmentType!),
-                          if (profile.companyName?.isNotEmpty == true)
-                            _buildDetailItem('Company Name', profile.companyName!),
-                          if (profile.sector?.isNotEmpty == true)
-                            _buildDetailItem('Sector', profile.sector!),
-                          if (profile.companyType?.isNotEmpty == true)
-                            _buildDetailItem('Company Type', profile.companyType!),
-                          if (profile.designation?.isNotEmpty == true)
-                            _buildDetailItem('Designation', profile.designation!),
-                          if (profile.monthlySalary?.isNotEmpty == true)
-                            _buildDetailItem('Monthly Salary', '₹${profile.monthlySalary!}'),
-                          if (profile.incomeType?.isNotEmpty == true)
-                            _buildDetailItem('Income Type', profile.incomeType!),
-                          if (profile.bankSalaryAmount?.isNotEmpty == true)
-                            _buildDetailItem('Bank Salary', '₹${profile.bankSalaryAmount!}'),
-                          if (profile.cashSalaryAmount?.isNotEmpty == true)
-                            _buildDetailItem('Cash Salary', '₹${profile.cashSalaryAmount!}'),
-                          if (profile.workExperience?.isNotEmpty == true)
-                            _buildDetailItem('Total Experience', '${profile.workExperience!} yrs'),
-                          if (profile.currentExperience?.isNotEmpty == true)
-                            _buildDetailItem('Current Experience', '${profile.currentExperience!} yrs'),
-                          if (profile.companyAddress?.isNotEmpty == true)
-                            _buildDetailItem('Company Address', profile.companyAddress!),
-                          if (profile.businessName?.isNotEmpty == true)
-                            _buildDetailItem('Business Name', profile.businessName!),
-                          if (profile.businessTurnover?.isNotEmpty == true)
-                            _buildDetailItem('Business Turnover', profile.businessTurnover!),
-                        ],
-                      ),
-
-                      // Section 3: Credit & Obligations
-                      _buildDetailCard(
-                        title: 'CREDIT & OBLIGATIONS',
-                        icon: Icons.account_balance_outlined,
-                        children: [
-                          if (profile.cibilScore != null)
-                            _buildDetailItem('CIBIL Score', '${profile.cibilScore}'),
-                          if (profile.cibilIssue?.isNotEmpty == true)
-                            _buildDetailItem('CIBIL Issue', profile.cibilIssue!),
-                          if (profile.obligations.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Existing Loan Obligations',
-                              style: TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                        // Section 1: Personal Details
+                        _buildDetailCard(
+                          title: 'PERSONAL DETAILS',
+                          icon: Icons.person_outline_rounded,
+                          children: [
+                            if (profile.name?.isNotEmpty == true)
+                              _buildDetailItem('Full Name', profile.name!),
+                            if (profile.phone?.isNotEmpty == true)
+                              _buildDetailItem('Mobile', profile.phone!),
+                            if (profile.email?.isNotEmpty == true)
+                              _buildDetailItem('Email', profile.email!),
+                            if (profile.panCardNumber?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'PAN Card Number',
+                                profile.panCardNumber!,
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            for (final obl in profile.obligations)
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: AppColors.lightBackground,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: AppColors.line),
+                            if (profile.aadhaarCardNumber?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Aadhaar Card Number',
+                                profile.aadhaarCardNumber!,
+                              ),
+                            if (profile.dateOfBirth?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Date of Birth',
+                                profile.dateOfBirth!,
+                              ),
+                            if (profile.gender?.isNotEmpty == true)
+                              _buildDetailItem('Gender', profile.gender!),
+                            if (profile.maritalStatus?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Marital Status',
+                                profile.maritalStatus!,
+                              ),
+                            if (profile.religion?.isNotEmpty == true)
+                              _buildDetailItem('Religion', profile.religion!),
+                            if (profile.fatherName?.isNotEmpty == true)
+                              _buildDetailItem(
+                                "Father's Name",
+                                profile.fatherName!,
+                              ),
+                            if (profile.motherName?.isNotEmpty == true)
+                              _buildDetailItem(
+                                "Mother's Name",
+                                profile.motherName!,
+                              ),
+                            if (profile.currentResidenceType?.isNotEmpty ==
+                                true)
+                              _buildDetailItem(
+                                'Residence Type',
+                                profile.currentResidenceType!,
+                              ),
+                            if (profile.permanentAddress?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Permanent Address',
+                                profile.permanentAddress!,
+                              ),
+                            if (profile.communicationAddress?.isNotEmpty ==
+                                true)
+                              _buildDetailItem(
+                                'Communication Address',
+                                profile.communicationAddress!,
+                              ),
+                          ],
+                        ),
+
+                        // Section 2: Employment & Income
+                        _buildDetailCard(
+                          title: 'EMPLOYMENT & INCOME',
+                          icon: Icons.work_outline_rounded,
+                          children: [
+                            if (profile.employmentType?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Employment Type',
+                                profile.employmentType!,
+                              ),
+                            if (profile.companyName?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Company Name',
+                                profile.companyName!,
+                              ),
+                            if (profile.sector?.isNotEmpty == true)
+                              _buildDetailItem('Sector', profile.sector!),
+                            if (profile.companyType?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Company Type',
+                                profile.companyType!,
+                              ),
+                            if (profile.designation?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Designation',
+                                profile.designation!,
+                              ),
+                            if (profile.monthlySalary?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Monthly Salary',
+                                '₹${profile.monthlySalary!}',
+                              ),
+                            if (profile.incomeType?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Income Type',
+                                profile.incomeType!,
+                              ),
+                            if (profile.bankSalaryAmount?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Bank Salary',
+                                '₹${profile.bankSalaryAmount!}',
+                              ),
+                            if (profile.cashSalaryAmount?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Cash Salary',
+                                '₹${profile.cashSalaryAmount!}',
+                              ),
+                            if (profile.workExperience?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Total Experience',
+                                '${profile.workExperience!} yrs',
+                              ),
+                            if (profile.currentExperience?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Current Experience',
+                                '${profile.currentExperience!} yrs',
+                              ),
+                            if (profile.companyAddress?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Company Address',
+                                profile.companyAddress!,
+                              ),
+                            if (profile.businessName?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Business Name',
+                                profile.businessName!,
+                              ),
+                            if (profile.businessTurnover?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'Business Turnover',
+                                profile.businessTurnover!,
+                              ),
+                          ],
+                        ),
+
+                        // Section 3: Credit & Obligations
+                        _buildDetailCard(
+                          title: 'CREDIT & OBLIGATIONS',
+                          icon: Icons.account_balance_outlined,
+                          children: [
+                            if (profile.cibilScore != null)
+                              _buildDetailItem(
+                                'CIBIL Score',
+                                '${profile.cibilScore}',
+                              ),
+                            if (profile.cibilIssue?.isNotEmpty == true)
+                              _buildDetailItem(
+                                'CIBIL Issue',
+                                profile.cibilIssue!,
+                              ),
+                            if (profile.obligations.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                'Existing Loan Obligations',
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: AppColors.textDark,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          obl.bankName ?? 'Bank',
-                                          style: const TextStyle(
-                                            color: AppColors.textDark,
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        if (obl.loanType?.isNotEmpty == true)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.indigoTint,
-                                              borderRadius: BorderRadius.circular(6),
-                                              border: Border.all(
-                                                color: AppColors.indigo.withValues(alpha: 0.25),
-                                                width: 1,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              obl.loanType!,
-                                              style: const TextStyle(
-                                                color: AppColors.indigo,
-                                                fontSize: 11,
+                              ),
+                              const SizedBox(height: 6),
+                              for (final obl in profile.obligations)
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightBackground,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.line),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            obl.bankName ?? 'Bank',
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: AppColors.textDark,
+                                                fontSize: 13.5,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
                                           ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        if (obl.emiAmount != null)
-                                          Text(
-                                            'EMI: ₹${obl.emiAmount}',
-                                            style: const TextStyle(
-                                              color: AppColors.muted,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
+                                          if (obl.loanType?.isNotEmpty == true)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 7,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.indigoTint,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                border: Border.all(
+                                                  color: AppColors.indigo
+                                                      .withValues(alpha: 0.25),
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                obl.loanType!,
+                                                style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                    color: AppColors.indigo,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                        if (obl.outstandingAmount != null)
-                                          Text(
-                                            'Outstanding: ₹${obl.outstandingAmount}',
-                                            style: const TextStyle(
-                                              color: AppColors.muted,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    if (obl.remainingTenure?.isNotEmpty == true) ...[
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        'Remaining: ${obl.remainingTenure!}',
-                                        style: const TextStyle(
-                                          color: AppColors.muted,
-                                          fontSize: 11.5,
-                                        ),
+                                        ],
                                       ),
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          if (obl.emiAmount != null)
+                                            Text(
+                                              'EMI: ₹${obl.emiAmount}',
+                                              style: GoogleFonts.poppins(
+                                                textStyle: const TextStyle(
+                                                  color: AppColors.muted,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          if (obl.outstandingAmount != null)
+                                            Text(
+                                              'Outstanding: ₹${obl.outstandingAmount}',
+                                              style: GoogleFonts.poppins(
+                                                textStyle: const TextStyle(
+                                                  color: AppColors.muted,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      if (obl.remainingTenure?.isNotEmpty ==
+                                          true) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Remaining: ${obl.remainingTenure!}',
+                                          style: GoogleFonts.poppins(
+                                            textStyle: const TextStyle(
+                                              color: AppColors.muted,
+                                              fontSize: 11.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
                                 ),
-                              ),
+                            ],
                           ],
-                        ],
-                      ),
+                        ),
 
-                      // Section 4: Documents & Proofs
-                      _buildDocumentsSection(context, controller, details),
+                        // Section 4: Documents & Proofs
+                        _buildDocumentsSection(context, controller, details),
 
-                      const SizedBox(height: 20),
-                    ],
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
-                ),
-              );
+                );
               }),
             ),
           ],
@@ -1072,7 +1268,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
   ) {
     final name = profile.name ?? 'Co-Applicant';
     final initials = name.trim().isNotEmpty
-        ? name.trim().split(' ').take(2).map((e) => e.isNotEmpty ? e[0].toUpperCase() : '').join()
+        ? name
+              .trim()
+              .split(' ')
+              .take(2)
+              .map((e) => e.isNotEmpty ? e[0].toUpperCase() : '')
+              .join()
         : 'CA';
 
     return Container(
@@ -1098,10 +1299,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -1112,10 +1315,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1124,11 +1329,23 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (profile.relationship?.isNotEmpty == true)
-                      _buildPillTag(profile.relationship!, AppColors.amber.withValues(alpha: 0.15), AppColors.textDark),
+                      _buildPillTag(
+                        profile.relationship!,
+                        AppColors.amber.withValues(alpha: 0.15),
+                        AppColors.textDark,
+                      ),
                     if (profile.applicantType?.isNotEmpty == true)
-                      _buildPillTag(profile.applicantType!, AppColors.indigoTint, AppColors.indigo),
+                      _buildPillTag(
+                        profile.applicantType!,
+                        AppColors.indigoTint,
+                        AppColors.indigo,
+                      ),
                     if (profile.employmentType?.isNotEmpty == true)
-                      _buildPillTag(profile.employmentType!, AppColors.canvas, AppColors.muted),
+                      _buildPillTag(
+                        profile.employmentType!,
+                        AppColors.canvas,
+                        AppColors.muted,
+                      ),
                   ],
                 ),
               ],
@@ -1140,24 +1357,30 @@ class ApplicantDetailsScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.successGreenBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.successGreen.withValues(alpha: 0.25)),
+                border: Border.all(
+                  color: AppColors.successGreen.withValues(alpha: 0.25),
+                ),
               ),
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'CIBIL',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   Text(
                     '${profile.cibilScore}',
-                    style: const TextStyle(
-                      color: AppColors.successGreen,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.successGreen,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -1168,7 +1391,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPillTag(String label, Color bg, Color textColor, {Color? borderColor}) {
+  Widget _buildPillTag(
+    String label,
+    Color bg,
+    Color textColor, {
+    Color? borderColor,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       decoration: BoxDecoration(
@@ -1181,10 +1409,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: textColor,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -1226,11 +1456,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ),
               ),
@@ -1257,10 +1489,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
             flex: 4,
             child: Text(
               label,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -1269,10 +1503,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -1288,11 +1524,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
     CoApplicantDetailData details,
   ) {
     final profile = details.coApplicant;
-    final Map<String, dynamic> rawDocs = Map<String, dynamic>.from(profile?.documents ?? {});
+    final Map<String, dynamic> rawDocs = Map<String, dynamic>.from(
+      profile?.documents ?? {},
+    );
 
     // If documents map is empty in profile, check direct fields
     if (rawDocs.isEmpty && profile != null) {
-      if (profile.aadhaarCardImage != null && profile.aadhaarCardImage!.isNotEmpty) {
+      if (profile.aadhaarCardImage != null &&
+          profile.aadhaarCardImage!.isNotEmpty) {
         rawDocs['aadhaar_card'] = profile.aadhaarCardImage;
       }
       if (profile.panCardImage != null && profile.panCardImage!.isNotEmpty) {
@@ -1302,8 +1541,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
 
     final hasDocuments = rawDocs.isNotEmpty;
     final totalCount = rawDocs.length;
-    final Map<String, dynamic> docUrls = Map<String, dynamic>.from(profile?.documentUrls ?? {});
-    final isVerified = (details.documentAccess?.verified == true) || (profile?.documentAccess?.verified == true);
+    final Map<String, dynamic> docUrls = Map<String, dynamic>.from(
+      profile?.documentUrls ?? {},
+    );
+    final isVerified =
+        (details.documentAccess?.verified == true) ||
+        (profile?.documentAccess?.verified == true);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1320,34 +1563,51 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   color: AppColors.indigoTint,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.folder_open_rounded, color: AppColors.navy, size: 15),
+                child: const Icon(
+                  Icons.folder_open_rounded,
+                  color: AppColors.navy,
+                  size: 15,
+                ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'DOCUMENTS & PROOFS',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ),
               ),
               if (hasDocuments)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: isVerified ? AppColors.successGreenBg : AppColors.canvas,
+                    color: isVerified
+                        ? AppColors.successGreenBg
+                        : AppColors.canvas,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: AppColors.line),
                   ),
                   child: Text(
-                    isVerified ? '$totalCount Verified' : '$totalCount Uploaded',
-                    style: TextStyle(
-                      color: isVerified ? AppColors.successGreen : AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                    isVerified
+                        ? '$totalCount Verified'
+                        : '$totalCount Uploaded',
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isVerified
+                            ? AppColors.successGreen
+                            : AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -1396,22 +1656,26 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'No Documents Uploaded',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'No documents or proofs have been uploaded for this co-applicant.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -1448,10 +1712,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.line,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.line, width: 1.2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -1489,10 +1750,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1500,10 +1763,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     fileName.isNotEmpty ? fileName : 'Attached Document',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1525,7 +1790,10 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 urls: urls,
               ),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.indigoTint,
                   borderRadius: BorderRadius.circular(10),
@@ -1533,7 +1801,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     color: AppColors.indigo.withValues(alpha: 0.25),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -1544,10 +1812,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     SizedBox(width: 4),
                     Text(
                       'View',
-                      style: TextStyle(
-                        color: AppColors.navy,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.navy,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -1582,7 +1852,8 @@ class ApplicantDetailsScreen extends StatelessWidget {
     }
 
     // 2. Check if already verified from loaded details
-    bool isVerified = details.coApplicant?.documentAccess?.verified == true ||
+    bool isVerified =
+        details.coApplicant?.documentAccess?.verified == true ||
         details.documentAccess?.verified == true;
 
     // If verification status isn't marked true locally, query status API
@@ -1607,8 +1878,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
     if (isVerified) {
       // User is verified -> fetch fresh details to retrieve URLs
       final freshData = await controller.fetchCoApplicantDetails(coApplicantId);
-      final freshDocUrls = freshData?.coApplicant?.documentUrls ??
-          controller.selectedCoApplicantDetails.value?.coApplicant?.documentUrls ??
+      final freshDocUrls =
+          freshData?.coApplicant?.documentUrls ??
+          controller
+              .selectedCoApplicantDetails
+              .value
+              ?.coApplicant
+              ?.documentUrls ??
           {};
       final rawFresh = freshDocUrls[docKey];
 
@@ -1616,7 +1892,9 @@ class ApplicantDetailsScreen extends StatelessWidget {
       if (rawFresh is String && rawFresh.isNotEmpty) {
         freshUrls.add(rawFresh);
       } else if (rawFresh is List) {
-        freshUrls.addAll(rawFresh.map((e) => e.toString()).where((u) => u.isNotEmpty));
+        freshUrls.addAll(
+          rawFresh.map((e) => e.toString()).where((u) => u.isNotEmpty),
+        );
       }
 
       if (freshUrls.isNotEmpty) {
@@ -1652,25 +1930,39 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 await Future.delayed(const Duration(milliseconds: 250));
 
                 // Controller's verifyCoApplicantOtp already updated selectedCoApplicantDetails
-                var freshDocUrls = controller.selectedCoApplicantDetails.value?.coApplicant?.documentUrls ?? {};
+                var freshDocUrls =
+                    controller
+                        .selectedCoApplicantDetails
+                        .value
+                        ?.coApplicant
+                        ?.documentUrls ??
+                    {};
                 var rawFresh = freshDocUrls[docKey];
 
                 final List<String> freshUrls = [];
                 if (rawFresh is String && rawFresh.isNotEmpty) {
                   freshUrls.add(rawFresh);
                 } else if (rawFresh is List) {
-                  freshUrls.addAll(rawFresh.map((e) => e.toString()).where((u) => u.isNotEmpty));
+                  freshUrls.addAll(
+                    rawFresh
+                        .map((e) => e.toString())
+                        .where((u) => u.isNotEmpty),
+                  );
                 }
 
                 // If not yet present, fetch directly
                 if (freshUrls.isEmpty) {
-                  final freshData = await controller.fetchCoApplicantDetails(coApplicantId);
+                  final freshData = await controller.fetchCoApplicantDetails(
+                    coApplicantId,
+                  );
                   final moreUrls = freshData?.coApplicant?.documentUrls ?? {};
                   final r = moreUrls[docKey];
                   if (r is String && r.isNotEmpty) {
                     freshUrls.add(r);
                   } else if (r is List) {
-                    freshUrls.addAll(r.map((e) => e.toString()).where((u) => u.isNotEmpty));
+                    freshUrls.addAll(
+                      r.map((e) => e.toString()).where((u) => u.isNotEmpty),
+                    );
                   }
                 }
 
@@ -1720,11 +2012,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
   IconData _getDocIcon(String key) {
     final k = key.toLowerCase();
     if (k.contains('profile')) return Icons.account_circle_outlined;
-    if (k.contains('aadhar') || k.contains('aadhaar')) return Icons.badge_outlined;
+    if (k.contains('aadhar') || k.contains('aadhaar'))
+      return Icons.badge_outlined;
     if (k.contains('pan')) return Icons.credit_card_outlined;
     if (k.contains('bank')) return Icons.account_balance_outlined;
-    if (k.contains('salary') || k.contains('payslip')) return Icons.receipt_long_outlined;
-    if (k.contains('itr') || k.contains('form_16') || k.contains('tax')) return Icons.request_quote_outlined;
+    if (k.contains('salary') || k.contains('payslip'))
+      return Icons.receipt_long_outlined;
+    if (k.contains('itr') || k.contains('form_16') || k.contains('tax'))
+      return Icons.request_quote_outlined;
     return Icons.description_outlined;
   }
 
@@ -1763,13 +2058,15 @@ class ApplicantDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              const Text(
+              Text(
                 'Verification Required',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1779,11 +2076,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     ? 'To view "$docTitle", registered mobile number verification is required.'
                     : 'To view co-applicant documents, registered mobile number verification is required.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.45,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.45,
+                  ),
                 ),
               ),
 
@@ -1792,13 +2091,16 @@ class ApplicantDetailsScreen extends StatelessWidget {
               // Info note badge
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.canvas,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.line),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
@@ -1809,10 +2111,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'An OTP will be sent to the registered mobile number for verification.',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -1835,12 +2139,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Cancel',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -1862,12 +2168,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Verify Number',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -2010,16 +2318,50 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   const Divider(height: 1, color: AppColors.line),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        Text('Edit', style: TextStyle(color: AppColors.navy, fontWeight: FontWeight.w700)),
-                        Text('|', style: TextStyle(color: AppColors.line)),
-                        Text('View Details', style: TextStyle(color: AppColors.indigo, fontWeight: FontWeight.w700)),
-                        Text('|', style: TextStyle(color: AppColors.line)),
-                        Text('Delete', style: TextStyle(color: AppColors.errorRed, fontWeight: FontWeight.w700)),
+                        Text(
+                          'Edit',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.navy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '|',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(color: AppColors.line),
+                          ),
+                        ),
+                        Text(
+                          'View Details',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.indigo,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '|',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(color: AppColors.line),
+                          ),
+                        ),
+                        Text(
+                          'Delete',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.errorRed,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -2167,19 +2509,23 @@ class ApplicantDetailsScreen extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         const Spacer(),
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -2206,7 +2552,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             Icon(
               Icons.add_circle_outline_rounded,
               color: AppColors.navy,
@@ -2215,10 +2561,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
             SizedBox(width: 8),
             Text(
               'Add another co-applicant / guarantor',
-              style: TextStyle(
-                color: AppColors.navy,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.navy,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -2256,15 +2604,17 @@ class ApplicantDetailsScreen extends StatelessWidget {
           ),
 
           // Screen Title
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
                 'Applicant details',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
@@ -2315,15 +2665,23 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selectedTab == 0 ? AppColors.navy : Colors.transparent,
+                    color: selectedTab == 0
+                        ? AppColors.navy
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(19),
                   ),
                   child: Text(
                     'Applicant',
-                    style: TextStyle(
-                      color: selectedTab == 0 ? Colors.white : AppColors.muted,
-                      fontSize: 13.5,
-                      fontWeight: selectedTab == 0 ? FontWeight.w800 : FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: selectedTab == 0
+                            ? Colors.white
+                            : AppColors.muted,
+                        fontSize: 13.5,
+                        fontWeight: selectedTab == 0
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -2337,15 +2695,23 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selectedTab == 1 ? AppColors.navy : Colors.transparent,
+                    color: selectedTab == 1
+                        ? AppColors.navy
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(19),
                   ),
                   child: Text(
                     'Co-applicant · $coAppCount',
-                    style: TextStyle(
-                      color: selectedTab == 1 ? Colors.white : AppColors.muted,
-                      fontSize: 13.5,
-                      fontWeight: selectedTab == 1 ? FontWeight.w800 : FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: selectedTab == 1
+                            ? Colors.white
+                            : AppColors.muted,
+                        fontSize: 13.5,
+                        fontWeight: selectedTab == 1
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -2421,11 +2787,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
         .map((e) => e[0].toUpperCase())
         .join();
 
-    final employment = loanApp?.employmentDetails?.employmentType ??
+    final employment =
+        loanApp?.employmentDetails?.employmentType ??
         applicant?.currentResidenceType ??
         'Salaried';
 
-    final hasPhoto = applicant?.profilePhotoUrl != null &&
+    final hasPhoto =
+        applicant?.profilePhotoUrl != null &&
         applicant!.profilePhotoUrl!.trim().isNotEmpty;
 
     return Container(
@@ -2446,9 +2814,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
         children: [
           // Background cosmic curve
           Positioned.fill(
-            child: CustomPaint(
-              painter: const _BannerCosmicPainter(),
-            ),
+            child: CustomPaint(painter: const _BannerCosmicPainter()),
           ),
 
           // Avatar & Name content
@@ -2474,19 +2840,23 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Text(
                             initials.isNotEmpty ? initials : 'AM',
-                            style: const TextStyle(
-                              color: AppColors.navy,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.navy,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         )
                       : Text(
                           initials.isNotEmpty ? initials : 'AM',
-                          style: const TextStyle(
-                            color: AppColors.navy,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.navy,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                 ),
@@ -2500,21 +2870,25 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                          ),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
                       Text(
                         'Primary applicant · $employment',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -2532,11 +2906,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.muted,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.8,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.muted,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+        ),
       ),
     );
   }
@@ -2584,8 +2960,9 @@ class ApplicantDetailsScreen extends StatelessWidget {
             badgeBg: isAadhaarVerified
                 ? AppColors.successGreenBg
                 : AppColors.canvas,
-            badgeColor:
-                isAadhaarVerified ? AppColors.successGreen : AppColors.muted,
+            badgeColor: isAadhaarVerified
+                ? AppColors.successGreen
+                : AppColors.muted,
           ),
           const Divider(height: 1, color: AppColors.canvas, indent: 56),
           _buildVerificationRow(
@@ -2596,8 +2973,9 @@ class ApplicantDetailsScreen extends StatelessWidget {
             badgeBg: isPanVerified
                 ? AppColors.successGreenBg
                 : AppColors.canvas,
-            badgeColor:
-                isPanVerified ? AppColors.successGreen : AppColors.muted,
+            badgeColor: isPanVerified
+                ? AppColors.successGreen
+                : AppColors.muted,
           ),
           const Divider(height: 1, color: AppColors.canvas, indent: 56),
           _buildVerificationRow(
@@ -2647,11 +3025,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
               color: AppColors.successGreenBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              icon,
-              size: 19,
-              color: AppColors.successGreen,
-            ),
+            child: Icon(icon, size: 19, color: AppColors.successGreen),
           ),
           const SizedBox(width: 12),
 
@@ -2662,19 +3036,23 @@ class ApplicantDetailsScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -2690,10 +3068,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
             ),
             child: Text(
               badgeText,
-              style: TextStyle(
-                color: badgeColor,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: badgeColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -2716,7 +3096,8 @@ class ApplicantDetailsScreen extends StatelessWidget {
     final phone = applicant?.phone != null && applicant!.phone!.isNotEmpty
         ? '+91 ${applicant.phone}'
         : '-';
-    final address = applicant?.address ??
+    final address =
+        applicant?.address ??
         applicant?.communicationAddress ??
         applicant?.permanentAddress ??
         '-';
@@ -2811,11 +3192,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
               color: AppColors.indigoTint,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              icon,
-              size: 19,
-              color: AppColors.indigo,
-            ),
+            child: Icon(icon, size: 19, color: AppColors.indigo),
           ),
           const SizedBox(width: 12),
 
@@ -2826,20 +3203,24 @@ class ApplicantDetailsScreen extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    height: 1.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
                   ),
                 ),
               ],
@@ -2857,7 +3238,9 @@ class ApplicantDetailsScreen extends StatelessWidget {
     ApplicantDetailModel? data,
   ) {
     final docs = controller.primaryApplicantDocuments;
-    final uploadedCount = docs.where((d) => d.uploaded == true || d.files.isNotEmpty).length;
+    final uploadedCount = docs
+        .where((d) => d.uploaded == true || d.files.isNotEmpty)
+        .length;
     final totalCount = docs.length;
 
     if (docs.isEmpty) {
@@ -2892,20 +3275,25 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'DOCUMENTS & PROOFS',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                   ),
                 ),
                 if (totalCount > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: uploadedCount == totalCount && totalCount > 0
                           ? AppColors.successGreenBg
@@ -2915,12 +3303,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     ),
                     child: Text(
                       '$uploadedCount/$totalCount',
-                      style: TextStyle(
-                        color: uploadedCount == totalCount && totalCount > 0
-                            ? AppColors.successGreen
-                            : AppColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: uploadedCount == totalCount && totalCount > 0
+                              ? AppColors.successGreen
+                              : AppColors.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -2953,8 +3343,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
 
           // Document Cards
           if (displayDocs.isNotEmpty)
-            for (final doc in displayDocs)
-              _buildApplicantDocCard(context, doc)
+            for (final doc in displayDocs) _buildApplicantDocCard(context, doc)
           else
             Container(
               width: double.infinity,
@@ -2984,22 +3373,26 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'No Documents Uploaded',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'No documents or proofs have been uploaded yet.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -3030,10 +3423,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.muted,
-            fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: isSelected ? Colors.white : AppColors.muted,
+              fontSize: 11.5,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -3041,20 +3436,29 @@ class ApplicantDetailsScreen extends StatelessWidget {
   }
 
   /// Individual card for primary applicant document
-  Widget _buildApplicantDocCard(BuildContext context, ApplicantDocumentItem doc) {
-    final isUploaded = doc.uploaded == true ||
+  Widget _buildApplicantDocCard(
+    BuildContext context,
+    ApplicantDocumentItem doc,
+  ) {
+    final isUploaded =
+        doc.uploaded == true ||
         doc.status?.toLowerCase() == 'uploaded' ||
         doc.status?.toLowerCase() == 'accepted' ||
         doc.files.isNotEmpty;
     final fileCount = doc.files.length;
-    final hasRejected = doc.files.any((f) => f.status?.toLowerCase() == 'rejected') ||
+    final hasRejected =
+        doc.files.any((f) => f.status?.toLowerCase() == 'rejected') ||
         doc.status?.toLowerCase() == 'rejected';
     final String label = doc.label ?? _formatDocKey(doc.key ?? 'Document');
     final docKey = doc.key ?? '';
 
     // Collect all valid URLs for viewing in photo gallery
     final allUrls = doc.files
-        .map((f) => (f.url?.isNotEmpty == true) ? f.url! : (f.viewEndpoint ?? f.name ?? ''))
+        .map(
+          (f) => (f.url?.isNotEmpty == true)
+              ? f.url!
+              : (f.viewEndpoint ?? f.name ?? ''),
+        )
         .where((u) => u.isNotEmpty)
         .toList();
 
@@ -3067,8 +3471,8 @@ class ApplicantDetailsScreen extends StatelessWidget {
           color: hasRejected
               ? AppColors.errorRed
               : isUploaded
-                  ? AppColors.indigo.withValues(alpha: 0.35)
-                  : AppColors.line,
+              ? AppColors.indigo.withValues(alpha: 0.35)
+              : AppColors.line,
           width: 1.2,
         ),
         boxShadow: [
@@ -3094,8 +3498,8 @@ class ApplicantDetailsScreen extends StatelessWidget {
                     color: hasRejected
                         ? AppColors.errorRedBg
                         : isUploaded
-                            ? AppColors.successGreenBg
-                            : AppColors.indigoTint,
+                        ? AppColors.successGreenBg
+                        : AppColors.indigoTint,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
@@ -3103,13 +3507,13 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       hasRejected
                           ? Icons.error_outline_rounded
                           : isUploaded
-                              ? Icons.check_circle_rounded
-                              : _getDocIcon(docKey),
+                          ? Icons.check_circle_rounded
+                          : _getDocIcon(docKey),
                       color: hasRejected
                           ? AppColors.errorRed
                           : isUploaded
-                              ? AppColors.successGreen
-                              : AppColors.navy,
+                          ? AppColors.successGreen
+                          : AppColors.navy,
                       size: 22,
                     ),
                   ),
@@ -3126,10 +3530,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           Flexible(
                             child: Text(
                               label,
-                              style: const TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.textDark,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -3138,7 +3544,10 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           if (fileCount > 1) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.canvas,
                                 borderRadius: BorderRadius.circular(8),
@@ -3146,10 +3555,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                               ),
                               child: Text(
                                 '$fileCount',
-                                style: const TextStyle(
-                                  color: AppColors.navy,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.navy,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
@@ -3160,17 +3571,19 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       Text(
                         isUploaded
                             ? (fileCount == 1
-                                ? (doc.files.first.name ?? 'Uploaded ✓')
-                                : '$fileCount files attached')
+                                  ? (doc.files.first.name ?? 'Uploaded ✓')
+                                  : '$fileCount files attached')
                             : 'Upload pending',
-                        style: TextStyle(
-                          color: hasRejected
-                              ? AppColors.errorRed
-                              : isUploaded
-                                  ? AppColors.successGreen
-                                  : AppColors.muted,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: hasRejected
+                                ? AppColors.errorRed
+                                : isUploaded
+                                ? AppColors.successGreen
+                                : AppColors.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -3185,13 +3598,18 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 if (isUploaded && allUrls.isNotEmpty)
                   GestureDetector(
                     onTap: () {
-                      Get.to(() => PhotoGalleryScreen(
-                            imagePaths: allUrls,
-                            initialIndex: 0,
-                          ));
+                      Get.to(
+                        () => PhotoGalleryScreen(
+                          imagePaths: allUrls,
+                          initialIndex: 0,
+                        ),
+                      );
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.indigoTint,
                         borderRadius: BorderRadius.circular(10),
@@ -3199,7 +3617,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           color: AppColors.indigo.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -3210,10 +3628,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                           SizedBox(width: 4),
                           Text(
                             'View',
-                            style: TextStyle(
-                              color: AppColors.navy,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.navy,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -3222,34 +3642,44 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   )
                 else if (isUploaded)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.successGreenBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Uploaded',
-                      style: TextStyle(
-                        color: AppColors.successGreen,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.successGreen,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   )
                 else
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.canvas,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppColors.line),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Pending',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -3264,7 +3694,9 @@ class ApplicantDetailsScreen extends StatelessWidget {
               ...doc.files.asMap().entries.map((entry) {
                 final idx = entry.key;
                 final file = entry.value;
-                final fileSide = file.side != null ? ' (${file.side!.capitalizeFirst})' : '';
+                final fileSide = file.side != null
+                    ? ' (${file.side!.capitalizeFirst})'
+                    : '';
                 final fileName = (file.name?.trim().isNotEmpty == true)
                     ? '${file.name!}$fileSide'
                     : 'Attached Document #${idx + 1}$fileSide';
@@ -3283,10 +3715,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           fileName,
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -3295,19 +3729,24 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       if (fileUrl.isNotEmpty)
                         GestureDetector(
                           onTap: () {
-                            Get.to(() => PhotoGalleryScreen(
-                                  imagePaths: allUrls,
-                                  initialIndex: idx,
-                                ));
+                            Get.to(
+                              () => PhotoGalleryScreen(
+                                imagePaths: allUrls,
+                                initialIndex: idx,
+                              ),
+                            );
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.canvas,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(color: AppColors.line),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
@@ -3318,10 +3757,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                                 SizedBox(width: 3),
                                 Text(
                                   'View',
-                                  style: TextStyle(
-                                    color: AppColors.navy,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: AppColors.navy,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -3338,6 +3779,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
       ),
     );
   }
+
   void _showSelectMemberRoleBottomSheet(
     BuildContext context,
     ApplicantDetailsController controller,
@@ -3370,13 +3812,15 @@ class ApplicantDetailsScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Add Member',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
                 GestureDetector(
@@ -3393,12 +3837,14 @@ class ApplicantDetailsScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Select role for the new member you want to add:',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             const SizedBox(height: 18),
@@ -3466,13 +3912,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 color: AppColors.indigoTint,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Center(
-                child: Icon(
-                  icon,
-                  color: AppColors.navy,
-                  size: 22,
-                ),
-              ),
+              child: Center(child: Icon(icon, color: AppColors.navy, size: 22)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -3481,20 +3921,24 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      height: 1.3,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                 ],
@@ -3538,8 +3982,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       height: 72,
                       child: CircularProgressIndicator(
                         strokeWidth: 3.5,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.navy),
-                        backgroundColor: AppColors.indigo.withValues(alpha: 0.12),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.navy,
+                        ),
+                        backgroundColor: AppColors.indigo.withValues(
+                          alpha: 0.12,
+                        ),
                       ),
                     ),
                     Container(
@@ -3562,34 +4010,41 @@ class ApplicantDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 22),
 
                 // Title
-                const Text(
+                Text(
                   'Fetching Suggested Banks',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Analyzing your eligibility and matching the best partner banks for your loan...',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    height: 1.45,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.45,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
 
                 // AI Processing Badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.canvas,
                     borderRadius: BorderRadius.circular(12),
@@ -3597,7 +4052,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
+                    children: [
                       Icon(
                         Icons.auto_awesome_rounded,
                         size: 15,
@@ -3606,10 +4061,12 @@ class ApplicantDetailsScreen extends StatelessWidget {
                       SizedBox(width: 7),
                       Text(
                         'Finding Best Interest Rates',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -3654,13 +4111,15 @@ class ApplicantDetailsScreen extends StatelessWidget {
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
+            children: [
               Text(
                 'Submit application',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               SizedBox(width: 8),
@@ -3700,11 +4159,7 @@ class _BannerCosmicPainter extends CustomPainter {
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(-28 * math.pi / 180);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 270,
-        height: 75,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 270, height: 75),
       orbitPaint..color = AppColors.indigo.withValues(alpha: 0.32),
     );
     canvas.restore();

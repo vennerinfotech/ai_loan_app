@@ -179,7 +179,8 @@ class RegistrationController extends GetxController
 
       isLoading.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -305,12 +306,11 @@ class RegistrationController extends GetxController
 
     try {
       isResendingOtp.value = true;
-      final response = await ApiService.resendOtp(
-        phone: phone,
-      );
+      final response = await ApiService.resendOtp(phone: phone);
       isResendingOtp.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -398,7 +398,8 @@ class RegistrationController extends GetxController
 
       isVerifyingOtp.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -559,7 +560,8 @@ class RegistrationController extends GetxController
 
       isSettingMpin.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -605,7 +607,8 @@ class RegistrationController extends GetxController
         );
 
         // Transition to LoginWithMpinScreen
-        final phone = newModel.data?.user?.phone ??
+        final phone =
+            newModel.data?.user?.phone ??
             existingData?.phone ??
             mobileNumberController.text.trim();
 

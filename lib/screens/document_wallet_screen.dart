@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/document_wallet_controller.dart';
 import '../controller/dashboard_controller.dart';
@@ -19,10 +20,7 @@ import '../services/api_service.dart';
 class DocumentWalletScreen extends StatelessWidget {
   final bool showBackButton;
 
-  const DocumentWalletScreen({
-    super.key,
-    this.showBackButton = true,
-  });
+  const DocumentWalletScreen({super.key, this.showBackButton = true});
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +55,7 @@ class DocumentWalletScreen extends StatelessWidget {
                 child: Obx(() {
                   if (controller.isLoading.value) {
                     return const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.navy,
-                      ),
+                      child: CircularProgressIndicator(color: AppColors.navy),
                     );
                   }
 
@@ -68,7 +64,9 @@ class DocumentWalletScreen extends StatelessWidget {
                     return _buildEmptyState(context);
                   }
 
-                  final query = controller.searchQuery.value.trim().toLowerCase();
+                  final query = controller.searchQuery.value
+                      .trim()
+                      .toLowerCase();
                   final selected = controller.selectedSection.value;
                   final isFilterApplied = selected != 'All';
 
@@ -76,11 +74,14 @@ class DocumentWalletScreen extends StatelessWidget {
                     return _buildEmptyState(context);
                   }
 
-                  final showApplicant = (selected == 'All' || selected == 'Applicant') &&
+                  final showApplicant =
+                      (selected == 'All' || selected == 'Applicant') &&
                       controller.hasApplicantDocuments;
-                  final showCoApplicant = (selected == 'All' || selected == 'Co-Applicant') &&
+                  final showCoApplicant =
+                      (selected == 'All' || selected == 'Co-Applicant') &&
                       controller.coApplicantsWithDocuments.isNotEmpty;
-                  final showLoanApp = (selected == 'All' || selected == 'Loan Application') &&
+                  final showLoanApp =
+                      (selected == 'All' || selected == 'Loan Application') &&
                       controller.leadsWithDocuments.isNotEmpty;
 
                   if (!showApplicant && !showCoApplicant && !showLoanApp) {
@@ -101,8 +102,15 @@ class DocumentWalletScreen extends StatelessWidget {
                         ),
                         if (showCoApplicant || showLoanApp)
                           const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                            child: Divider(height: 1, thickness: 1, color: AppColors.line),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 6,
+                            ),
+                            child: Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: AppColors.line,
+                            ),
                           ),
                       ],
 
@@ -116,8 +124,15 @@ class DocumentWalletScreen extends StatelessWidget {
                         ),
                         if (showLoanApp)
                           const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                            child: Divider(height: 1, thickness: 1, color: AppColors.line),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 6,
+                            ),
+                            child: Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: AppColors.line,
+                            ),
                           ),
                       ],
 
@@ -156,7 +171,8 @@ class DocumentWalletScreen extends StatelessWidget {
     final List<Widget> cards = [];
 
     // 1. Aadhaar Card
-    final hasAadhaar = doc.aadharCardNumber != null ||
+    final hasAadhaar =
+        doc.aadharCardNumber != null ||
         doc.aadharCardImage != null ||
         (data.documentUrls?.aadhaar.isNotEmpty ?? false);
 
@@ -175,13 +191,17 @@ class DocumentWalletScreen extends StatelessWidget {
               aadhaarUrls.add(f.url!);
             }
           }
-        } else if (doc.aadharCardImage != null && doc.aadharCardImage!.isNotEmpty) {
-          aadhaarUrls.add(doc.aadharCardImage!.startsWith('http')
-              ? doc.aadharCardImage!
-              : 'https://app.crm.finsphereai.com/storage/${doc.aadharCardImage}');
+        } else if (doc.aadharCardImage != null &&
+            doc.aadharCardImage!.isNotEmpty) {
+          aadhaarUrls.add(
+            doc.aadharCardImage!.startsWith('http')
+                ? doc.aadharCardImage!
+                : 'https://app.crm.finsphereai.com/storage/${doc.aadharCardImage}',
+          );
         }
 
-        final status = (doc.aadhaarStatus != null && doc.aadhaarStatus!.isNotEmpty)
+        final status =
+            (doc.aadhaarStatus != null && doc.aadhaarStatus!.isNotEmpty)
             ? doc.aadhaarStatus!.capitalizeFirst ?? 'Uploaded'
             : 'Uploaded';
 
@@ -195,25 +215,29 @@ class DocumentWalletScreen extends StatelessWidget {
             onTap: () {
               final List<DocumentDetailImageItem> images = [];
               if (data.documentUrls?.aadhaar.isNotEmpty ?? false) {
-                images.addAll(data.documentUrls!.aadhaar.map(
-                  (e) => DocumentDetailImageItem.fromMyDocumentFileItem(e),
-                ));
+                images.addAll(
+                  data.documentUrls!.aadhaar.map(
+                    (e) => DocumentDetailImageItem.fromMyDocumentFileItem(e),
+                  ),
+                );
               } else {
                 for (final u in aadhaarUrls) {
                   images.add(DocumentDetailImageItem(url: u, isImage: true));
                 }
               }
-              Get.to(() => DocumentViewScreen(
-                    detail: DocumentDetailModel(
-                      type: 'aadhaar',
-                      title: 'Aadhaar Card',
-                      number: doc.aadharCardNumber,
-                      status: status,
-                      imageUrls: images,
-                      createdAt: doc.createdAt,
-                      updatedAt: doc.updatedAt,
-                    ),
-                  ));
+              Get.to(
+                () => DocumentViewScreen(
+                  detail: DocumentDetailModel(
+                    type: 'aadhaar',
+                    title: 'Aadhaar Card',
+                    number: doc.aadharCardNumber,
+                    status: status,
+                    imageUrls: images,
+                    createdAt: doc.createdAt,
+                    updatedAt: doc.updatedAt,
+                  ),
+                ),
+              );
             },
           ),
         );
@@ -221,7 +245,8 @@ class DocumentWalletScreen extends StatelessWidget {
     }
 
     // 2. PAN Card
-    final hasPan = doc.panCardNumber != null ||
+    final hasPan =
+        doc.panCardNumber != null ||
         doc.panCardImage != null ||
         (data.documentUrls?.pan.isNotEmpty ?? false);
 
@@ -241,9 +266,11 @@ class DocumentWalletScreen extends StatelessWidget {
             }
           }
         } else if (doc.panCardImage != null && doc.panCardImage!.isNotEmpty) {
-          panUrls.add(doc.panCardImage!.startsWith('http')
-              ? doc.panCardImage!
-              : 'https://app.crm.finsphereai.com/storage/${doc.panCardImage}');
+          panUrls.add(
+            doc.panCardImage!.startsWith('http')
+                ? doc.panCardImage!
+                : 'https://app.crm.finsphereai.com/storage/${doc.panCardImage}',
+          );
         }
 
         final status = (doc.panStatus != null && doc.panStatus!.isNotEmpty)
@@ -259,25 +286,29 @@ class DocumentWalletScreen extends StatelessWidget {
             onTap: () {
               final List<DocumentDetailImageItem> images = [];
               if (data.documentUrls?.pan.isNotEmpty ?? false) {
-                images.addAll(data.documentUrls!.pan.map(
-                  (e) => DocumentDetailImageItem.fromMyDocumentFileItem(e),
-                ));
+                images.addAll(
+                  data.documentUrls!.pan.map(
+                    (e) => DocumentDetailImageItem.fromMyDocumentFileItem(e),
+                  ),
+                );
               } else {
                 for (final u in panUrls) {
                   images.add(DocumentDetailImageItem(url: u, isImage: true));
                 }
               }
-              Get.to(() => DocumentViewScreen(
-                    detail: DocumentDetailModel(
-                      type: 'pan',
-                      title: 'PAN Card',
-                      number: doc.panCardNumber,
-                      status: status,
-                      imageUrls: images,
-                      createdAt: doc.createdAt,
-                      updatedAt: doc.updatedAt,
-                    ),
-                  ));
+              Get.to(
+                () => DocumentViewScreen(
+                  detail: DocumentDetailModel(
+                    type: 'pan',
+                    title: 'PAN Card',
+                    number: doc.panCardNumber,
+                    status: status,
+                    imageUrls: images,
+                    createdAt: doc.createdAt,
+                    updatedAt: doc.updatedAt,
+                  ),
+                ),
+              );
             },
           ),
         );
@@ -348,7 +379,8 @@ class DocumentWalletScreen extends StatelessWidget {
       final List<Widget> cards = [];
 
       // Aadhaar Card
-      final hasAadhaar = (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
+      final hasAadhaar =
+          (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
           ca.aadhaarCardImageUrls.isNotEmpty;
       if (hasAadhaar) {
         final title = 'Aadhaar Card';
@@ -380,26 +412,31 @@ class DocumentWalletScreen extends StatelessWidget {
                   onVerified: () {
                     final List<DocumentDetailImageItem> images = ca
                         .aadhaarCardImageUrls
-                        .map((e) =>
-                            DocumentDetailImageItem.fromMyDocumentFileItem(e))
+                        .map(
+                          (e) =>
+                              DocumentDetailImageItem.fromMyDocumentFileItem(e),
+                        )
                         .toList();
                     if (images.isEmpty) {
                       for (final u in aadhaarUrls) {
                         images.add(
-                            DocumentDetailImageItem(url: u, isImage: true));
+                          DocumentDetailImageItem(url: u, isImage: true),
+                        );
                       }
                     }
-                    Get.to(() => DocumentViewScreen(
-                          detail: DocumentDetailModel(
-                            type: 'aadhaar',
-                            title: '${ca.name ?? "Co-Applicant"} - Aadhaar Card',
-                            number: ca.aadhaarCardNumber,
-                            status: 'Verified',
-                            imageUrls: images,
-                            createdAt: ca.createdAt,
-                            updatedAt: ca.updatedAt,
-                          ),
-                        ));
+                    Get.to(
+                      () => DocumentViewScreen(
+                        detail: DocumentDetailModel(
+                          type: 'aadhaar',
+                          title: '${ca.name ?? "Co-Applicant"} - Aadhaar Card',
+                          number: ca.aadhaarCardNumber,
+                          status: 'Verified',
+                          imageUrls: images,
+                          createdAt: ca.createdAt,
+                          updatedAt: ca.updatedAt,
+                        ),
+                      ),
+                    );
                   },
                 );
               },
@@ -409,7 +446,8 @@ class DocumentWalletScreen extends StatelessWidget {
       }
 
       // PAN Card
-      final hasPan = (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
+      final hasPan =
+          (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
           (ca.panCardImageUrl != null && ca.panCardImageUrl!.isNotEmpty);
       if (hasPan) {
         final title = 'PAN Card';
@@ -438,23 +476,27 @@ class DocumentWalletScreen extends StatelessWidget {
                   onVerified: () {
                     final List<DocumentDetailImageItem> images = [];
                     if (panUrl != null && panUrl.isNotEmpty) {
-                      images.add(DocumentDetailImageItem(
-                        name: ca.panCardImage,
-                        url: panUrl,
-                        isImage: true,
-                      ));
+                      images.add(
+                        DocumentDetailImageItem(
+                          name: ca.panCardImage,
+                          url: panUrl,
+                          isImage: true,
+                        ),
+                      );
                     }
-                    Get.to(() => DocumentViewScreen(
-                          detail: DocumentDetailModel(
-                            type: 'pan',
-                            title: '${ca.name ?? "Co-Applicant"} - PAN Card',
-                            number: ca.panCardNumber,
-                            status: 'Uploaded',
-                            imageUrls: images,
-                            createdAt: ca.createdAt,
-                            updatedAt: ca.updatedAt,
-                          ),
-                        ));
+                    Get.to(
+                      () => DocumentViewScreen(
+                        detail: DocumentDetailModel(
+                          type: 'pan',
+                          title: '${ca.name ?? "Co-Applicant"} - PAN Card',
+                          number: ca.panCardNumber,
+                          status: 'Uploaded',
+                          imageUrls: images,
+                          createdAt: ca.createdAt,
+                          updatedAt: ca.updatedAt,
+                        ),
+                      ),
+                    );
                   },
                 );
               },
@@ -534,7 +576,9 @@ class DocumentWalletScreen extends StatelessWidget {
         for (final item in fileList) {
           final formattedKey = _formatDocKey(docKey);
           final fileName = item.name ?? '';
-          final title = fileName.isNotEmpty ? '$formattedKey: $fileName' : formattedKey;
+          final title = fileName.isNotEmpty
+              ? '$formattedKey: $fileName'
+              : formattedKey;
           final subtitle = 'Uploaded on ${_formatDateOnly(lead.createdAt)}';
 
           if (query.isEmpty ||
@@ -558,17 +602,19 @@ class DocumentWalletScreen extends StatelessWidget {
                       DocumentDetailImageItem.fromMyDocumentFileItem(item),
                     );
                   }
-                  Get.to(() => DocumentViewScreen(
-                        detail: DocumentDetailModel(
-                          type: formattedKey,
-                          title: title,
-                          number: lead.id != null ? 'Lead #${lead.id}' : null,
-                          status: status,
-                          imageUrls: images,
-                          createdAt: lead.createdAt,
-                          updatedAt: lead.updatedAt,
-                        ),
-                      ));
+                  Get.to(
+                    () => DocumentViewScreen(
+                      detail: DocumentDetailModel(
+                        type: formattedKey,
+                        title: title,
+                        number: lead.id != null ? 'Lead #${lead.id}' : null,
+                        status: status,
+                        imageUrls: images,
+                        createdAt: lead.createdAt,
+                        updatedAt: lead.updatedAt,
+                      ),
+                    ),
+                  );
                 },
               ),
             );
@@ -645,7 +691,9 @@ class DocumentWalletScreen extends StatelessWidget {
 
     final lower = badgeText.toLowerCase();
     if (lower == 'verified' || lower == 'uploaded' || lower == 'accepted') {
-      badgeBg = isFeatured ? AppColors.successGreenBg : AppColors.successGreenBg;
+      badgeBg = isFeatured
+          ? AppColors.successGreenBg
+          : AppColors.successGreenBg;
       badgeTextColor = AppColors.successGreen;
     } else if (lower == 'generated' || lower == 'pending') {
       badgeBg = const Color(0xFFFEF3C7);
@@ -687,24 +735,25 @@ class DocumentWalletScreen extends StatelessWidget {
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(
-                        icon,
-                        color: AppColors.amber,
-                        size: 20,
-                      ),
+                      child: Icon(icon, color: AppColors.amber, size: 20),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3.5,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         badgeText,
-                        style: TextStyle(
-                          color: badgeTextColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: badgeTextColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -720,11 +769,13 @@ class DocumentWalletScreen extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -732,10 +783,12 @@ class DocumentWalletScreen extends StatelessWidget {
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.indigoTint,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.indigoTint,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -766,24 +819,25 @@ class DocumentWalletScreen extends StatelessWidget {
                         color: AppColors.indigoTint,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(
-                        icon,
-                        color: AppColors.indigo,
-                        size: 19,
-                      ),
+                      child: Icon(icon, color: AppColors.indigo, size: 19),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3.5,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         badgeText,
-                        style: TextStyle(
-                          color: badgeTextColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: badgeTextColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -799,11 +853,13 @@ class DocumentWalletScreen extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -811,10 +867,12 @@ class DocumentWalletScreen extends StatelessWidget {
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -824,10 +882,7 @@ class DocumentWalletScreen extends StatelessWidget {
             ),
           );
 
-    return GestureDetector(
-      onTap: onTap,
-      child: cardContent,
-    );
+    return GestureDetector(onTap: onTap, child: cardContent);
   }
 
   // =========================================================================
@@ -839,11 +894,13 @@ class DocumentWalletScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
       child: Text(
         title,
-        style: const TextStyle(
-          color: AppColors.textDark,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.3,
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+          ),
         ),
       ),
     );
@@ -874,10 +931,12 @@ class DocumentWalletScreen extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -894,28 +953,35 @@ class DocumentWalletScreen extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                     ),
                     if (rel.isNotEmpty) ...[
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.indigoTint,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           rel,
-                          style: const TextStyle(
-                            color: AppColors.indigo,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.indigo,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -926,10 +992,12 @@ class DocumentWalletScreen extends StatelessWidget {
                   const SizedBox(height: 1),
                   Text(
                     'Added on $date',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -978,21 +1046,25 @@ class DocumentWalletScreen extends StatelessWidget {
                         '$loanType Application',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'ID: #${lead.id}',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -1002,10 +1074,12 @@ class DocumentWalletScreen extends StatelessWidget {
                   '${amount.isNotEmpty ? "$amount • " : ""}$appliedTime',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -1051,22 +1125,23 @@ class DocumentWalletScreen extends StatelessWidget {
           else
             const SizedBox(width: 40),
 
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
                 'Document Wallet',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
           ),
 
-          if (showBackButton)
-            const SizedBox(width: 40),
+          if (showBackButton) const SizedBox(width: 40),
         ],
       ),
     );
@@ -1083,22 +1158,26 @@ class DocumentWalletScreen extends StatelessWidget {
       child: TextField(
         controller: controller.searchController,
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(
-          color: AppColors.textDark,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           prefixIcon: Icon(
             Icons.search_rounded,
             color: AppColors.muted,
             size: 20,
           ),
           hintText: 'Search documents',
-          hintStyle: TextStyle(
-            color: AppColors.muted,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+          hintStyle: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.muted,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 13),
@@ -1121,7 +1200,10 @@ class DocumentWalletScreen extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => controller.selectedSection.value = sec,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7.5,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.navy : Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -1141,10 +1223,14 @@ class DocumentWalletScreen extends StatelessWidget {
                   ),
                   child: Text(
                     sec,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textDark,
-                      fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.textDark,
+                        fontSize: 12.5,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -1179,20 +1265,21 @@ class DocumentWalletScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'No documents found',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Your uploaded and verified documents will appear here.',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ),
             ],
@@ -1227,18 +1314,19 @@ class DocumentWalletScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'No $section documents found',
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Documents will appear here once uploaded.',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ),
             ],
@@ -1282,7 +1370,7 @@ class DocumentWalletScreen extends StatelessWidget {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               SizedBox(
                 width: 32,
                 height: 32,
@@ -1294,11 +1382,13 @@ class DocumentWalletScreen extends StatelessWidget {
               SizedBox(height: 14),
               Text(
                 'Checking Access...',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.none,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.none,
+                  ),
                 ),
               ),
             ],
@@ -1407,13 +1497,15 @@ class DocumentWalletScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Verification Required',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1422,23 +1514,28 @@ class DocumentWalletScreen extends StatelessWidget {
                     ? 'To view "$docTitle", registered mobile number verification is required.'
                     : 'To view co-applicant documents, registered mobile number verification is required.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.45,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.45,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.canvas,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.line),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
@@ -1449,10 +1546,12 @@ class DocumentWalletScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'An OTP will be sent to the registered mobile number for verification.',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -1473,12 +1572,14 @@ class DocumentWalletScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Cancel',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -1500,12 +1601,14 @@ class DocumentWalletScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Verify Number',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),

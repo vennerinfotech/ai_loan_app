@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
+
 import '../controller/applicant_details_controller.dart';
 import '../services/api_service.dart';
 import '../theme/app_colors.dart';
@@ -77,7 +79,10 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
   void initState() {
     super.initState();
     // Clean initial phone (extract 10 digits)
-    String cleanPhone = (widget.initialPhone ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+    String cleanPhone = (widget.initialPhone ?? '').replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
     if (cleanPhone.length > 10) {
       cleanPhone = cleanPhone.substring(cleanPhone.length - 10);
     }
@@ -118,7 +123,10 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
 
   /// Send OTP to co-applicant phone
   Future<void> _handleSendOtp() async {
-    final phoneText = _phoneController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
+    final phoneText = _phoneController.text.trim().replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
     if (phoneText.length != 10) {
       setState(() {
         _errorMessage = 'Please enter a valid 10-digit mobile number';
@@ -167,7 +175,8 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
 
         Get.snackbar(
           'OTP Sent',
-          res['message']?.toString() ?? 'OTP sent to co-applicant successfully.',
+          res['message']?.toString() ??
+              'OTP sent to co-applicant successfully.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.successGreen,
           colorText: Colors.white,
@@ -227,7 +236,8 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
 
         Get.snackbar(
           'OTP Resent',
-          res['message']?.toString() ?? 'OTP resent to co-applicant successfully.',
+          res['message']?.toString() ??
+              'OTP resent to co-applicant successfully.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.successGreen,
           colorText: Colors.white,
@@ -373,19 +383,23 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                                 _currentStep == 0
                                     ? 'Verify Co-Applicant'
                                     : 'Enter OTP Code',
-                                style: const TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.textDark,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
+                                  ),
                                 ),
                               ),
                               Text(
                                 widget.coApplicantName,
-                                style: const TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
@@ -424,12 +438,15 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 9),
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.errorRedBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: AppColors.errorRed.withValues(alpha: 0.3)),
+                          color: AppColors.errorRed.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,10 +460,12 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                           Expanded(
                             child: Text(
                               _errorMessage!,
-                              style: const TextStyle(
-                                color: AppColors.errorRed,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.errorRed,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -465,8 +484,8 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                       onPressed: _isLoading
                           ? null
                           : (_currentStep == 0
-                              ? _handleSendOtp
-                              : _handleVerifyOtp),
+                                ? _handleSendOtp
+                                : _handleVerifyOtp),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.navy,
                         elevation: 0,
@@ -488,10 +507,12 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                               children: [
                                 Text(
                                   _currentStep == 0 ? 'Send OTP' : 'Verify OTP',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -518,22 +539,26 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'To access co-applicant documents, a one-time verification code will be sent to their mobile number.',
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            height: 1.4,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.muted,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              height: 1.4,
+            ),
           ),
         ),
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'Mobile Number *',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -545,10 +570,12 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(10),
           ],
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           decoration: InputDecoration(
             counterText: '',
@@ -557,41 +584,42 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     '+91',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    width: 1,
-                    height: 20,
-                    color: AppColors.line,
-                  ),
+                  Container(width: 1, height: 20, color: AppColors.line),
                 ],
               ),
             ),
             hintText: 'Enter 10-digit mobile number',
-            hintStyle: const TextStyle(
-              color: AppColors.muted,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
+            hintStyle: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             filled: true,
             fillColor: AppColors.inputFill,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide:
-                  const BorderSide(color: AppColors.indigo, width: 1.5),
+              borderSide: const BorderSide(color: AppColors.indigo, width: 1.5),
             ),
           ),
         ),
@@ -604,10 +632,12 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
     final defaultPinTheme = PinTheme(
       width: 48,
       height: 52,
-      textStyle: const TextStyle(
-        color: AppColors.textDark,
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.textDark,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       decoration: BoxDecoration(
         color: AppColors.inputFill,
@@ -629,7 +659,9 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
         color: AppColors.indigoTint.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-            color: AppColors.navy.withValues(alpha: 0.5), width: 1.5),
+          color: AppColors.navy.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
       ),
     );
 
@@ -642,10 +674,12 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
             Expanded(
               child: Text(
                 'Code sent to $_maskedPhone',
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -659,12 +693,14 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                   _errorMessage = null;
                 });
               },
-              child: const Text(
+              child: Text(
                 'Change',
-                style: TextStyle(
-                  color: AppColors.indigo,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.indigo,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -685,20 +721,27 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
               decoration: BoxDecoration(
                 color: AppColors.amber.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: AppColors.amber.withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.key_rounded,
-                      size: 13, color: AppColors.textDark),
+                  const Icon(
+                    Icons.key_rounded,
+                    size: 13,
+                    color: AppColors.textDark,
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     'Dev OTP: $_devOtp (Tap to fill)',
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -743,10 +786,12 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
                   _resendSeconds > 0
                       ? 'Resend in 00:${_resendSeconds.toString().padLeft(2, '0')}'
                       : 'Didn\'t receive code?',
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -754,12 +799,14 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
             if (_resendSeconds == 0)
               GestureDetector(
                 onTap: _isLoading ? null : _handleResendOtp,
-                child: const Text(
+                child: Text(
                   'Resend OTP',
-                  style: TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

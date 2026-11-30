@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/pan_kyc_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -46,7 +47,9 @@ class _EnterPanBodyState extends State<EnterPanBody> {
         ? Get.find<PanKycController>()
         : Get.put(PanKycController(), permanent: true);
     _panFocusNode = FocusNode();
-    _currentKeyboardType = _getKeyboardTypeForLength(controller.panController.text.length);
+    _currentKeyboardType = _getKeyboardTypeForLength(
+      controller.panController.text.length,
+    );
     controller.panController.addListener(_onPanTextChanged);
   }
 
@@ -102,35 +105,41 @@ class _EnterPanBodyState extends State<EnterPanBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Main Heading
-                const Text(
+                Text(
                   'Enter your PAN',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Needed to check your credit profile and tax records.',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13,
-                    height: 1.35,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
 
                 // Label
-                const Text(
+                Text(
                   'PAN number',
-                  style: TextStyle(
-                    color: AppColors.inputLabel,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.inputLabel,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -140,11 +149,13 @@ class _EnterPanBodyState extends State<EnterPanBody> {
                 const SizedBox(height: 5),
 
                 // Help caption
-                const Text(
+                Text(
                   '10 characters • 5 letters, 4 numbers, 1 letter',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 11,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -175,23 +186,30 @@ class _EnterPanBodyState extends State<EnterPanBody> {
         FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
         _UpperCaseTextFormatter(),
       ],
-      style: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 17,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 2.0,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 2.0,
+        ),
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
         hintText: 'ABCDE1234F',
-        hintStyle: const TextStyle(
-          color: AppColors.inputHintIcon,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 2.0,
+        hintStyle: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.inputHintIcon,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 2.0,
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 13,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.line, width: 1.2),
@@ -202,7 +220,10 @@ class _EnterPanBodyState extends State<EnterPanBody> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.fieldFocusedBorder, width: 1.8),
+          borderSide: const BorderSide(
+            color: AppColors.fieldFocusedBorder,
+            width: 1.8,
+          ),
         ),
         suffixIcon: Obx(() {
           if (controller.isPanFormatValid) {
@@ -249,12 +270,9 @@ class _EnterPanBodyState extends State<EnterPanBody> {
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColors.line,
-            width: 1.1,
-          ),
+          border: Border.all(color: AppColors.line, width: 1.1),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
@@ -265,10 +283,12 @@ class _EnterPanBodyState extends State<EnterPanBody> {
             SizedBox(width: 8),
             Text(
               'Upload PAN card instead',
-              style: TextStyle(
-                color: AppColors.primaryPurple,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.primaryPurple,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -293,15 +313,17 @@ class _EnterPanBodyState extends State<EnterPanBody> {
             ),
             elevation: 0,
           ),
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'Verify PAN',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               SizedBox(width: 8),

@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/pan_kyc_controller.dart';
 import '../controller/kyc_flow_controller.dart';
@@ -45,24 +47,28 @@ class ReviewPanDetailsBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Main Heading
-                const Text(
+                Text(
                   'Review PAN details',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 5),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Read from your PAN card. Edit anything that looks off.',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13,
-                    height: 1.35,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -110,9 +116,7 @@ class ReviewPanDetailsBody extends StatelessWidget {
           Positioned.fill(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: const CustomPaint(
-                painter: _PanCardOrbitPainter(),
-              ),
+              child: const CustomPaint(painter: _PanCardOrbitPainter()),
             ),
           ),
 
@@ -122,38 +126,43 @@ class ReviewPanDetailsBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Permanent Account Number',
-                  style: TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
 
-                Obx(
-                  () {
-                    final pan = controller.panNumber.value.trim();
-                    return Text(
-                      pan.isNotEmpty ? pan : 'N/A',
-                      style: const TextStyle(
+                Obx(() {
+                  final pan = controller.panNumber.value.trim();
+                  return Text(
+                    pan.isNotEmpty ? pan : 'N/A',
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 2.0,
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
 
                 // "Format valid" pill badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.navy,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -164,10 +173,12 @@ class ReviewPanDetailsBody extends StatelessWidget {
                       SizedBox(width: 4),
                       Text(
                         'Format valid',
-                        style: TextStyle(
-                          color: AppColors.accentGold,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.accentGold,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -265,19 +276,23 @@ class ReviewPanDetailsBody extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -297,23 +312,21 @@ class ReviewPanDetailsBody extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.line, width: 1),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.shield_outlined,
-            color: AppColors.primaryPurple,
-            size: 18,
-          ),
+          Icon(Icons.shield_outlined, color: AppColors.primaryPurple, size: 18),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'Name on PAN matches your Aadhaar. You\'re good to go.',
-              style: TextStyle(
-                color: AppColors.navy,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                height: 1.35,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.navy,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.35,
+                ),
               ),
             ),
           ),
@@ -345,13 +358,15 @@ class ReviewPanDetailsBody extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.line, width: 1.2),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Cancel',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -372,15 +387,17 @@ class ReviewPanDetailsBody extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Confirm & submit',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SizedBox(width: 8),
@@ -416,11 +433,7 @@ class _PanCardOrbitPainter extends CustomPainter {
       ..strokeWidth = 1.25;
 
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 170,
-        height: 68,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 170, height: 68),
       paint,
     );
 

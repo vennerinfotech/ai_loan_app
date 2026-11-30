@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../theme/app_colors.dart';
+
 import 'package:get/get.dart';
+
 import '../../controller/apply_loan_controller.dart';
 import 'apply_loan_flow_screen.dart';
 
@@ -32,22 +35,26 @@ class EmploymentTypeBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Heading & Subtitle
-                const Text(
+                Text(
                   'How do you earn?',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'This decides which documents we\'ll ask for.',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -71,7 +78,8 @@ class EmploymentTypeBody extends StatelessWidget {
 
   Widget _buildEmploymentCardsList(ApplyLoanController controller) {
     return Obx(() {
-      if (controller.isLoadingEmploymentTypes.value && controller.apiEmploymentTypes.isEmpty) {
+      if (controller.isLoadingEmploymentTypes.value &&
+          controller.apiEmploymentTypes.isEmpty) {
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 32),
           child: Center(
@@ -91,14 +99,20 @@ class EmploymentTypeBody extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Obx(() {
-                final isSelected = controller.selectedEmploymentType.value.toLowerCase() == title.toLowerCase() ||
-                    controller.selectedEmploymentType.value.toLowerCase() == (item.key ?? '').toLowerCase();
+                final isSelected =
+                    controller.selectedEmploymentType.value.toLowerCase() ==
+                        title.toLowerCase() ||
+                    controller.selectedEmploymentType.value.toLowerCase() ==
+                        (item.key ?? '').toLowerCase();
 
                 return GestureDetector(
                   onTap: () => controller.selectEmploymentType(title),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected ? AppColors.navy : Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -123,14 +137,18 @@ class EmploymentTypeBody extends StatelessWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: isSelected ? AppColors.amber : AppColors.indigoTint,
+                            color: isSelected
+                                ? AppColors.amber
+                                : AppColors.indigoTint,
                             borderRadius: BorderRadius.circular(13),
                           ),
                           child: Center(
                             child: Icon(
                               _getIconForEmployment(iconKey),
                               size: 21,
-                              color: isSelected ? AppColors.navy : AppColors.indigo,
+                              color: isSelected
+                                  ? AppColors.navy
+                                  : AppColors.indigo,
                             ),
                           ),
                         ),
@@ -143,21 +161,29 @@ class EmploymentTypeBody extends StatelessWidget {
                             children: [
                               Text(
                                 title,
-                                style: TextStyle(
-                                  color: isSelected ? Colors.white : AppColors.textDark,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w800,
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: isSelected
+                                        ? Colors.white
+                                        : AppColors.textDark,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               if (subtitle.isNotEmpty) ...[
                                 const SizedBox(height: 3),
                                 Text(
                                   subtitle,
-                                  style: TextStyle(
-                                    color: isSelected ? Colors.white.withValues(alpha: 0.75) : AppColors.muted,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w400,
-                                    height: 1.25,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: isSelected
+                                          ? Colors.white.withValues(alpha: 0.75)
+                                          : AppColors.muted,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w400,
+                                      height: 1.25,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -172,7 +198,9 @@ class EmploymentTypeBody extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isSelected ? AppColors.amber : AppColors.line,
+                              color: isSelected
+                                  ? AppColors.amber
+                                  : AppColors.line,
                               width: 2.0,
                             ),
                           ),
@@ -205,13 +233,17 @@ class EmploymentTypeBody extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Obx(() {
-              final isSelected = controller.selectedEmploymentType.value == item.title;
+              final isSelected =
+                  controller.selectedEmploymentType.value == item.title;
 
               return GestureDetector(
                 onTap: () => controller.selectEmploymentType(item.title),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.navy : Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -236,14 +268,18 @@ class EmploymentTypeBody extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.amber : AppColors.indigoTint,
+                          color: isSelected
+                              ? AppColors.amber
+                              : AppColors.indigoTint,
                           borderRadius: BorderRadius.circular(13),
                         ),
                         child: Center(
                           child: Icon(
                             _getIconForEmployment(item.iconKey),
                             size: 21,
-                            color: isSelected ? AppColors.navy : AppColors.indigo,
+                            color: isSelected
+                                ? AppColors.navy
+                                : AppColors.indigo,
                           ),
                         ),
                       ),
@@ -256,20 +292,28 @@ class EmploymentTypeBody extends StatelessWidget {
                           children: [
                             Text(
                               item.title,
-                              style: TextStyle(
-                                color: isSelected ? Colors.white : AppColors.textDark,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.textDark,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               item.subtitle,
-                              style: TextStyle(
-                                color: isSelected ? AppColors.muted : AppColors.muted,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w400,
-                                height: 1.25,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: isSelected
+                                      ? AppColors.muted
+                                      : AppColors.muted,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w400,
+                                  height: 1.25,
+                                ),
                               ),
                             ),
                           ],
@@ -283,7 +327,9 @@ class EmploymentTypeBody extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected ? AppColors.amber : AppColors.line,
+                            color: isSelected
+                                ? AppColors.amber
+                                : AppColors.line,
                             width: 2.0,
                           ),
                         ),
@@ -319,31 +365,26 @@ class EmploymentTypeBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.indigoTint,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.indigoTint,
-          width: 1.0,
-        ),
+        border: Border.all(color: AppColors.indigoTint, width: 1.0),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(
-              Icons.auto_awesome,
-              size: 16,
-              color: AppColors.indigo,
-            ),
+            child: Icon(Icons.auto_awesome, size: 16, color: AppColors.indigo),
           ),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'Adding a co-applicant with income can improve your eligibility. You can add one on the next step.',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
-                height: 1.35,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  height: 1.35,
+                ),
               ),
             ),
           ),
@@ -352,7 +393,10 @@ class EmploymentTypeBody extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomButtons(BuildContext context, ApplyLoanController controller) {
+  Widget _buildBottomButtons(
+    BuildContext context,
+    ApplyLoanController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
       child: Row(
@@ -366,18 +410,17 @@ class EmploymentTypeBody extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.line,
-                  width: 1.2,
-                ),
+                border: Border.all(color: AppColors.line, width: 1.2),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Back',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -410,15 +453,17 @@ class EmploymentTypeBody extends StatelessWidget {
                             strokeWidth: 2.2,
                           ),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               'Continue',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             SizedBox(width: 8),

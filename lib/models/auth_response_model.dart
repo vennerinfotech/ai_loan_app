@@ -88,7 +88,7 @@ class AuthData {
       isRegistered: json['is_registered'] is bool
           ? json['is_registered']
           : (json['is_registered']?.toString() == 'true' ||
-              json['is_registered'] == 1),
+                json['is_registered'] == 1),
       role: json['role']?.toString(),
     );
   }

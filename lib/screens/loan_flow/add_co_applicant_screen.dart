@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../theme/app_colors.dart';
 import '../../controller/applicant_details_controller.dart';
 import '../../models/co_applicant_form_options_model.dart';
@@ -40,7 +41,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await controller.fetchCoApplicantFormOptions();
       if (widget.isEdit && widget.coApplicantId != null) {
-        await controller.fetchAndPopulateCoApplicantForEdit(widget.coApplicantId);
+        await controller.fetchAndPopulateCoApplicantForEdit(
+          widget.coApplicantId,
+        );
       }
     });
   }
@@ -60,7 +63,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             // Form Body with Skeletonizer
             Expanded(
               child: Obx(() {
-                final isLoading = controller.isLoadingFormOptions.value &&
+                final isLoading =
+                    controller.isLoadingFormOptions.value &&
                     controller.formOptionsData.value == null;
 
                 return Skeletonizer(
@@ -70,7 +74,10 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                     highlightColor: Color(0xFFF3F4F6),
                   ),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
                     child: Form(
                       key: controller.addCoAppFormKey,
                       autovalidateMode: AutovalidateMode.disabled,
@@ -82,11 +89,13 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             isGuarantor
                                 ? 'Who is guaranteeing your loan?'
                                 : 'Who is applying with you?',
-                            style: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.4,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.4,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -94,17 +103,20 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             isGuarantor
                                 ? 'A guarantor provides assurance to lenders and helps in loan approval.'
                                 : 'A co-applicant with steady income can raise your loan eligibility.',
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              height: 1.35,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                height: 1.35,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 22),
 
                           // Dynamic Form Fields from GET /co-applicants/form-options
-                          if (isLoading && controller.activeAddFormFields.isEmpty)
+                          if (isLoading &&
+                              controller.activeAddFormFields.isEmpty)
                             ...List.generate(
                               5,
                               (index) => Padding(
@@ -177,11 +189,13 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                 widget.isEdit
                     ? 'Edit ${widget.role.toLowerCase()}'
                     : 'Add ${widget.role.toLowerCase()}',
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
@@ -221,7 +235,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             value: controller.selectedRelationship.value,
             items: options,
             validator: isReq
-                ? (v) => (v == null || v.trim().isEmpty) ? 'Please select $label' : null
+                ? (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please select $label'
+                      : null
                 : null,
             onChanged: (val) {
               controller.selectRelationship(val);
@@ -244,7 +260,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             value: controller.selectedApplicantType.value,
             items: options,
             validator: isReq
-                ? (v) => (v == null || v.trim().isEmpty) ? 'Please select $label' : null
+                ? (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please select $label'
+                      : null
                 : null,
             onChanged: (val) {
               controller.selectApplicantType(val);
@@ -266,7 +284,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             value: controller.selectedEmploymentType.value,
             items: options,
             validator: isReq
-                ? (v) => (v == null || v.trim().isEmpty) ? 'Please select $label' : null
+                ? (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please select $label'
+                      : null
                 : null,
             onChanged: (val) {
               controller.selectEmploymentType(val);
@@ -285,7 +305,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
           value: '',
           items: field.options,
           validator: isReq
-              ? (v) => (v == null || v.trim().isEmpty) ? 'Please select $label' : null
+              ? (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please select $label'
+                    : null
               : null,
           onChanged: (_) {},
         ),
@@ -320,10 +342,12 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
               }
               return null;
             },
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             decoration: InputDecoration(
               counterText: '',
@@ -332,47 +356,59 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       '+91',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Container(
-                      width: 1,
-                      height: 22,
-                      color: AppColors.line,
-                    ),
+                    Container(width: 1, height: 22, color: AppColors.line),
                   ],
                 ),
               ),
               hintText: 'Enter 10-Digit Mobile Number',
-              hintStyle: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
+              hintStyle: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               filled: true,
               fillColor: AppColors.inputFill,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide.none,
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.indigo, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.indigo,
+                  width: 1.5,
+                ),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.errorRed, width: 1.2),
+                borderSide: const BorderSide(
+                  color: AppColors.errorRed,
+                  width: 1.2,
+                ),
               ),
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.errorRed, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.errorRed,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -383,7 +419,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
     // 3. Text Input Field (Name or other text)
     final isNameField = name == 'co_applicant_name' || alias == 'name';
     final label = isNameField
-        ? (isGuarantor ? 'Guarantor name' : (field.label ?? 'Co-applicant name'))
+        ? (isGuarantor
+              ? 'Guarantor name'
+              : (field.label ?? 'Co-applicant name'))
         : (field.label ?? name);
     final hint = isNameField
         ? (isGuarantor ? 'Enter Guarantor Name' : 'Enter Co-Applicant Name')
@@ -411,22 +449,29 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             }
             return null;
           },
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           decoration: InputDecoration(
             counterText: '',
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: AppColors.muted,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+            hintStyle: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             filled: true,
             fillColor: AppColors.inputFill,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide.none,
@@ -437,11 +482,17 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.errorRed, width: 1.2),
+              borderSide: const BorderSide(
+                color: AppColors.errorRed,
+                width: 1.2,
+              ),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.errorRed, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.errorRed,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -480,24 +531,28 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Upload Documents',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Attach proofs for faster loan evaluation and verification.',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -507,7 +562,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             final docKey = docItem.key ?? '';
             // Show aadhaar upload mode toggle before aadhaar cards
             if (_isAadhaarKey(docKey)) {
-              final isFirstAadhaar = docItems.indexWhere((d) => _isAadhaarKey(d.key ?? '')) ==
+              final isFirstAadhaar =
+                  docItems.indexWhere((d) => _isAadhaarKey(d.key ?? '')) ==
                   docItems.indexOf(docItem);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,7 +611,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: mode == 'separate' ? AppColors.navy : Colors.transparent,
+                    color: mode == 'separate'
+                        ? AppColors.navy
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
@@ -566,15 +624,21 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                       Icon(
                         Icons.flip_rounded,
                         size: 15,
-                        color: mode == 'separate' ? Colors.white : AppColors.muted,
+                        color: mode == 'separate'
+                            ? Colors.white
+                            : AppColors.muted,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'Front & Back',
-                        style: TextStyle(
-                          color: mode == 'separate' ? Colors.white : AppColors.muted,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: mode == 'separate'
+                                ? Colors.white
+                                : AppColors.muted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -589,7 +653,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: mode == 'combined' ? AppColors.navy : Colors.transparent,
+                    color: mode == 'combined'
+                        ? AppColors.navy
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
@@ -600,15 +666,21 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                       Icon(
                         Icons.picture_as_pdf_rounded,
                         size: 15,
-                        color: mode == 'combined' ? Colors.white : AppColors.muted,
+                        color: mode == 'combined'
+                            ? Colors.white
+                            : AppColors.muted,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'Single PDF',
-                        style: TextStyle(
-                          color: mode == 'combined' ? Colors.white : AppColors.muted,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: mode == 'combined'
+                                ? Colors.white
+                                : AppColors.muted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -664,7 +736,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             : '${existingFiles.length} files attached';
         subtitleColor = AppColors.successGreen;
       } else {
-        subtitleText = 'Formats: ${acceptedFormats.join(', ').toUpperCase()} (Max ${maxSize}MB)';
+        subtitleText =
+            'Formats: ${acceptedFormats.join(', ').toUpperCase()} (Max ${maxSize}MB)';
         subtitleColor = AppColors.muted;
       }
 
@@ -677,8 +750,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
             color: hasError
                 ? AppColors.errorRed
                 : isUploaded
-                    ? AppColors.indigo.withValues(alpha: 0.35)
-                    : AppColors.line,
+                ? AppColors.indigo.withValues(alpha: 0.35)
+                : AppColors.line,
             width: hasError ? 1.5 : 1.2,
           ),
           boxShadow: [
@@ -704,8 +777,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                       color: hasError
                           ? AppColors.errorRedBg
                           : isUploaded
-                              ? AppColors.successGreenBg
-                              : AppColors.indigoTint,
+                          ? AppColors.successGreenBg
+                          : AppColors.indigoTint,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
@@ -713,13 +786,13 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                         hasError
                             ? Icons.error_outline_rounded
                             : isUploaded
-                                ? Icons.check_circle_rounded
-                                : _getDocIcon(docKey),
+                            ? Icons.check_circle_rounded
+                            : _getDocIcon(docKey),
                         color: hasError
                             ? AppColors.errorRed
                             : isUploaded
-                                ? AppColors.successGreen
-                                : AppColors.navy,
+                            ? AppColors.successGreen
+                            : AppColors.navy,
                         size: 22,
                       ),
                     ),
@@ -733,19 +806,25 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                       children: [
                         Text(
                           docLabel,
-                          style: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           subtitleText,
-                          style: TextStyle(
-                            color: subtitleColor,
-                            fontSize: 11.5,
-                            fontWeight: isUploaded ? FontWeight.w600 : FontWeight.w500,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: subtitleColor,
+                              fontSize: 11.5,
+                              fontWeight: isUploaded
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -779,7 +858,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                           controller: controller,
                           docLabel: docLabel,
                           docKey: docKey,
-                          file: existingFiles.length == 1 ? existingFiles.first : null,
+                          file: existingFiles.length == 1
+                              ? existingFiles.first
+                              : null,
                           coApplicantId: widget.coApplicantId,
                         );
                       },
@@ -799,7 +880,12 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                     const SizedBox(width: 6),
                     // Re-upload / Replace / Add Button
                     GestureDetector(
-                      onTap: () => _handleUploadOrReupload(context, controller, docKey, docLabel),
+                      onTap: () => _handleUploadOrReupload(
+                        context,
+                        controller,
+                        docKey,
+                        docLabel,
+                      ),
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
@@ -818,7 +904,12 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                     SizedBox(
                       height: 34,
                       child: ElevatedButton.icon(
-                        onPressed: () => _handleUploadOrReupload(context, controller, docKey, docLabel),
+                        onPressed: () => _handleUploadOrReupload(
+                          context,
+                          controller,
+                          docKey,
+                          docLabel,
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.navy,
                           elevation: 0,
@@ -832,12 +923,14 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                           color: Colors.white,
                           size: 15,
                         ),
-                        label: const Text(
+                        label: Text(
                           'Upload',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -848,7 +941,10 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                 const SizedBox(height: 10),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.errorRedBg,
                     borderRadius: BorderRadius.circular(8),
@@ -868,10 +964,12 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                       Expanded(
                         child: Text(
                           docError,
-                          style: const TextStyle(
-                            color: AppColors.errorRed,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.errorRed,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -882,24 +980,28 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
               // List attached individual files if multi-file or multiple files attached
               if (existingFiles.length > 1 || localFiles.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                ...existingFiles.map((f) => _buildAttachedFileItem(
-                      context,
-                      controller,
-                      docKey: docKey,
-                      docLabel: docLabel,
-                      fileName: f['name']?.toString() ?? 'Document File',
-                      isServerFile: true,
-                      fileData: f,
-                    )),
-                ...localFiles.asMap().entries.map((entry) => _buildAttachedFileItem(
-                      context,
-                      controller,
-                      docKey: docKey,
-                      docLabel: docLabel,
-                      fileName: entry.value.name,
-                      isServerFile: false,
-                      localIndex: entry.key,
-                    )),
+                ...existingFiles.map(
+                  (f) => _buildAttachedFileItem(
+                    context,
+                    controller,
+                    docKey: docKey,
+                    docLabel: docLabel,
+                    fileName: f['name']?.toString() ?? 'Document File',
+                    isServerFile: true,
+                    fileData: f,
+                  ),
+                ),
+                ...localFiles.asMap().entries.map(
+                  (entry) => _buildAttachedFileItem(
+                    context,
+                    controller,
+                    docKey: docKey,
+                    docLabel: docLabel,
+                    fileName: entry.value.name,
+                    isServerFile: false,
+                    localIndex: entry.key,
+                  ),
+                ),
               ],
             ],
           ),
@@ -938,10 +1040,12 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
           Expanded(
             child: Text(
               fileName,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -950,7 +1054,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
           const SizedBox(width: 6),
           // Re-upload / Replace icon button for single attached file
           GestureDetector(
-            onTap: () => _handleUploadOrReupload(context, controller, docKey, docLabel),
+            onTap: () =>
+                _handleUploadOrReupload(context, controller, docKey, docLabel),
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -1031,7 +1136,8 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
     dynamic coApplicantId,
   }) {
     final fileName = file?['name']?.toString() ?? docLabel;
-    final isServerDoc = coApplicantId != null &&
+    final isServerDoc =
+        coApplicantId != null &&
         (controller.coAppExistingFiles[docKey]?.isNotEmpty == true ||
             (file != null && file['doc_key'] != null));
 
@@ -1062,13 +1168,15 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
               const SizedBox(height: 16),
 
               // Title
-              const Text(
+              Text(
                 'Delete Document',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1077,11 +1185,13 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
               Text(
                 'Are you sure you want to delete "$fileName"? This action cannot be undone.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -1100,12 +1210,14 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Cancel',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -1121,13 +1233,15 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                               ? null
                               : () async {
                                   if (isServerDoc) {
-                                    final targetDocKey = file?['doc_key']?.toString() ?? docKey;
+                                    final targetDocKey =
+                                        file?['doc_key']?.toString() ?? docKey;
                                     final targetIndex = file?['index'];
-                                    final success = await controller.deleteCoAppDocumentOnServer(
-                                      coApplicantId: coApplicantId,
-                                      docKey: targetDocKey,
-                                      index: targetIndex,
-                                    );
+                                    final success = await controller
+                                        .deleteCoAppDocumentOnServer(
+                                          coApplicantId: coApplicantId,
+                                          docKey: targetDocKey,
+                                          index: targetIndex,
+                                        );
                                     if (success) {
                                       if (Get.isDialogOpen == true) {
                                         Get.back();
@@ -1135,7 +1249,10 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                                     }
                                   } else {
                                     // Local file removal
-                                    controller.removeCoAppFile(docKey, localIndex);
+                                    controller.removeCoAppFile(
+                                      docKey,
+                                      localIndex,
+                                    );
                                     if (Get.isDialogOpen == true) {
                                       Get.back();
                                     }
@@ -1157,12 +1274,14 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
+                              : Text(
                                   'Delete',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                         ),
@@ -1181,11 +1300,13 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
 
   IconData _getDocIcon(String key) {
     if (key == 'profile_image') return Icons.account_circle_outlined;
-    if (key.contains('aadhar') || key.contains('aadhaar')) return Icons.badge_outlined;
+    if (key.contains('aadhar') || key.contains('aadhaar'))
+      return Icons.badge_outlined;
     if (key.contains('pan')) return Icons.credit_card_outlined;
     if (key == 'bank_statement') return Icons.account_balance_outlined;
     if (key == 'latest_salary_slips') return Icons.receipt_long_outlined;
-    if (key == 'form_16_itr' || key == 'gst_3b') return Icons.assignment_outlined;
+    if (key == 'form_16_itr' || key == 'gst_3b')
+      return Icons.assignment_outlined;
     return Icons.description_outlined;
   }
 
@@ -1213,19 +1334,23 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         if (isRequired)
-          const Text(
+          Text(
             ' *',
-            style: TextStyle(
-              color: AppColors.errorRed,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.errorRed,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
       ],
@@ -1281,12 +1406,14 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
+                child: Text(
                   'Cancel',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -1305,14 +1432,18 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                       ? null
                       : () async {
                           bool success = false;
-                          final editId = widget.coApplicantId ?? controller.currentDraftCoAppId.value;
+                          final editId =
+                              widget.coApplicantId ??
+                              controller.currentDraftCoAppId.value;
                           if (editId != null) {
                             success = await controller.updateCoApplicant(
                               coApplicantId: editId,
                               role: widget.role,
                             );
                           } else {
-                            success = await controller.addCoApplicant(role: widget.role);
+                            success = await controller.addCoApplicant(
+                              role: widget.role,
+                            );
                           }
                           if (success && context.mounted) {
                             Navigator.of(context).pop(true);
@@ -1320,7 +1451,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.navy,
-                    disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.6),
+                    disabledBackgroundColor: AppColors.navy.withValues(
+                      alpha: 0.6,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -1342,10 +1475,12 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                               widget.isEdit
                                   ? 'Update ${widget.role}'
                                   : 'Add ${widget.role}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),

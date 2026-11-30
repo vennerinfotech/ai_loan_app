@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../screens/login_with_mpin_screen.dart';
 import '../services/api_service.dart';
@@ -31,8 +32,16 @@ class ResetMpinController extends GetxController {
     final pin = newMpin.value;
     if (pin.length < 2) return true;
     const sequences = [
-      '012345', '123456', '234567', '345678', '456789',
-      '543210', '654321', '765432', '876543', '987654',
+      '012345',
+      '123456',
+      '234567',
+      '345678',
+      '456789',
+      '543210',
+      '654321',
+      '765432',
+      '876543',
+      '987654',
     ];
     for (final seq in sequences) {
       if (pin == seq) return false;
@@ -76,8 +85,10 @@ class ResetMpinController extends GetxController {
   void deleteMpinDigit() {
     if (activeMpinField.value == 'confirm') {
       if (confirmMpin.value.isNotEmpty) {
-        confirmMpin.value =
-            confirmMpin.value.substring(0, confirmMpin.value.length - 1);
+        confirmMpin.value = confirmMpin.value.substring(
+          0,
+          confirmMpin.value.length - 1,
+        );
       } else {
         activeMpinField.value = 'new';
       }
@@ -101,7 +112,8 @@ class ResetMpinController extends GetxController {
       );
       isSubmitting.value = false;
 
-      final isSuccess = response['success'] == true ||
+      final isSuccess =
+          response['success'] == true ||
           response['status_code'] == 200 ||
           response['status_code'] == 201;
 
@@ -121,13 +133,14 @@ class ResetMpinController extends GetxController {
         }
 
         // Keep secure Keystore MPIN updated with new MPIN
-        await BiometricService.instance.saveStoredMpin(newMpin.value, phone: phone);
+        await BiometricService.instance.saveStoredMpin(
+          newMpin.value,
+          phone: phone,
+        );
 
         Get.snackbar(
           'Success',
-          model.message.isNotEmpty
-              ? model.message
-              : 'MPIN reset successfully.',
+          model.message.isNotEmpty ? model.message : 'MPIN reset successfully.',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,

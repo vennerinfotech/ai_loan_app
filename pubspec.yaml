@@ -60,6 +60,7 @@ dependencies:
   package_info_plus: ^10.2.2
   pdf: ^3.13.1
   image_cropper: ^14.0.0
+  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:

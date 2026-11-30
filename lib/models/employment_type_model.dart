@@ -23,7 +23,9 @@ class EmploymentTypesResponseModel {
           : int.tryParse(json['status_code']?.toString() ?? ''),
       message: json['message']?.toString(),
       data: json['data'] != null && json['data'] is Map
-          ? EmploymentTypesData.fromJson(Map<String, dynamic>.from(json['data']))
+          ? EmploymentTypesData.fromJson(
+              Map<String, dynamic>.from(json['data']),
+            )
           : null,
       errors: json['errors'],
     );
@@ -44,16 +46,18 @@ class EmploymentTypesData {
   final String? title;
   final List<EmploymentTypeItem> employmentTypes;
 
-  EmploymentTypesData({
-    this.title,
-    this.employmentTypes = const [],
-  });
+  EmploymentTypesData({this.title, this.employmentTypes = const []});
 
   factory EmploymentTypesData.fromJson(Map<String, dynamic> json) {
     return EmploymentTypesData(
       title: json['title']?.toString(),
-      employmentTypes: (json['employment_types'] as List?)
-              ?.map((item) => EmploymentTypeItem.fromJson(Map<String, dynamic>.from(item)))
+      employmentTypes:
+          (json['employment_types'] as List?)
+              ?.map(
+                (item) => EmploymentTypeItem.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
               .toList() ??
           [],
     );
@@ -90,12 +94,20 @@ class EmploymentTypeItem {
       label: json['label']?.toString(),
       icon: json['icon']?.toString(),
       description: json['description']?.toString(),
-      detailFields: (json['detail_fields'] as List?)
-              ?.map((item) => DetailFieldItem.fromJson(Map<String, dynamic>.from(item)))
+      detailFields:
+          (json['detail_fields'] as List?)
+              ?.map(
+                (item) =>
+                    DetailFieldItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
-      salaryModes: (json['salary_modes'] as List?)
-              ?.map((item) => SalaryModeItem.fromJson(Map<String, dynamic>.from(item)))
+      salaryModes:
+          (json['salary_modes'] as List?)
+              ?.map(
+                (item) =>
+                    SalaryModeItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
     );
@@ -140,9 +152,8 @@ class DetailFieldItem {
       required: json['required'] as bool?,
       alias: json['alias']?.toString(),
       affectsDocuments: json['affects_documents'] as bool?,
-      options: (json['options'] as List?)
-              ?.map((item) => item.toString())
-              .toList() ??
+      options:
+          (json['options'] as List?)?.map((item) => item.toString()).toList() ??
           [],
     );
   }
@@ -165,17 +176,14 @@ class SalaryModeItem {
   final String? label;
   final List<String> requires;
 
-  SalaryModeItem({
-    this.key,
-    this.label,
-    this.requires = const [],
-  });
+  SalaryModeItem({this.key, this.label, this.requires = const []});
 
   factory SalaryModeItem.fromJson(Map<String, dynamic> json) {
     return SalaryModeItem(
       key: json['key']?.toString(),
       label: json['label']?.toString(),
-      requires: (json['requires'] as List?)
+      requires:
+          (json['requires'] as List?)
               ?.map((item) => item.toString())
               .toList() ??
           [],
@@ -207,7 +215,9 @@ class EmploymentTypeSelectionResponseModel {
     this.errors,
   });
 
-  factory EmploymentTypeSelectionResponseModel.fromJson(Map<String, dynamic> json) {
+  factory EmploymentTypeSelectionResponseModel.fromJson(
+    Map<String, dynamic> json,
+  ) {
     return EmploymentTypeSelectionResponseModel(
       success: json['success'] as bool?,
       statusCode: json['status_code'] is int
@@ -215,7 +225,9 @@ class EmploymentTypeSelectionResponseModel {
           : int.tryParse(json['status_code']?.toString() ?? ''),
       message: json['message']?.toString(),
       data: json['data'] != null && json['data'] is Map
-          ? EmploymentTypeSelectionData.fromJson(Map<String, dynamic>.from(json['data']))
+          ? EmploymentTypeSelectionData.fromJson(
+              Map<String, dynamic>.from(json['data']),
+            )
           : null,
       errors: json['errors'],
     );
@@ -262,8 +274,12 @@ class EmploymentTypeSelectionData {
           : num.tryParse(json['loan_amount']?.toString() ?? ''),
       leadId: json['lead_id'],
       title: json['title']?.toString(),
-      documents: (json['documents'] as List?)
-              ?.map((item) => LoanDocumentItem.fromJson(Map<String, dynamic>.from(item)))
+      documents:
+          (json['documents'] as List?)
+              ?.map(
+                (item) =>
+                    LoanDocumentItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
       summary: json['summary'] != null && json['summary'] is Map
@@ -327,7 +343,8 @@ class LoanDocumentItem {
       category: json['category']?.toString(),
       allowMultiple: json['allow_multiple'] as bool?,
       ocrAutofill: json['ocr_autofill'] as bool?,
-      acceptedFormats: (json['accepted_formats'] as List?)
+      acceptedFormats:
+          (json['accepted_formats'] as List?)
               ?.map((item) => item.toString())
               .toList() ??
           [],
@@ -335,16 +352,23 @@ class LoanDocumentItem {
           ? json['max_size_mb']
           : int.tryParse(json['max_size_mb']?.toString() ?? ''),
       upload: json['upload'] != null && json['upload'] is Map
-          ? DocumentUploadConfig.fromJson(Map<String, dynamic>.from(json['upload']))
+          ? DocumentUploadConfig.fromJson(
+              Map<String, dynamic>.from(json['upload']),
+            )
           : null,
       uploaded: json['uploaded'] as bool?,
       status: json['status']?.toString(),
       files: (json['files'] as List?) ?? [],
-      uploadModes: (json['upload_modes'] as List?)
-              ?.map((item) => UploadModeItem.fromJson(Map<String, dynamic>.from(item)))
+      uploadModes:
+          (json['upload_modes'] as List?)
+              ?.map(
+                (item) =>
+                    UploadModeItem.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList() ??
           [],
-      requires: (json['requires'] as List?)
+      requires:
+          (json['requires'] as List?)
               ?.map((item) => item.toString())
               .toList() ??
           [],
@@ -412,19 +436,14 @@ class UploadModeItem {
   final String? label;
   final List<String> fields;
 
-  UploadModeItem({
-    this.key,
-    this.label,
-    this.fields = const [],
-  });
+  UploadModeItem({this.key, this.label, this.fields = const []});
 
   factory UploadModeItem.fromJson(Map<String, dynamic> json) {
     return UploadModeItem(
       key: json['key']?.toString(),
       label: json['label']?.toString(),
-      fields: (json['fields'] as List?)
-              ?.map((item) => item.toString())
-              .toList() ??
+      fields:
+          (json['fields'] as List?)?.map((item) => item.toString()).toList() ??
           [],
     );
   }

@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../controller/onboarding_controller.dart';
 import '../theme/theme.dart';
 
@@ -31,8 +33,10 @@ class OnboardingScreen extends StatelessWidget {
             // Proportional hero card height (~54% on spacious screens, ~46% on compact screens)
             final isCompact = availableHeight < 680;
             final heroFactor = isCompact ? 0.46 : 0.54;
-            final heroCardHeight =
-                (availableHeight * heroFactor).clamp(230.0, 485.0);
+            final heroCardHeight = (availableHeight * heroFactor).clamp(
+              230.0,
+              485.0,
+            );
 
             final titleFontSize = isCompact ? 25.0 : 29.0;
             final descFontSize = isCompact ? 13.0 : 13.5;
@@ -40,8 +44,10 @@ class OnboardingScreen extends StatelessWidget {
             // Responsive vertical spacing below hero card:
             // Remaining space inside the page view area
             final textContentHeight = isCompact ? 116.0 : 130.0;
-            final remainingSpace =
-                math.max(0.0, pageViewHeight - heroCardHeight - textContentHeight);
+            final remainingSpace = math.max(
+              0.0,
+              pageViewHeight - heroCardHeight - textContentHeight,
+            );
 
             final gapAboveIndicator = (remainingSpace * 0.28).clamp(8.0, 32.0);
             final gapAboveTitle = (remainingSpace * 0.20).clamp(6.0, 22.0);
@@ -62,7 +68,9 @@ class OnboardingScreen extends StatelessWidget {
                           final data = controller.pages[index];
                           return SingleChildScrollView(
                             physics: const ClampingScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -80,7 +88,8 @@ class OnboardingScreen extends StatelessWidget {
 
                                 // Exact vertical placeholder for the stationary indicator
                                 SizedBox(
-                                  height: gapAboveIndicator + 5.5 + gapAboveTitle,
+                                  height:
+                                      gapAboveIndicator + 5.5 + gapAboveTitle,
                                 ),
 
                                 // Heading (swipes with page)
@@ -89,22 +98,26 @@ class OnboardingScreen extends StatelessWidget {
                                     children: [
                                       TextSpan(
                                         text: data.titlePrefix,
-                                        style: TextStyle(
-                                          color: AppColors.textDark,
-                                          fontSize: titleFontSize,
-                                          fontWeight: FontWeight.w800,
-                                          height: 1.15,
-                                          letterSpacing: -0.6,
+                                        style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                            color: AppColors.textDark,
+                                            fontSize: titleFontSize,
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.15,
+                                            letterSpacing: -0.6,
+                                          ),
                                         ),
                                       ),
                                       TextSpan(
                                         text: data.titleHighlight,
-                                        style: TextStyle(
-                                          color: AppColors.headingHighlight,
-                                          fontSize: titleFontSize,
-                                          fontWeight: FontWeight.w800,
-                                          height: 1.15,
-                                          letterSpacing: -0.6,
+                                        style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                            color: AppColors.headingHighlight,
+                                            fontSize: titleFontSize,
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.15,
+                                            letterSpacing: -0.6,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -116,11 +129,13 @@ class OnboardingScreen extends StatelessWidget {
                                 // Description subtitle (swipes with page)
                                 Text(
                                   data.description,
-                                  style: TextStyle(
-                                    color: AppColors.textDarkSecondary,
-                                    fontSize: descFontSize,
-                                    height: 1.45,
-                                    fontWeight: FontWeight.w400,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: AppColors.textDarkSecondary,
+                                      fontSize: descFontSize,
+                                      height: 1.45,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
                                 ),
 
@@ -216,11 +231,13 @@ class OnboardingScreen extends StatelessWidget {
             const SizedBox(width: 18),
             Text(
               title,
-              style: const TextStyle(
-                color: AppColors.primaryButtonText,
-                fontSize: 15.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.primaryButtonText,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.1,
+                ),
               ),
             ),
             const Spacer(),
@@ -257,17 +274,16 @@ class OnboardingScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.lightButtonBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.lightButtonBorder,
-            width: 1,
-          ),
+          border: Border.all(color: AppColors.lightButtonBorder, width: 1),
         ),
         child: Text(
           title,
-          style: const TextStyle(
-            color: AppColors.secondaryButtonText,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.secondaryButtonText,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -331,13 +347,15 @@ class _OnboardingHeroCard extends StatelessWidget {
               children: [
                 _buildMiniSaturnLogo(),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'Finsphere AI',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
               ],
@@ -404,7 +422,9 @@ class _OnboardingHeroCard extends StatelessWidget {
               width: 17,
               height: 7,
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.elliptical(8.5, 3.5)),
+                borderRadius: const BorderRadius.all(
+                  Radius.elliptical(8.5, 3.5),
+                ),
                 border: Border.all(
                   color: AppColors.saturnRingColor,
                   width: 1.6,
@@ -422,7 +442,10 @@ class _OnboardingHeroCard extends StatelessWidget {
     final cardWidth = (screenWidth * 0.60).clamp(210.0, 245.0);
 
     return Transform.rotate(
-      angle: -4.0 * math.pi / 180, // Counter-clockwise tilt (-4.0°) matching Figma!
+      angle:
+          -4.0 *
+          math.pi /
+          180, // Counter-clockwise tilt (-4.0°) matching Figma!
       child: Container(
         width: cardWidth,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -451,13 +474,15 @@ class _OnboardingHeroCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 7),
-                const Flexible(
+                Flexible(
                   child: Text(
                     'Loan approved',
-                    style: TextStyle(
-                      color: AppColors.cardTextDark,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.cardTextDark,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -465,22 +490,26 @@ class _OnboardingHeroCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               '₹2,00,000',
-              style: TextStyle(
-                color: AppColors.cardAmountText,
-                fontSize: 25,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.6,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.cardAmountText,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                ),
               ),
             ),
             const SizedBox(height: 2),
-            const Text(
+            Text(
               'Personal loan · sample',
-              style: TextStyle(
-                color: AppColors.cardSubtitleText,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.cardSubtitleText,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
@@ -506,32 +535,38 @@ class _OnboardingHeroCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'CIBIL score',
-              style: TextStyle(
-                color: AppColors.cibilCardText,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.cibilCardText,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(height: 2),
-            const Text.rich(
+            Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
                     text: '762 ',
-                    style: TextStyle(
-                      color: AppColors.cibilCardText,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.cibilCardText,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   TextSpan(
                     text: '/ 900',
-                    style: TextStyle(
-                      color: AppColors.cibilCardText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.cibilCardText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -572,18 +607,17 @@ class _FeaturePill extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.featurePillBackground,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.featurePillBorder,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.featurePillBorder, width: 1),
       ),
       child: Text(
         title,
-        style: const TextStyle(
-          color: AppColors.featurePillText,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.1,
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.featurePillText,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.1,
+          ),
         ),
       ),
     );

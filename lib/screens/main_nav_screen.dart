@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -51,12 +52,14 @@ class _MainNavScreenState extends State<MainNavScreen> {
               ),
             ],
           ),
-          child: const Text(
+          child: Text(
             'Press back again to exit',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),

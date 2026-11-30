@@ -28,24 +28,35 @@ class CoApplicantDetailData {
   });
 
   factory CoApplicantDetailData.fromJson(Map<String, dynamic> json) {
-    final profile = json['co_applicant'] != null && json['co_applicant'] is Map<String, dynamic>
-        ? CoApplicantDetailProfile.fromJson(json['co_applicant'] as Map<String, dynamic>)
+    final profile =
+        json['co_applicant'] != null &&
+            json['co_applicant'] is Map<String, dynamic>
+        ? CoApplicantDetailProfile.fromJson(
+            json['co_applicant'] as Map<String, dynamic>,
+          )
         : null;
 
-    final docUrlsMap = profile?.documentUrls ??
+    final docUrlsMap =
+        profile?.documentUrls ??
         (json['co_applicant'] is Map<String, dynamic>
             ? json['co_applicant']['document_urls'] as Map<String, dynamic>?
             : null);
 
-    List<CoApplicantDocumentConfig> parsedDocs = (json['documents'] as List<dynamic>?)
+    List<CoApplicantDocumentConfig> parsedDocs =
+        (json['documents'] as List<dynamic>?)
             ?.whereType<Map<String, dynamic>>()
             .map((e) => CoApplicantDocumentConfig.fromJson(e))
             .toList() ??
         [];
 
     // In GET /co-applicants/{id}, the backend provides uploaded documents in co_applicant.documents
-    if (parsedDocs.isEmpty && profile?.documents != null && profile!.documents!.isNotEmpty) {
-      parsedDocs = _parseDocumentsFromProfileMap(profile.documents!, docUrlsMap: docUrlsMap);
+    if (parsedDocs.isEmpty &&
+        profile?.documents != null &&
+        profile!.documents!.isNotEmpty) {
+      parsedDocs = _parseDocumentsFromProfileMap(
+        profile.documents!,
+        docUrlsMap: docUrlsMap,
+      );
     }
 
     return CoApplicantDetailData(
@@ -57,14 +68,21 @@ class CoApplicantDetailData {
       employmentType: json['employment_type']?.toString(),
       applicantType: json['applicant_type']?.toString(),
       documents: parsedDocs,
-      documentAccess: json['document_access'] != null && json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(json['document_access'] as Map<String, dynamic>)
+      documentAccess:
+          json['document_access'] != null &&
+              json['document_access'] is Map<String, dynamic>
+          ? CoAppDocumentAccess.fromJson(
+              json['document_access'] as Map<String, dynamic>,
+            )
           : null,
-      summary: json['summary'] != null && json['summary'] is Map<String, dynamic>
+      summary:
+          json['summary'] != null && json['summary'] is Map<String, dynamic>
           ? CoApplicantSummary.fromJson(json['summary'] as Map<String, dynamic>)
           : null,
       upload: json['upload'] != null && json['upload'] is Map<String, dynamic>
-          ? CoApplicantUploadConfig.fromJson(json['upload'] as Map<String, dynamic>)
+          ? CoApplicantUploadConfig.fromJson(
+              json['upload'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -333,7 +351,9 @@ class CoApplicantDetailProfile {
 
   factory CoApplicantDetailProfile.fromJson(Map<String, dynamic> json) {
     return CoApplicantDetailProfile(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
       userId: json['user_id'],
       name: json['name']?.toString(),
       email: json['email']?.toString(),
@@ -380,8 +400,12 @@ class CoApplicantDetailProfile {
           ? json['cibil_score']
           : int.tryParse(json['cibil_score']?.toString() ?? ''),
       cibilIssue: json['cibil_issue']?.toString(),
-      obligations: (json['obligations'] as List<dynamic>?)
-              ?.map((e) => CoApplicantObligation.fromJson(e as Map<String, dynamic>))
+      obligations:
+          (json['obligations'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    CoApplicantObligation.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
       propertyType: json['property_type']?.toString(),
@@ -409,8 +433,12 @@ class CoApplicantDetailProfile {
       panCardImageUrl: json['pan_card_image_url']?.toString(),
       aadhaarCardImageUrls: json['aadhaar_card_image_urls'] as List<dynamic>?,
       profileImageUrl: json['profile_image_url']?.toString(),
-      documentAccess: json['document_access'] != null && json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(json['document_access'] as Map<String, dynamic>)
+      documentAccess:
+          json['document_access'] != null &&
+              json['document_access'] is Map<String, dynamic>
+          ? CoAppDocumentAccess.fromJson(
+              json['document_access'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -432,9 +460,11 @@ class CoApplicantDetailProfile {
       if (religion != null) 'religion': religion,
       if (fatherName != null) 'father_name': fatherName,
       if (motherName != null) 'mother_name': motherName,
-      if (currentResidenceType != null) 'current_residence_type': currentResidenceType,
+      if (currentResidenceType != null)
+        'current_residence_type': currentResidenceType,
       if (permanentAddress != null) 'permanent_address': permanentAddress,
-      if (communicationAddress != null) 'communication_address': communicationAddress,
+      if (communicationAddress != null)
+        'communication_address': communicationAddress,
       if (address != null) 'address': address,
       if (relationship != null) 'relationship': relationship,
       if (applicantType != null) 'applicant_type': applicantType,
@@ -530,19 +560,31 @@ class CoApplicantDocumentConfig {
       key: json['key']?.toString(),
       label: json['label']?.toString(),
       allowMultiple: json['allow_multiple'] as bool?,
-      acceptedFormats: (json['accepted_formats'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      maxSizeMb: json['max_size_mb'] is int ? json['max_size_mb'] : int.tryParse(json['max_size_mb']?.toString() ?? ''),
+      acceptedFormats:
+          (json['accepted_formats'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      maxSizeMb: json['max_size_mb'] is int
+          ? json['max_size_mb']
+          : int.tryParse(json['max_size_mb']?.toString() ?? ''),
       uploadField: json['upload_field']?.toString(),
       ocrAutofill: json['ocr_autofill'] as bool?,
       uploaded: json['uploaded'] as bool?,
       status: json['status']?.toString(),
-      files: (json['files'] as List<dynamic>?)
-              ?.map((e) => CoApplicantDocFileItem.fromJson(e as Map<String, dynamic>))
+      files:
+          (json['files'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    CoApplicantDocFileItem.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
       uploadModes: (json['upload_modes'] as List<dynamic>?)
-              ?.map((e) => CoApplicantUploadMode.fromJson(e as Map<String, dynamic>))
-              .toList(),
+          ?.map(
+            (e) => CoApplicantUploadMode.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
     );
   }
 
@@ -580,7 +622,9 @@ class CoApplicantDocFileItem {
   factory CoApplicantDocFileItem.fromJson(Map<String, dynamic> json) {
     return CoApplicantDocFileItem(
       docKey: json['doc_key']?.toString(),
-      index: json['index'] is int ? json['index'] : int.tryParse(json['index']?.toString() ?? ''),
+      index: json['index'] is int
+          ? json['index']
+          : int.tryParse(json['index']?.toString() ?? ''),
       name: json['name']?.toString(),
       status: json['status']?.toString(),
       url: json['url']?.toString() ?? json['file']?.toString(),
@@ -615,8 +659,16 @@ class CoApplicantUploadMode {
     return CoApplicantUploadMode(
       key: json['key']?.toString(),
       label: json['label']?.toString(),
-      fields: (json['fields'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      acceptedFormats: (json['accepted_formats'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      fields:
+          (json['fields'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      acceptedFormats:
+          (json['accepted_formats'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
     );
   }
 }
@@ -629,8 +681,12 @@ class CoApplicantSummary {
 
   factory CoApplicantSummary.fromJson(Map<String, dynamic> json) {
     return CoApplicantSummary(
-      total: json['total'] is int ? json['total'] : int.tryParse(json['total']?.toString() ?? ''),
-      uploaded: json['uploaded'] is int ? json['uploaded'] : int.tryParse(json['uploaded']?.toString() ?? ''),
+      total: json['total'] is int
+          ? json['total']
+          : int.tryParse(json['total']?.toString() ?? ''),
+      uploaded: json['uploaded'] is int
+          ? json['uploaded']
+          : int.tryParse(json['uploaded']?.toString() ?? ''),
     );
   }
 

@@ -31,7 +31,9 @@ class DocumentDetailImageItem {
     );
   }
 
-  factory DocumentDetailImageItem.fromMyDocumentFileItem(MyDocumentFileItem item) {
+  factory DocumentDetailImageItem.fromMyDocumentFileItem(
+    MyDocumentFileItem item,
+  ) {
     return DocumentDetailImageItem(
       side: item.side,
       name: item.name,
@@ -42,12 +44,12 @@ class DocumentDetailImageItem {
   }
 
   Map<String, dynamic> toJson() => {
-        if (side != null) 'side': side,
-        if (name != null) 'name': name,
-        if (url != null) 'url': url,
-        if (extension != null) 'extension': extension,
-        'is_image': isImage,
-      };
+    if (side != null) 'side': side,
+    if (name != null) 'name': name,
+    if (url != null) 'url': url,
+    if (extension != null) 'extension': extension,
+    'is_image': isImage,
+  };
 }
 
 /// Model representing document detail (e.g. GET {{baseUrl}}/my-documents/{document_type})
@@ -75,8 +77,8 @@ class DocumentDetailModel {
   factory DocumentDetailModel.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> data =
         (json['data'] != null && json['data'] is Map<String, dynamic>)
-            ? json['data'] as Map<String, dynamic>
-            : json;
+        ? json['data'] as Map<String, dynamic>
+        : json;
 
     final rawImages = data['image_urls'];
     List<DocumentDetailImageItem> parsedUrls = [];
@@ -100,13 +102,13 @@ class DocumentDetailModel {
   }
 
   Map<String, dynamic> toJson() => {
-        if (type != null) 'type': type,
-        if (title != null) 'title': title,
-        if (number != null) 'number': number,
-        if (image != null) 'image': image,
-        'image_urls': imageUrls.map((e) => e.toJson()).toList(),
-        if (status != null) 'status': status,
-        if (updatedAt != null) 'updated_at': updatedAt,
-        if (createdAt != null) 'created_at': createdAt,
-      };
+    if (type != null) 'type': type,
+    if (title != null) 'title': title,
+    if (number != null) 'number': number,
+    if (image != null) 'image': image,
+    'image_urls': imageUrls.map((e) => e.toJson()).toList(),
+    if (status != null) 'status': status,
+    if (updatedAt != null) 'updated_at': updatedAt,
+    if (createdAt != null) 'created_at': createdAt,
+  };
 }

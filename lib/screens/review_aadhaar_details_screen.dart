@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/aadhaar_kyc_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -55,24 +57,28 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Main Heading
-                const Text(
+                Text(
                   'Check your details',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Pulled from UIDAI. Tap Edit only if something is wrong.',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13.5,
-                    height: 1.4,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13.5,
+                      height: 1.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -138,9 +144,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
         children: [
           // Background cosmic orbit design pattern at top right / right edge
           const Positioned.fill(
-            child: CustomPaint(
-              painter: _UserCardCosmicPatternPainter(),
-            ),
+            child: CustomPaint(painter: _UserCardCosmicPatternPainter()),
           ),
 
           // Foreground Content
@@ -157,19 +161,19 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(
-                    child: Obx(
-                      () {
-                        final initials = controller.userInitials.value.trim();
-                        return Text(
-                          initials.isNotEmpty ? initials : '-',
-                          style: TextStyle(
+                    child: Obx(() {
+                      final initials = controller.userInitials.value.trim();
+                      return Text(
+                        initials.isNotEmpty ? initials : '-',
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
                             color: AppColors.navy,
                             fontSize: initials.length > 2 ? 14 : 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    }),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -179,34 +183,35 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Obx(
-                        () {
-                          final name = controller.userName.value.trim();
-                          return Text(
-                            name.isNotEmpty ? name : 'N/A',
-                            style: const TextStyle(
+                      Obx(() {
+                        final name = controller.userName.value.trim();
+                        return Text(
+                          name.isNotEmpty ? name : 'N/A',
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
                               color: Colors.white,
                               fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -0.2,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      }),
                       const SizedBox(height: 2),
-                      Obx(
-                        () {
-                          final aadhaar = controller.maskedAadhaarDisplay.value.trim();
-                          return Text(
-                            aadhaar.isNotEmpty ? aadhaar : 'N/A',
-                            style: const TextStyle(
+                      Obx(() {
+                        final aadhaar = controller.maskedAadhaarDisplay.value
+                            .trim();
+                        return Text(
+                          aadhaar.isNotEmpty ? aadhaar : 'N/A',
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
                               color: AppColors.indigoTint,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      }),
                     ],
                   ),
                 ),
@@ -312,20 +317,24 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    height: 1.3,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
                   ),
                 ),
               ],
@@ -340,7 +349,8 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
   Widget _buildConfirmationCheckbox(AadhaarKycController controller) {
     return Obx(
       () => GestureDetector(
-        onTap: () => controller.isConfirmChecked.value = !controller.isConfirmChecked.value,
+        onTap: () => controller.isConfirmChecked.value =
+            !controller.isConfirmChecked.value,
         behavior: HitTestBehavior.opaque,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -362,19 +372,25 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
               ),
               child: controller.isConfirmChecked.value
                   ? const Center(
-                      child: Icon(Icons.check_rounded, color: Colors.white, size: 16),
+                      child: Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                     )
                   : null,
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
                 'I confirm these details are correct and belong to me.',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  height: 1.35,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.35,
+                  ),
                 ),
               ),
             ),
@@ -401,13 +417,15 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.line, width: 1.2),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Edit',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -426,21 +444,25 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryButtonBackground,
-                    disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.5),
+                    disabledBackgroundColor: AppColors.navy.withValues(
+                      alpha: 0.5,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                     elevation: 0,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'Confirm & continue',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       SizedBox(width: 8),
@@ -478,11 +500,7 @@ class _UserCardCosmicPatternPainter extends CustomPainter {
       ..strokeWidth = 1.3;
 
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 145,
-        height: 60,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 145, height: 60),
       orbitPaint,
     );
 

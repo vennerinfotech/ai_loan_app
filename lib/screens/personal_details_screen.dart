@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/profile_controller.dart';
 import '../widgets/image_picker_bottom_sheet.dart';
@@ -11,10 +12,7 @@ import '../widgets/custom_dropdown.dart';
 class PersonalDetailsScreen extends StatefulWidget {
   final bool initiallyEditing;
 
-  const PersonalDetailsScreen({
-    super.key,
-    this.initiallyEditing = false,
-  });
+  const PersonalDetailsScreen({super.key, this.initiallyEditing = false});
 
   @override
   State<PersonalDetailsScreen> createState() => _PersonalDetailsScreenState();
@@ -36,8 +34,19 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   bool _submitted = false;
 
   final genderOptions = const ['Male', 'Female', 'Other'];
-  final maritalStatusOptions = const ['Married', 'Single', 'Divorced', 'Widowed'];
-  final addressTypeOptions = const ['Owned', 'Rented', 'Parental', 'Company Provided', 'Other'];
+  final maritalStatusOptions = const [
+    'Married',
+    'Single',
+    'Divorced',
+    'Widowed',
+  ];
+  final addressTypeOptions = const [
+    'Owned',
+    'Rented',
+    'Parental',
+    'Company Provided',
+    'Other',
+  ];
 
   Worker? _applicantWorker;
 
@@ -134,7 +143,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       addressController.text = profileController.address;
       selectedAddressType = profileController.addressType;
       profileController.clearTempImage();
-    profileController.clearAllFieldErrors();
+      profileController.clearAllFieldErrors();
       _submitted = false;
       _formKey.currentState?.reset();
       _isEditing = false;
@@ -227,7 +236,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       // KYC Notice Note
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Icon(
                             Icons.info_outline_rounded,
                             size: 15,
@@ -237,11 +246,13 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                           Expanded(
                             child: Text(
                               'Personal details are synced with your loan application profile and KYC records.',
-                              style: TextStyle(
-                                color: AppColors.muted,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                height: 1.4,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ),
@@ -274,7 +285,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           GestureDetector(
             onTap: () {
               profileController.clearTempImage();
-    profileController.clearAllFieldErrors();
+              profileController.clearAllFieldErrors();
               Get.back();
             },
             child: Container(
@@ -294,13 +305,15 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           ),
 
           // Title
-          const Text(
+          Text(
             'Personal details',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+              ),
             ),
           ),
 
@@ -381,20 +394,24 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   height: 86,
                   errorBuilder: (context, error, stackTrace) => Text(
                     profileController.initials,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 );
               } else {
                 avatarContent = Text(
                   profileController.initials,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 );
               }
@@ -580,15 +597,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               Obx(
                 () => Text(
                   profileController.phone,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
               Row(
-                children: const [
+                children: [
                   Icon(
                     Icons.lock_outline_rounded,
                     size: 14,
@@ -597,10 +616,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   SizedBox(width: 4),
                   Text(
                     'Locked',
-                    style: TextStyle(
-                      color: AppColors.primaryPurple,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.primaryPurple,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -679,10 +700,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       alignment: Alignment.centerLeft,
       child: Text(
         text,
-        style: const TextStyle(
-          color: AppColors.textDark,
-          fontSize: 13.5,
-          fontWeight: FontWeight.w600,
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -715,19 +738,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           // Header row with Icon + Title
           Row(
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: iconColor,
-              ),
+              Icon(icon, size: 20, color: iconColor),
               const SizedBox(width: 8),
               Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
             ],
@@ -746,10 +767,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   Widget _buildFieldLabel(String label) {
     return Text(
       label,
-      style: const TextStyle(
-        color: AppColors.textDark,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.textDark,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -773,19 +796,22 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   onPressed: isSaving ? null : _cancelEditing,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.line,
-                    disabledBackgroundColor:
-                        AppColors.line.withValues(alpha: 0.6),
+                    disabledBackgroundColor: AppColors.line.withValues(
+                      alpha: 0.6,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
+                  child: Text(
                     'Cancel',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -802,8 +828,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   onPressed: isSaving ? null : _saveChanges,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.navy,
-                    disabledBackgroundColor:
-                        AppColors.navy.withValues(alpha: 0.7),
+                    disabledBackgroundColor: AppColors.navy.withValues(
+                      alpha: 0.7,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -818,12 +845,14 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
+                      : Text(
                           'Save changes',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                 ),
@@ -918,8 +947,8 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
                   color: hasError
                       ? AppColors.errorRed
                       : isFieldFocused
-                          ? AppColors.indigo
-                          : AppColors.line,
+                      ? AppColors.indigo
+                      : AppColors.line,
                   width: (hasError || isFieldFocused) ? 1.5 : 1.0,
                 ),
               ),
@@ -929,8 +958,9 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
               ),
               child: TextField(
                 controller: widget.controller,
-                focusNode:
-                    (widget.readOnly && widget.onTap == null) ? null : _focusNode,
+                focusNode: (widget.readOnly && widget.onTap == null)
+                    ? null
+                    : _focusNode,
                 readOnly: widget.readOnly || widget.onTap != null,
                 onTap: widget.onTap,
                 onChanged: (val) {
@@ -939,18 +969,23 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
                 },
                 keyboardType: widget.keyboardType,
                 maxLines: widget.maxLines,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14,
-                  fontWeight:
-                      widget.readOnly ? FontWeight.w600 : FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 14,
+                    fontWeight: widget.readOnly
+                        ? FontWeight.w600
+                        : FontWeight.w700,
+                  ),
                 ),
                 decoration: InputDecoration(
                   hintText: widget.hintText,
-                  hintStyle: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                  hintStyle: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   suffixIcon: widget.suffixIcon,
                   contentPadding: EdgeInsets.symmetric(
@@ -966,10 +1001,12 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
                 padding: const EdgeInsets.only(top: 6, left: 4),
                 child: Text(
                   fieldState.errorText!,
-                  style: const TextStyle(
-                    color: AppColors.errorRed,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.errorRed,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

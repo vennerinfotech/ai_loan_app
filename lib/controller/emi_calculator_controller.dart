@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+
 import '../models/dashboard_response_model.dart';
 import '../models/emi_calculation_model.dart';
 import '../services/api_service.dart';
@@ -25,8 +27,8 @@ class EmiCalculatorController extends GetxController {
 
   // Tenure in Years (Dynamic from dashboard API)
   final tenureYears = 3.0.obs; // 36 months
-  final minTenure = 0.5.obs;   // 6 months
-  final maxTenure = 5.0.obs;   // 60 months
+  final minTenure = 0.5.obs; // 6 months
+  final maxTenure = 5.0.obs; // 60 months
   final stepTenure = 0.5.obs;
 
   // Result metrics (Synchronized from API)
@@ -75,41 +77,61 @@ class EmiCalculatorController extends GetxController {
       // 1. Loan Amount Sliders
       if (emiCalc.sliders?.loanAmount != null) {
         final s = emiCalc.sliders!.loanAmount!;
-        if (s.min != null && s.min! > 0) minLoanAmount.value = s.min!.toDouble();
-        if (s.max != null && s.max! > 0) maxLoanAmount.value = s.max!.toDouble();
-        if (s.step != null && s.step! > 0) stepLoanAmount.value = s.step!.toDouble();
-        if (s.defaultValue != null && s.defaultValue! > 0) loanAmount.value = s.defaultValue!.toDouble();
+        if (s.min != null && s.min! > 0)
+          minLoanAmount.value = s.min!.toDouble();
+        if (s.max != null && s.max! > 0)
+          maxLoanAmount.value = s.max!.toDouble();
+        if (s.step != null && s.step! > 0)
+          stepLoanAmount.value = s.step!.toDouble();
+        if (s.defaultValue != null && s.defaultValue! > 0)
+          loanAmount.value = s.defaultValue!.toDouble();
       }
 
       // 2. Interest Rate Sliders
       if (emiCalc.sliders?.interestRate != null) {
         final s = emiCalc.sliders!.interestRate!;
-        if (s.min != null && s.min! > 0) minInterestRate.value = s.min!.toDouble();
-        if (s.max != null && s.max! > 0) maxInterestRate.value = s.max!.toDouble();
-        if (s.step != null && s.step! > 0) stepInterestRate.value = s.step!.toDouble();
-        if (s.defaultValue != null && s.defaultValue! > 0) interestRate.value = s.defaultValue!.toDouble();
+        if (s.min != null && s.min! > 0)
+          minInterestRate.value = s.min!.toDouble();
+        if (s.max != null && s.max! > 0)
+          maxInterestRate.value = s.max!.toDouble();
+        if (s.step != null && s.step! > 0)
+          stepInterestRate.value = s.step!.toDouble();
+        if (s.defaultValue != null && s.defaultValue! > 0)
+          interestRate.value = s.defaultValue!.toDouble();
       }
 
       // 3. Tenure Sliders (months -> years)
       if (emiCalc.sliders?.tenureMonths != null) {
         final s = emiCalc.sliders!.tenureMonths!;
-        if (s.min != null && s.min! > 0) minTenure.value = s.min!.toDouble() / 12.0;
-        if (s.max != null && s.max! > 0) maxTenure.value = s.max!.toDouble() / 12.0;
-        if (s.step != null && s.step! > 0) stepTenure.value = s.step!.toDouble() / 12.0;
-        if (s.defaultValue != null && s.defaultValue! > 0) tenureYears.value = s.defaultValue!.toDouble() / 12.0;
+        if (s.min != null && s.min! > 0)
+          minTenure.value = s.min!.toDouble() / 12.0;
+        if (s.max != null && s.max! > 0)
+          maxTenure.value = s.max!.toDouble() / 12.0;
+        if (s.step != null && s.step! > 0)
+          stepTenure.value = s.step!.toDouble() / 12.0;
+        if (s.defaultValue != null && s.defaultValue! > 0)
+          tenureYears.value = s.defaultValue!.toDouble() / 12.0;
       }
 
       // 4. Default API Results
       if (emiCalc.result != null) {
         final r = emiCalc.result!;
-        if (r.loanAmount != null && r.loanAmount! > 0) loanAmount.value = r.loanAmount!.toDouble();
-        if (r.interestRate != null && r.interestRate! > 0) interestRate.value = r.interestRate!.toDouble();
-        if (r.tenureMonths != null && r.tenureMonths! > 0) tenureYears.value = r.tenureMonths!.toDouble() / 12.0;
-        if (r.monthlyEmi != null && r.monthlyEmi! > 0) monthlyEmi.value = r.monthlyEmi!.toInt();
-        if (r.totalInterest != null && r.totalInterest! > 0) totalInterest.value = r.totalInterest!.toInt();
-        if (r.totalPayable != null && r.totalPayable! > 0) totalPayable.value = r.totalPayable!.toInt();
-        if (r.principalPercent != null && r.principalPercent! > 0) principalPercent.value = r.principalPercent!.toDouble();
-        if (r.interestPercent != null && r.interestPercent! > 0) interestPercent.value = r.interestPercent!.toDouble();
+        if (r.loanAmount != null && r.loanAmount! > 0)
+          loanAmount.value = r.loanAmount!.toDouble();
+        if (r.interestRate != null && r.interestRate! > 0)
+          interestRate.value = r.interestRate!.toDouble();
+        if (r.tenureMonths != null && r.tenureMonths! > 0)
+          tenureYears.value = r.tenureMonths!.toDouble() / 12.0;
+        if (r.monthlyEmi != null && r.monthlyEmi! > 0)
+          monthlyEmi.value = r.monthlyEmi!.toInt();
+        if (r.totalInterest != null && r.totalInterest! > 0)
+          totalInterest.value = r.totalInterest!.toInt();
+        if (r.totalPayable != null && r.totalPayable! > 0)
+          totalPayable.value = r.totalPayable!.toInt();
+        if (r.principalPercent != null && r.principalPercent! > 0)
+          principalPercent.value = r.principalPercent!.toDouble();
+        if (r.interestPercent != null && r.interestPercent! > 0)
+          interestPercent.value = r.interestPercent!.toDouble();
       }
       isLoaded.value = true;
     } else {
@@ -134,10 +156,14 @@ class EmiCalculatorController extends GetxController {
         if (model.data != null) {
           final d = model.data!;
           if (d.monthlyEmi != null) monthlyEmi.value = d.monthlyEmi!.toInt();
-          if (d.totalInterest != null) totalInterest.value = d.totalInterest!.toInt();
-          if (d.totalPayable != null) totalPayable.value = d.totalPayable!.toInt();
-          if (d.principalPercent != null) principalPercent.value = d.principalPercent!.toDouble();
-          if (d.interestPercent != null) interestPercent.value = d.interestPercent!.toDouble();
+          if (d.totalInterest != null)
+            totalInterest.value = d.totalInterest!.toInt();
+          if (d.totalPayable != null)
+            totalPayable.value = d.totalPayable!.toInt();
+          if (d.principalPercent != null)
+            principalPercent.value = d.principalPercent!.toDouble();
+          if (d.interestPercent != null)
+            interestPercent.value = d.interestPercent!.toDouble();
         }
       }
     } catch (e) {
@@ -176,8 +202,12 @@ class EmiCalculatorController extends GetxController {
     totalInterest.value = interest > 0 ? interest : 0;
     totalPayable.value = total;
     if (total > 0) {
-      principalPercent.value = double.parse((p / total * 100).toStringAsFixed(1));
-      interestPercent.value = double.parse((interest / total * 100).toStringAsFixed(1));
+      principalPercent.value = double.parse(
+        (p / total * 100).toStringAsFixed(1),
+      );
+      interestPercent.value = double.parse(
+        (interest / total * 100).toStringAsFixed(1),
+      );
     }
   }
 

@@ -133,9 +133,7 @@ class LoginWithMobileController extends GetxController
       );
       return;
     }
-    Get.to(
-      () => LoginWithMpinScreen(phoneNumber: phone),
-    );
+    Get.to(() => LoginWithMpinScreen(phoneNumber: phone));
   }
 
   void createAccount() {
