@@ -17,13 +17,34 @@ import '../../widgets/co_applicant_otp_bottom_sheet.dart';
 import '../../services/api_service.dart';
 
 /// Screen displaying primary applicant & co-applicant details (Reference Image Left Screen)
-class ApplicantDetailsScreen extends StatelessWidget {
-  const ApplicantDetailsScreen({super.key});
+class ApplicantDetailsScreen extends StatefulWidget {
+  final int initialTabIndex;
+  final bool showSubmitButton;
+
+  const ApplicantDetailsScreen({
+    super.key,
+    this.initialTabIndex = 0,
+    this.showSubmitButton = true,
+  });
+
+  @override
+  State<ApplicantDetailsScreen> createState() => _ApplicantDetailsScreenState();
+}
+
+class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
+  late final ApplicantDetailsController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.isRegistered<ApplicantDetailsController>()
+        ? Get.find<ApplicantDetailsController>()
+        : Get.put(ApplicantDetailsController());
+    controller.selectTab(widget.initialTabIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(ApplicantDetailsController());
-
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(
@@ -80,7 +101,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
             ),
 
             // Bottom "Submit application →" Button
-            _buildBottomSection(context),
+            if (widget.showSubmitButton) _buildBottomSection(context),
           ],
         ),
       ),

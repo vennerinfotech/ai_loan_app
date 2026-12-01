@@ -460,7 +460,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               trailingText:
                   '${profileController.coApplicantsCount.value} added',
               onTap: () async {
-                await Get.to(() => const ApplicantDetailsScreen());
+                await Get.to(
+                  () => const ApplicantDetailsScreen(
+                    initialTabIndex: 1,
+                    showSubmitButton: false,
+                  ),
+                );
                 profileController.fetchApplicantProfile(isRefresh: true);
               },
             ),
