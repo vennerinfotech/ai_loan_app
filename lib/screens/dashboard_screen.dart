@@ -52,12 +52,12 @@ class DashboardScreen extends StatelessWidget {
                         _buildCibilScoreCard(controller),
                         const SizedBox(height: 12),
 
-                        // Application Journey Stepper Card
-                        _buildApplicationJourneyCard(controller),
-                        const SizedBox(height: 12),
-
                         // 2x2 Feature Grid (Compact)
                         _buildFeatureGrid(controller),
+                        const SizedBox(height: 12),
+
+                        // Application Journey Stepper Card
+                        _buildApplicationJourneyCard(controller),
                         const SizedBox(height: 14),
 
                         // Active Application Section (Compact)
@@ -172,41 +172,6 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // KYC Status Card grey skeleton
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: greyBone),
-                    ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Bone.circle(size: 36),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Bone.text(words: 2, fontSize: 14),
-                                  SizedBox(height: 6),
-                                  Bone.text(words: 3, fontSize: 11),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 12),
-                        Bone.text(words: 4, fontSize: 11),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
                   // 2x2 Feature Grid grey skeleton
                   for (int row = 0; row < 2; row++) ...[
                     Row(
@@ -246,6 +211,41 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     if (row == 0) const SizedBox(height: 10),
                   ],
+                  const SizedBox(height: 12),
+
+                  // Application Journey grey skeleton
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: greyBone),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Bone.circle(size: 36),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Bone.text(words: 2, fontSize: 14),
+                                  SizedBox(height: 6),
+                                  Bone.text(words: 3, fontSize: 11),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 12),
+                        Bone.text(words: 4, fontSize: 11),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 14),
 
                   // Active Application grey skeleton
