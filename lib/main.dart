@@ -56,6 +56,7 @@ class FinsphereApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         themeMode: ThemeMode.light,
+        scrollBehavior: const _AppScrollBehavior(),
         defaultTransition: Transition.noTransition,
         transitionDuration: Duration.zero,
         localizationsDelegates: const [
@@ -70,5 +71,16 @@ class FinsphereApp extends StatelessWidget {
         home: const SplashScreen(),
       ),
     );
+  }
+}
+
+/// Applies Android-style clamping scroll physics across all platforms (including iOS)
+/// to disable iOS bounce/overscroll and match Android pull-to-refresh behavior.
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const ClampingScrollPhysics();
   }
 }
