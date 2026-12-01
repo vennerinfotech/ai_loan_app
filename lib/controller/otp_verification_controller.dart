@@ -136,7 +136,7 @@ class OtpVerificationController extends GetxController {
             model.message.isNotEmpty
                 ? model.message
                 : 'OTP resent successfully.',
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.navy,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -148,7 +148,7 @@ class OtpVerificationController extends GetxController {
           Get.snackbar(
             'Resend Failed',
             errorMsg,
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: Colors.red.shade800,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -161,7 +161,7 @@ class OtpVerificationController extends GetxController {
         Get.snackbar(
           'Error',
           'Failed to resend OTP: ${e.toString()}',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -173,7 +173,7 @@ class OtpVerificationController extends GetxController {
       Get.snackbar(
         'Code Sent',
         'A new 6-digit code has been sent to $maskedPhone',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -207,7 +207,7 @@ class OtpVerificationController extends GetxController {
             model.message.isNotEmpty
                 ? model.message
                 : 'OTP verified. You can now reset MPIN.',
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.navy,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -223,7 +223,7 @@ class OtpVerificationController extends GetxController {
           Get.snackbar(
             'Verification Failed',
             errorMsg,
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: Colors.red.shade800,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -236,7 +236,7 @@ class OtpVerificationController extends GetxController {
         Get.snackbar(
           'Error',
           'Failed to verify OTP: ${e.toString()}',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -251,7 +251,7 @@ class OtpVerificationController extends GetxController {
         Get.snackbar(
           'Login Successful',
           'Welcome to Finsphere AI!',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),

@@ -388,7 +388,7 @@ class CibilReportPdfService {
         Get.snackbar(
           'Download Successful',
           'Report saved as $defaultFileName',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -404,7 +404,7 @@ class CibilReportPdfService {
       Get.snackbar(
         'Download Failed',
         'Could not save report: $e',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

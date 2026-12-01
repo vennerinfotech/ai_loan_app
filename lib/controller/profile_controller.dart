@@ -262,7 +262,7 @@ class ProfileController extends GetxController {
           Get.snackbar(
             'Photo Upload Failed',
             errorMsg.isNotEmpty ? errorMsg : 'Could not upload profile photo.',
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.errorRed,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -318,7 +318,7 @@ class ProfileController extends GetxController {
           personalModel.message.isNotEmpty
               ? personalModel.message
               : 'Personal information updated successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -352,7 +352,7 @@ class ProfileController extends GetxController {
                 : (personalModel.message.isNotEmpty
                       ? personalModel.message
                       : 'Failed to update personal details.'),
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.errorRed,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -368,7 +368,7 @@ class ProfileController extends GetxController {
       Get.snackbar(
         'Error',
         'An unexpected error occurred while updating profile.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -419,7 +419,7 @@ class ProfileController extends GetxController {
       Get.snackbar(
         'Success',
         message,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

@@ -555,7 +555,7 @@ class ApplyLoanController extends GetxController {
         Get.snackbar(
           'Notice',
           msg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -611,7 +611,7 @@ class ApplyLoanController extends GetxController {
     Get.snackbar(
       'Document Uploaded',
       '${doc.label ?? 'Document'} attached successfully.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: AppColors.navy,
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),
@@ -767,7 +767,7 @@ class ApplyLoanController extends GetxController {
         Get.snackbar(
           'Application Submitted',
           res['message']?.toString() ?? 'Application submitted successfully!',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.successGreen,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -781,7 +781,7 @@ class ApplyLoanController extends GetxController {
         Get.snackbar(
           'Notice',
           msg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -793,7 +793,7 @@ class ApplyLoanController extends GetxController {
       Get.snackbar(
         'Notice',
         'Failed to submit application. Please verify details.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -916,7 +916,7 @@ class ApplyLoanController extends GetxController {
     Get.snackbar(
       'Document Uploaded',
       '${doc.title} uploaded successfully.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: AppColors.navy,
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),

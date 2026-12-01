@@ -141,7 +141,7 @@ class ResetMpinController extends GetxController {
         Get.snackbar(
           'Success',
           model.message.isNotEmpty ? model.message : 'MPIN reset successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -154,7 +154,7 @@ class ResetMpinController extends GetxController {
         Get.snackbar(
           'Reset Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -167,7 +167,7 @@ class ResetMpinController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to reset MPIN: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

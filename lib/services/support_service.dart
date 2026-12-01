@@ -89,7 +89,7 @@ class SupportService {
     Fluttertoast.showToast(
       msg: message,
       toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
+      gravity: ToastGravity.TOP,
       backgroundColor: const Color(0xFF1E293B),
       textColor: Colors.white,
       fontSize: 14.0,

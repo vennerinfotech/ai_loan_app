@@ -74,7 +74,7 @@ class LoginWithMobileController extends GetxController
             'Create Account',
             response['message']?.toString() ??
                 'Mobile number not registered. Please register to continue.',
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.navy,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -87,7 +87,7 @@ class LoginWithMobileController extends GetxController
         Get.snackbar(
           'Error',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -100,7 +100,7 @@ class LoginWithMobileController extends GetxController
       Get.snackbar(
         'Error',
         'Failed to check mobile number: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -115,7 +115,7 @@ class LoginWithMobileController extends GetxController
       Get.snackbar(
         'Required Field',
         'Please enter your 10-digit mobile number to sign in with MPIN',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -126,7 +126,7 @@ class LoginWithMobileController extends GetxController
       Get.snackbar(
         'Invalid Mobile Number',
         'Please enter a valid 10-digit mobile number',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

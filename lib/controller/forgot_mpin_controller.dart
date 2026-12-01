@@ -57,7 +57,7 @@ class ForgotMpinController extends GetxController {
           model.message.isNotEmpty
               ? model.message
               : 'OTP sent to mobile for MPIN reset.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -77,7 +77,7 @@ class ForgotMpinController extends GetxController {
         Get.snackbar(
           'Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -90,7 +90,7 @@ class ForgotMpinController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to send OTP: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

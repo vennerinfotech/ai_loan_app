@@ -120,7 +120,7 @@ class NetworkController extends GetxController {
         Get.snackbar(
           'Still Offline',
           'Unable to reach the internet. Please check your Wi-Fi or mobile data.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),

@@ -558,7 +558,7 @@ class ApplicantDetailsController extends GetxController {
             Get.snackbar(
               'Document Upload Failed',
               errorMsg,
-              snackPosition: SnackPosition.BOTTOM,
+              snackPosition: SnackPosition.TOP,
               backgroundColor: AppColors.errorRed,
               colorText: Colors.white,
               margin: const EdgeInsets.all(16),
@@ -587,7 +587,7 @@ class ApplicantDetailsController extends GetxController {
           Get.snackbar(
             'Success',
             successMsg,
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.successGreen,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -598,7 +598,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Notice',
           res['message']?.toString() ?? 'Failed to update co-applicant.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -636,7 +636,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Notice',
           res['message']?.toString() ?? 'Failed to fetch co-applicant details.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
         );
@@ -1163,7 +1163,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Success',
           res['message']?.toString() ?? 'Document uploaded successfully!',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.successGreen,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1175,7 +1175,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Upload Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.errorRed,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1277,7 +1277,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Success',
           res['message']?.toString() ?? 'Document deleted successfully!',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.successGreen,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1291,7 +1291,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Notice',
           ApiService.getErrorMessage(res),
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.errorRed,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1475,7 +1475,7 @@ class ApplicantDetailsController extends GetxController {
       Get.snackbar(
         'Notice',
         'Lead ID not found. Please submit your application first.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -1630,7 +1630,7 @@ class ApplicantDetailsController extends GetxController {
             Get.snackbar(
               'Document Upload Failed',
               errorMsg,
-              snackPosition: SnackPosition.BOTTOM,
+              snackPosition: SnackPosition.TOP,
               backgroundColor: AppColors.errorRed,
               colorText: Colors.white,
               margin: const EdgeInsets.all(16),
@@ -1671,7 +1671,7 @@ class ApplicantDetailsController extends GetxController {
           Get.snackbar(
             'Success',
             successMsg,
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: AppColors.successGreen,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -1683,7 +1683,7 @@ class ApplicantDetailsController extends GetxController {
         Get.snackbar(
           'Notice',
           msg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1695,7 +1695,7 @@ class ApplicantDetailsController extends GetxController {
       Get.snackbar(
         'Notice',
         'Failed to add co-applicant. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

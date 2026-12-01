@@ -144,7 +144,7 @@ class MpinLoginController extends GetxController
       Get.snackbar(
         'Missing Phone',
         'Please login with mobile number first',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -203,7 +203,7 @@ class MpinLoginController extends GetxController
         Get.snackbar(
           'Success',
           model.message.isNotEmpty ? model.message : 'Login successful.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -230,7 +230,7 @@ class MpinLoginController extends GetxController
         Get.snackbar(
           'Login Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -247,7 +247,7 @@ class MpinLoginController extends GetxController
       Get.snackbar(
         'Error',
         'Failed to login: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -269,7 +269,7 @@ class MpinLoginController extends GetxController
       Get.snackbar(
         'Biometrics Unavailable',
         'Biometric hardware is not available or no fingerprint is enrolled on this device.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -289,7 +289,7 @@ class MpinLoginController extends GetxController
       Get.snackbar(
         'Login with MPIN First',
         'Log in with your 6-digit MPIN once to enable fingerprint login.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -306,7 +306,7 @@ class MpinLoginController extends GetxController
         Get.snackbar(
           'No Internet Connection',
           'Please check your internet connection and try again.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),

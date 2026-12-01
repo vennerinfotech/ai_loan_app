@@ -45,7 +45,7 @@ class RecommendedLoanOffersController extends GetxController {
         Get.snackbar(
           'Notice',
           msg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -56,7 +56,7 @@ class RecommendedLoanOffersController extends GetxController {
       Get.snackbar(
         'Notice',
         'Failed to fetch loan suggestions. Please check your connection.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

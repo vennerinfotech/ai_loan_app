@@ -1441,7 +1441,7 @@ class DocumentWalletScreen extends StatelessWidget {
           'Notice',
           res['message']?.toString() ??
               'Unable to verify document access. Please try again.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1455,7 +1455,7 @@ class DocumentWalletScreen extends StatelessWidget {
       Get.snackbar(
         'Error',
         'Failed to verify document access. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

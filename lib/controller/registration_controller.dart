@@ -135,7 +135,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Required',
         'Please enter your full name',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -147,7 +147,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Invalid Mobile',
         'Please enter a valid 10-digit mobile number',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -159,7 +159,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Terms Required',
         'Please agree to the Terms & Privacy Policy to continue',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -210,7 +210,7 @@ class RegistrationController extends GetxController
           model.message.isNotEmpty
               ? model.message
               : 'Registration successful. OTP sent to mobile.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -226,7 +226,7 @@ class RegistrationController extends GetxController
         Get.snackbar(
           'Registration Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -239,7 +239,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Error',
         'Failed to connect to server: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -295,7 +295,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Error',
         'Mobile number is missing',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -337,7 +337,7 @@ class RegistrationController extends GetxController
         Get.snackbar(
           'Success',
           model.message.isNotEmpty ? model.message : 'OTP resent successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -349,7 +349,7 @@ class RegistrationController extends GetxController
         Get.snackbar(
           'Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -362,7 +362,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Error',
         'Failed to resend OTP: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -378,7 +378,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Incomplete OTP',
         'Please enter the complete 6-digit OTP',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -424,7 +424,7 @@ class RegistrationController extends GetxController
           model.message.isNotEmpty
               ? model.message
               : 'OTP verified successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -439,7 +439,7 @@ class RegistrationController extends GetxController
         Get.snackbar(
           'Verification Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -452,7 +452,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Error',
         'Failed to verify OTP: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -599,7 +599,7 @@ class RegistrationController extends GetxController
           newModel.message.isNotEmpty
               ? newModel.message
               : 'MPIN set successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -625,7 +625,7 @@ class RegistrationController extends GetxController
         Get.snackbar(
           'Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -638,7 +638,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Error',
         'Failed to set MPIN: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

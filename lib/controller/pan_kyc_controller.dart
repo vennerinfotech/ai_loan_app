@@ -86,7 +86,7 @@ class PanKycController extends GetxController {
       Get.snackbar(
         'Invalid PAN Number',
         'Please enter a valid 10-character PAN (5 letters, 4 numbers, 1 letter).',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade700,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -185,7 +185,7 @@ class PanKycController extends GetxController {
       Get.snackbar(
         'Upload Error',
         'Please select or capture a PAN card image first.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade700,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -272,7 +272,7 @@ class PanKycController extends GetxController {
         Get.snackbar(
           'PAN Uploaded',
           response['message']?.toString() ?? 'PAN card uploaded successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -284,7 +284,7 @@ class PanKycController extends GetxController {
         Get.snackbar(
           'Upload Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -298,7 +298,7 @@ class PanKycController extends GetxController {
       Get.snackbar(
         'Upload Error',
         'Failed to upload PAN card: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -335,7 +335,7 @@ class PanKycController extends GetxController {
       Get.snackbar(
         'Camera Error',
         'Could not access camera on this device.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -370,7 +370,7 @@ class PanKycController extends GetxController {
       Get.snackbar(
         'Gallery Error',
         'Could not access gallery on this device.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -412,7 +412,7 @@ class PanKycController extends GetxController {
       Get.snackbar(
         'Upload Required',
         'Please capture or select your PAN card photo to proceed.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade700,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -448,7 +448,7 @@ class PanKycController extends GetxController {
     Get.snackbar(
       'Edit PAN Details',
       'If your name on PAN has typographical errors, you can re-upload or update via NSDL/UTI portal.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: AppColors.indigo,
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),

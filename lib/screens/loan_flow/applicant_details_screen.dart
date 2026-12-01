@@ -1847,7 +1847,11 @@ class ApplicantDetailsScreen extends StatelessWidget {
 
     final coApplicantId = details.coApplicantId ?? details.coApplicant?.id;
     if (coApplicantId == null) {
-      Get.snackbar('Notice', 'Co-Applicant information is missing.');
+      Get.snackbar(
+        'Notice',
+        'Co-Applicant information is missing.',
+        snackPosition: SnackPosition.TOP,
+      );
       return;
     }
 
@@ -1903,7 +1907,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
         Get.snackbar(
           'Notice',
           'No document file available to view.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -1972,7 +1976,7 @@ class ApplicantDetailsScreen extends StatelessWidget {
                   Get.snackbar(
                     'Notice',
                     'Document unlocked. Please tap View again.',
-                    snackPosition: SnackPosition.BOTTOM,
+                    snackPosition: SnackPosition.TOP,
                     backgroundColor: AppColors.navy,
                     colorText: Colors.white,
                     margin: const EdgeInsets.all(16),

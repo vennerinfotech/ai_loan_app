@@ -221,7 +221,7 @@ class ImagePickerBottomSheet {
       Get.snackbar(
         'Upload Unavailable',
         'Could not access the selected document on this device: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),

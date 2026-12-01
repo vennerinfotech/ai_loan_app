@@ -527,7 +527,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 val
                     ? 'You will receive important updates and notifications.'
                     : 'Push notifications are muted on this device.',
-                snackPosition: SnackPosition.BOTTOM,
+                snackPosition: SnackPosition.TOP,
                 backgroundColor: AppColors.navy,
                 colorText: Colors.white,
                 margin: const EdgeInsets.all(16),

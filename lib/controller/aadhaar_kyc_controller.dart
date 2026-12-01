@@ -220,7 +220,7 @@ class AadhaarKycController extends GetxController {
           Get.snackbar(
             'PDF Required',
             'The file must be a PDF.',
-            snackPosition: SnackPosition.BOTTOM,
+            snackPosition: SnackPosition.TOP,
             backgroundColor: Colors.red.shade800,
             colorText: Colors.white,
             margin: const EdgeInsets.all(16),
@@ -239,7 +239,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Picker Error',
         'Failed to select PDF document: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -267,7 +267,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Document Required',
           'Please select a single PDF containing both front and back sides of your Aadhaar card.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -280,7 +280,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Validation Error',
           'The file must be a PDF.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -297,7 +297,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Both Documents Required',
           'Please select both front and back images of your Aadhaar card before uploading.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -402,7 +402,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Upload Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -415,7 +415,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Upload Error',
         'Failed to upload Aadhaar documents: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -432,7 +432,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Invalid Aadhaar',
           'Please enter a valid 12-digit Aadhaar number.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade700,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -590,7 +590,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Invalid Aadhaar',
           'Please enter a valid 12-digit Aadhaar number.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade700,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -645,7 +645,7 @@ class AadhaarKycController extends GetxController {
           'OTP Sent',
           response['message']?.toString() ??
               'Aadhaar OTP sent for verification.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -667,7 +667,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Submission Failed',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -683,7 +683,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to store Aadhaar: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -750,7 +750,7 @@ class AadhaarKycController extends GetxController {
           'OTP Sent',
           response['message']?.toString() ??
               'A new Aadhaar OTP has been sent by UIDAI to mobile linked with ${maskedAadhaarDisplay.value}.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -761,7 +761,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Failed to Resend',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -774,7 +774,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to resend Aadhaar OTP: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -789,7 +789,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Incomplete OTP',
         'Please enter the 6-digit Aadhaar OTP.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -830,7 +830,7 @@ class AadhaarKycController extends GetxController {
           'OTP Verified',
           response['message']?.toString() ??
               'Aadhaar OTP verified successfully.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.navy,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -850,7 +850,7 @@ class AadhaarKycController extends GetxController {
         Get.snackbar(
           'Verification Unsuccessful',
           errorMsg.isNotEmpty ? errorMsg : 'Failed to verify Aadhaar OTP. Please check the code and try again.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -863,7 +863,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Verification Failed',
         'Failed to verify OTP: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -1023,7 +1023,7 @@ class AadhaarKycController extends GetxController {
       Get.snackbar(
         'Confirmation Required',
         'Please confirm that these Aadhaar details are correct and belong to you.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.errorRed,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -1051,7 +1051,7 @@ class AadhaarKycController extends GetxController {
     Get.snackbar(
       'Edit Details',
       'You can update your communication address in application form.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: AppColors.indigo,
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),

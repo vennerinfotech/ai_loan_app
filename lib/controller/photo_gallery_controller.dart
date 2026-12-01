@@ -80,7 +80,7 @@ class PhotoGalleryController extends GetxController {
       Get.snackbar(
         'Share',
         'Sharing features completed successfully!',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
       );
     } catch (_) {
       // ignore

@@ -150,7 +150,7 @@ class CibilScoreController extends GetxController {
         Get.snackbar(
           'Error',
           errorMsg,
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.red.shade800,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
@@ -163,7 +163,7 @@ class CibilScoreController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to fetch CIBIL score: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade800,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
