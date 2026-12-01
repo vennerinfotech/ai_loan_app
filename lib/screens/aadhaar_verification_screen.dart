@@ -105,6 +105,8 @@ class AadhaarVerificationBody extends StatelessWidget {
       controller: controller.aadhaarController,
       onChanged: controller.onAadhaarChanged,
       keyboardType: TextInputType.number,
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: GoogleFonts.poppins(
         textStyle: const TextStyle(
           color: AppColors.inputText,

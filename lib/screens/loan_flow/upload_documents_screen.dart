@@ -164,57 +164,104 @@ class UploadDocumentsBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Render ONLY the fields returned in detail_fields for the selected employment type
-              ...fields.map((field) {
-                final name = field.name ?? '';
-                final label = field.label ?? name;
-                final isReq = field.required == true;
-                final type = field.type?.toLowerCase() ?? 'text';
-
-                if (type == 'select' && field.options.isNotEmpty) {
-                  final dropVal = controller.getDropdownValueForField(
-                    name,
-                    field.options.first,
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Obx(
-                      () => CustomAppDropdown(
-                        label: label,
-                        isRequired: isReq,
-                        value: dropVal.value,
-                        items: field.options,
-                        validator: isReq
-                            ? (val) {
-                                if (val == null || val.trim().isEmpty) {
-                                  return 'Please select $label';
-                                }
-                                return null;
-                              }
-                            : null,
-                        onChanged: (val) {
-                          dropVal.value = val;
-                        },
-                      ),
-                    ),
-                  );
+              ...() {
+                int lastTextIdx = -1;
+                for (int i = 0; i < fields.length; i++) {
+                  final fType = fields[i].type?.toLowerCase() ?? 'text';
+                  if (!(fType == 'select' && fields[i].options.isNotEmpty)) {
+                    lastTextIdx = i;
+                  }
                 }
 
-                final textCtrl = controller.getControllerForField(name);
-                final isNum = type == 'number';
+                return fields.asMap().entries.map((entry) {
+                  final idx = entry.key;
+                  final field = entry.value;
+                  final name = field.name ?? '';
+                  final label = field.label ?? name;
+                  final isReq = field.required == true;
+                  final type = field.type?.toLowerCase() ?? 'text';
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _buildTextField(
-                    label: label,
-                    isRequired: isReq,
-                    hintText: 'Enter $label',
-                    controller: textCtrl,
-                    keyboardType: isNum
-                        ? TextInputType.number
-                        : TextInputType.text,
-                  ),
-                );
-              }),
+                  if (type == 'select' && field.options.isNotEmpty) {
+                    final dropVal = controller.getDropdownValueForField(
+                      name,
+                      field.options.first,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Obx(
+                        () => CustomAppDropdown(
+                          label: label,
+                          isRequired: isReq,
+                          value: dropVal.value,
+                          items: field.options,
+                          validator: isReq
+                              ? (val) {
+                                  if (val == null || val.trim().isEmpty) {
+                                    return 'Please select $label';
+                                  }
+                                  return null;
+                                }
+                              : null,
+                          onChanged: (val) {
+                            dropVal.value = val;
+                          },
+                        ),
+                      ),
+                    );
+                  }
+
+                  final textCtrl = controller.getControllerForField(name);
+                  final isNum = type == 'number';
+                  final isLastDetailText = idx == lastTextIdx;
+
+                  if (isLastDetailText && salaryModes.isNotEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Obx(() {
+                        final currentModeKey =
+                            controller.selectedSalaryMode.value.isNotEmpty
+                            ? controller.selectedSalaryMode.value
+                            : (salaryModes.first.key ?? '');
+                        final currentMode = salaryModes.firstWhereOrNull(
+                          (m) => m.key == currentModeKey,
+                        );
+                        final hasExtraFields =
+                            currentMode != null &&
+                            currentMode.requires.isNotEmpty;
+
+                        return _buildTextField(
+                          label: label,
+                          isRequired: isReq,
+                          hintText: 'Enter $label',
+                          controller: textCtrl,
+                          keyboardType: isNum
+                              ? TextInputType.number
+                              : TextInputType.text,
+                          textInputAction: hasExtraFields
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                        );
+                      }),
+                    );
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _buildTextField(
+                      label: label,
+                      isRequired: isReq,
+                      hintText: 'Enter $label',
+                      controller: textCtrl,
+                      keyboardType: isNum
+                          ? TextInputType.number
+                          : TextInputType.text,
+                      textInputAction: isLastDetailText
+                          ? TextInputAction.done
+                          : TextInputAction.next,
+                    ),
+                  );
+                });
+              }(),
 
               // Dynamic Salary Modes from API
               if (salaryModes.isNotEmpty) ...[
@@ -303,7 +350,10 @@ class UploadDocumentsBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 12),
-                ...currentMode.requires.map((req) {
+                ...currentMode.requires.asMap().entries.map((entry) {
+                  final idx = entry.key;
+                  final req = entry.value;
+                  final isLast = idx == currentMode.requires.length - 1;
                   final label = req == 'cash_salary_amount'
                       ? 'Cash Salary Amount'
                       : (req == 'bank_salary_amount'
@@ -319,6 +369,9 @@ class UploadDocumentsBody extends StatelessWidget {
                       hintText: 'Enter $label',
                       controller: textCtrl,
                       keyboardType: TextInputType.number,
+                      textInputAction: isLast
+                          ? TextInputAction.done
+                          : TextInputAction.next,
                     ),
                   );
                 }),
@@ -679,6 +732,7 @@ class UploadDocumentsBody extends StatelessWidget {
     required TextEditingController controller,
     bool isRequired = false,
     TextInputType keyboardType = TextInputType.text,
+    TextInputAction textInputAction = TextInputAction.next,
     String? Function(String?)? validator,
   }) {
     return Column(
@@ -713,6 +767,7 @@ class UploadDocumentsBody extends StatelessWidget {
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
+          textInputAction: textInputAction,
           validator:
               validator ??
               (val) {

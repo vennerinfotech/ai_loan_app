@@ -166,6 +166,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _FocusableInputField(
                       controller: addressController,
                       hintText: '123, MG Road, Bengaluru 560001',
+                      textInputAction: TextInputAction.done,
                     ),
 
                     const SizedBox(height: 14),
@@ -497,11 +498,13 @@ class _FocusableInputField extends StatefulWidget {
   final TextEditingController controller;
   final String hintText;
   final TextInputType keyboardType;
+  final TextInputAction textInputAction;
 
   const _FocusableInputField({
     required this.controller,
     required this.hintText,
     this.keyboardType = TextInputType.text,
+    this.textInputAction = TextInputAction.next,
   });
 
   @override
@@ -547,6 +550,7 @@ class _FocusableInputFieldState extends State<_FocusableInputField> {
         controller: widget.controller,
         focusNode: _focusNode,
         keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
         style: GoogleFonts.poppins(
           textStyle: const TextStyle(
             color: AppColors.textDark,

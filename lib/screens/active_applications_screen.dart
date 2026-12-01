@@ -64,8 +64,9 @@ class ActiveApplicationsScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     itemCount: filtered.length + (hasLoadingMore ? 1 : 0),
                     separatorBuilder: (_, index) {
-                      if (index >= filtered.length - 1)
+                      if (index >= filtered.length - 1) {
                         return const SizedBox.shrink();
+                      }
                       return const SizedBox(height: 14);
                     },
                     itemBuilder: (context, index) {
@@ -173,6 +174,8 @@ class ActiveApplicationsScreen extends StatelessWidget {
       child: TextFormField(
         controller: controller.searchController,
         onChanged: controller.onSearchChanged,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         style: GoogleFonts.poppins(
           textStyle: const TextStyle(
             color: AppColors.textDark,

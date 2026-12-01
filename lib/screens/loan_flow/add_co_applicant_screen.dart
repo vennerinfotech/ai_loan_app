@@ -125,17 +125,44 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                               ),
                             )
                           else
-                            ...controller.activeAddFormFields.map((field) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 18),
-                                child: _buildDynamicFormField(
-                                  context,
-                                  controller,
-                                  field,
-                                  isGuarantor,
-                                ),
-                              );
-                            }),
+                            ...() {
+                              int lastTextIdx = -1;
+                              for (
+                                int i = 0;
+                                i < controller.activeAddFormFields.length;
+                                i++
+                              ) {
+                                final fType =
+                                    controller.activeAddFormFields[i].type
+                                        ?.toLowerCase() ??
+                                    'text';
+                                if (fType != 'select') {
+                                  lastTextIdx = i;
+                                }
+                              }
+
+                              return controller.activeAddFormFields
+                                  .asMap()
+                                  .entries
+                                  .map((entry) {
+                                    final idx = entry.key;
+                                    final field = entry.value;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 18,
+                                      ),
+                                      child: _buildDynamicFormField(
+                                        context,
+                                        controller,
+                                        field,
+                                        isGuarantor,
+                                        textInputAction: idx == lastTextIdx
+                                            ? TextInputAction.done
+                                            : TextInputAction.next,
+                                      ),
+                                    );
+                                  });
+                            }(),
 
                           const SizedBox(height: 8),
 
@@ -212,8 +239,9 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
     BuildContext context,
     ApplicantDetailsController controller,
     CoApplicantFormField field,
-    bool isGuarantor,
-  ) {
+    bool isGuarantor, {
+    TextInputAction textInputAction = TextInputAction.next,
+  }) {
     final type = field.type?.toLowerCase() ?? 'text';
     final name = field.name ?? '';
     final alias = field.alias ?? '';
@@ -327,6 +355,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
           TextFormField(
             controller: controller.mobileNumberController,
             keyboardType: TextInputType.phone,
+            textInputAction: textInputAction,
             maxLength: 10,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -435,6 +464,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
         TextFormField(
           controller: controller.fullNameController,
           keyboardType: TextInputType.name,
+          textInputAction: textInputAction,
           maxLength: field.max,
           validator: (val) {
             final text = val?.trim() ?? '';

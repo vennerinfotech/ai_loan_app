@@ -1156,6 +1156,8 @@ class DocumentWalletScreen extends StatelessWidget {
       child: TextField(
         controller: controller.searchController,
         onChanged: controller.onSearchChanged,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         style: GoogleFonts.poppins(
           textStyle: const TextStyle(
             color: AppColors.textDark,

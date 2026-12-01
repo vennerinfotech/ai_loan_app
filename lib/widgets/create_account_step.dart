@@ -70,6 +70,7 @@ class CreateAccountStep extends StatelessWidget {
             hintText: 'Aarav Mehta',
             prefixIcon: Icons.person_outline_rounded,
             keyboardType: TextInputType.name,
+            textInputAction: TextInputAction.next,
             onChanged: (val) => controller.fullName.value = val,
           ),
           const SizedBox(height: 20),
@@ -90,6 +91,7 @@ class CreateAccountStep extends StatelessWidget {
           // Mobile number input with +91 prefix and digits-only number keyboard
           _MobileNumberField(
             controller: controller.mobileNumberController,
+            textInputAction: TextInputAction.next,
             onChanged: (val) => controller.mobileNumber.value = val,
           ),
           const SizedBox(height: 20),
@@ -108,12 +110,17 @@ class CreateAccountStep extends StatelessWidget {
           const SizedBox(height: 8),
 
           // Email input with dynamic focus border
-          _FocusableTextField(
-            controller: controller.emailController,
-            hintText: 'you@example.com',
-            prefixIcon: Icons.mail_outline_rounded,
-            keyboardType: TextInputType.emailAddress,
-            onChanged: (val) => controller.email.value = val,
+          Obx(
+            () => _FocusableTextField(
+              controller: controller.emailController,
+              hintText: 'you@example.com',
+              prefixIcon: Icons.mail_outline_rounded,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: controller.showReferralField.value
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              onChanged: (val) => controller.email.value = val,
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -220,6 +227,7 @@ class CreateAccountStep extends StatelessWidget {
               controller: controller.referralCodeController,
               hintText: 'Enter referral code',
               prefixIcon: Icons.confirmation_number_outlined,
+              textInputAction: TextInputAction.done,
               onChanged: (val) => controller.referralCode.value = val,
             ),
           ],
@@ -430,6 +438,7 @@ class _FocusableTextField extends StatelessWidget {
   final String hintText;
   final IconData prefixIcon;
   final TextInputType keyboardType;
+  final TextInputAction textInputAction;
   final ValueChanged<String>? onChanged;
 
   const _FocusableTextField({
@@ -437,6 +446,7 @@ class _FocusableTextField extends StatelessWidget {
     required this.hintText,
     required this.prefixIcon,
     this.keyboardType = TextInputType.text,
+    this.textInputAction = TextInputAction.next,
     this.onChanged,
   });
 
@@ -445,6 +455,7 @@ class _FocusableTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textInputAction: textInputAction,
       onChanged: onChanged,
       style: GoogleFonts.poppins(
         textStyle: const TextStyle(
@@ -492,15 +503,21 @@ class _FocusableTextField extends StatelessWidget {
 /// Mobile number input field directly using native TextFormField (no wrapped container)
 class _MobileNumberField extends StatelessWidget {
   final TextEditingController controller;
+  final TextInputAction textInputAction;
   final ValueChanged<String>? onChanged;
 
-  const _MobileNumberField({required this.controller, this.onChanged});
+  const _MobileNumberField({
+    required this.controller,
+    this.textInputAction = TextInputAction.next,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
+      textInputAction: textInputAction,
       maxLength: 10,
       onChanged: onChanged,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],

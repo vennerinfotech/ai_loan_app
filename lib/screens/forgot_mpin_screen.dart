@@ -193,6 +193,8 @@ class ForgotMpinScreen extends StatelessWidget {
       controller: controller.mobileController,
       onChanged: controller.onMobileChanged,
       keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       enableSuggestions: false,
       autocorrect: false,
       inputFormatters: [

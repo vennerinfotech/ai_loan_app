@@ -179,6 +179,8 @@ class _EnterPanBodyState extends State<EnterPanBody> {
       controller: controller.panController,
       focusNode: _panFocusNode,
       keyboardType: _currentKeyboardType,
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
       onChanged: controller.onPanChanged,
       textCapitalization: TextCapitalization.characters,
       inputFormatters: [

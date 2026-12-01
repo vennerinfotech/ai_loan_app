@@ -565,6 +565,8 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
         TextFormField(
           controller: _phoneController,
           keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
           maxLength: 10,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,

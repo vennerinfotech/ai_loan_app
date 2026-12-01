@@ -707,6 +707,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           hintText: 'Enter complete address',
           maxLines: 2,
           readOnly: !_isEditing,
+          textInputAction: TextInputAction.done,
           onChanged: (_) => profileController.clearFieldError('address'),
           validator: (_) => profileController.fieldErrors['address'],
         ),
@@ -919,6 +920,7 @@ class _PersonalInputField extends StatefulWidget {
   final String hintText;
   final bool readOnly;
   final TextInputType keyboardType;
+  final TextInputAction textInputAction;
   final int maxLines;
   final Widget? suffixIcon;
   final FormFieldValidator<String>? validator;
@@ -930,6 +932,7 @@ class _PersonalInputField extends StatefulWidget {
     required this.hintText,
     this.readOnly = false,
     this.keyboardType = TextInputType.text,
+    this.textInputAction = TextInputAction.next,
     this.maxLines = 1,
     this.suffixIcon,
     this.validator,
@@ -1016,6 +1019,7 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
                   fieldState.didChange(val);
                 },
                 keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
                 maxLines: widget.maxLines,
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(
