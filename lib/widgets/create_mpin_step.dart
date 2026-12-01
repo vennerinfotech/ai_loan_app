@@ -107,6 +107,7 @@ class CreateMpinStep extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
+              const SizedBox(height: 12),
               _buildLightKeypad(),
               const SizedBox(height: 16),
               _buildSetMpinButton(),
