@@ -320,23 +320,51 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen>
     );
   }
 
-  /// Footer Link: "Forgot MPIN?"
+  /// Footer Links: "← Back to login" (left) & "Forgot MPIN?" (right)
   Widget _buildFooterLinks(MpinLoginController controller) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: GestureDetector(
-        onTap: controller.forgotMpin,
-        child: Text(
-          'Forgot MPIN?',
-          style: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              color: AppColors.primaryPurple,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        GestureDetector(
+          onTap: controller.useMobileNumber,
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.arrow_back_rounded,
+                color: AppColors.primaryPurple,
+                size: 15,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'Back to login',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.primaryPurple,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        GestureDetector(
+          onTap: controller.forgotMpin,
+          behavior: HitTestBehavior.opaque,
+          child: Text(
+            'Forgot MPIN?',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.primaryPurple,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

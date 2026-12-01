@@ -332,7 +332,11 @@ class MpinLoginController extends GetxController
     if (isSubmitting.value) return;
     mpin.value = '';
     userPhone.value = '';
-    Get.to(() => const LoginWithMobileScreen());
+    if (Get.key.currentState?.canPop() == true) {
+      Get.back();
+    } else {
+      Get.offAll(() => const LoginWithMobileScreen());
+    }
   }
 
   void forgotMpin() {

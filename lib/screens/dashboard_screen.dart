@@ -4,10 +4,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:timelines_plus/timelines_plus.dart';
 
 import '../models/dashboard_response_model.dart';
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
+import '../widgets/logout_dialog.dart';
 
 /// Compact, compressed Dashboard screen with sticky non-scrollable header.
 class DashboardScreen extends StatelessWidget {
@@ -50,8 +52,8 @@ class DashboardScreen extends StatelessWidget {
                         _buildCibilScoreCard(controller),
                         const SizedBox(height: 12),
 
-                        // Complete your KYC Card (Compact)
-                        _buildKycStatusCard(controller),
+                        // Application Journey Stepper Card
+                        _buildApplicationJourneyCard(controller),
                         const SizedBox(height: 12),
 
                         // 2x2 Feature Grid (Compact)
@@ -275,7 +277,7 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  /// Sticky top user bar: Avatar, Greeting, User Name, Notification icon
+  /// Sticky top user bar: Avatar, Greeting, User Name, Logout icon button
   Widget _buildStickyTopHeader(
     DashboardController controller, {
     bool isLoading = false,
@@ -376,48 +378,35 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
 
-          // Notification Action Button with Badge (no onTap placeholder navigation)
-          Stack(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.dashboardCardBorder,
-                    width: 1.2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
+          // Logout Action Button
+          GestureDetector(
+            onTap: showLogoutConfirmationDialog,
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.errorRedBg,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.errorRed.withValues(alpha: 0.2),
+                  width: 1.2,
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.notifications_none_rounded,
-                    color: AppColors.textDark,
-                    size: 19,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
                   ),
+                ],
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.logout_rounded,
+                  color: AppColors.errorRed,
+                  size: 18,
                 ),
               ),
-              Positioned(
-                top: 9,
-                right: 10,
-                child: Container(
-                  width: 6,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryPurple,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -666,233 +655,347 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  /// Compact Complete your KYC Card with reduced radius & padding
-  Widget _buildKycStatusCard(DashboardController controller) {
-    return Obx(() {
-      final isAadhaarDone = controller.isAadhaarCompleted;
-      final isPanDone = controller.isPanCompleted;
-      final isKycDone = controller.checkIsKycCompleted;
+  /// Application Journey vertical stepper card matching reference UI.
+  /// Renders static journey layout when grouped journey data is not provided by API.
+  Widget _buildApplicationJourneyCard(DashboardController controller) {
+    const emeraldGreen = Color(0xFF059669);
+    const emeraldBright = Color(0xFF10B981);
+    const emeraldTint = Color(0xFFECFDF5);
+    const emeraldBorder = Color(0xFFA7F3D0);
+    const stageCardBg = Color(0xFFF8FAFC);
 
-      String stepsText = '1 of 3 steps done • ~3 min left';
-      if (isKycDone || (isAadhaarDone && isPanDone)) {
-        stepsText = '3 of 3 steps done • All verified ✓';
-      } else if (isAadhaarDone) {
-        stepsText = '2 of 3 steps done • ~1 min left';
-      }
+    final leadId = controller.dashboardData.value?.applicationStatus?.latestLead;
+    final leadRef = (leadId is Map && leadId['id'] != null)
+        ? '#${leadId['id']}'
+        : '#119';
 
-      return GestureDetector(
-        onTap: isKycDone
-            ? null
-            : () => controller.onDashboardOptionSelected('Complete your KYC'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppColors.dashboardCardBorder,
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    final steps = [
+      (stepLabel: 'STEP 01', title: 'Aadhaar'),
+      (stepLabel: 'STEP 02', title: 'PAN Verification'),
+      (stepLabel: 'CO-APP', title: 'Co-App Identity'),
+      (stepLabel: 'CO-APP', title: 'Co-App PAN'),
+      (stepLabel: 'STEP 03', title: 'Credit Report'),
+      (stepLabel: 'STEP 04', title: 'Loan Plan'),
+      (stepLabel: 'STEP 05', title: 'Business Docs'),
+      (stepLabel: 'STEP 06', title: 'Lead Processing'),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-          child: Column(
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header: Icon + Application Journey + 100% Completed pill
+          Row(
             children: [
-              Row(
-                children: [
-                  // Icon box: Soft green when completed, soft orange when pending
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isKycDone
-                          ? AppColors.successGreen.withValues(alpha: 0.12)
-                          : AppColors.kycNotLinkedCircleBg,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        isKycDone
-                            ? Icons.verified_user_rounded
-                            : Icons.shield_outlined,
-                        color: isKycDone
-                            ? AppColors.successGreen
-                            : AppColors.warningAmber,
-                        size: 19,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.indigoTint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.assignment_turned_in_outlined,
+                    color: AppColors.indigo,
+                    size: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Application Journey',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isKycDone ? 'KYC Completed' : 'Complete your KYC',
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    Text(
+                      '${steps.length} of ${steps.length} steps verified',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          stepsText,
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: isKycDone
-                                  ? AppColors.successGreen
-                                  : AppColors.textDarkSecondary,
-                              fontSize: 11,
-                              fontWeight: isKycDone
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-
-                  Icon(
-                    isKycDone
-                        ? Icons.check_circle_rounded
-                        : Icons.chevron_right_rounded,
-                    color: isKycDone
-                        ? AppColors.successGreen
-                        : AppColors.textDarkSecondary,
-                    size: 20,
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-
-              // 3-step progress bar row
-              Row(
-                children: [
-                  // Step 1: Mobile
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          height: 2.5,
-                          decoration: BoxDecoration(
-                            color: isKycDone
-                                ? AppColors.successGreen
-                                : AppColors.primaryPurple,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Mobile ✓',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: isKycDone
-                                  ? AppColors.successGreen
-                                  : AppColors.primaryPurple,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: emeraldTint,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: emeraldBorder, width: 1),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.trending_up_rounded,
+                      size: 13,
+                      color: emeraldGreen,
                     ),
-                  ),
-                  const SizedBox(width: 6),
-
-                  // Step 2: Aadhaar
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          height: 2.5,
-                          decoration: BoxDecoration(
-                            color: (isKycDone || isAadhaarDone)
-                                ? (isKycDone
-                                      ? AppColors.successGreen
-                                      : AppColors.primaryPurple)
-                                : AppColors.indicatorInactive,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '100% Completed',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: emeraldGreen,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          (isKycDone || isAadhaarDone)
-                              ? 'Aadhaar ✓'
-                              : 'Aadhaar',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: (isKycDone || isAadhaarDone)
-                                  ? (isKycDone
-                                        ? AppColors.successGreen
-                                        : AppColors.primaryPurple)
-                                  : AppColors.textDarkSecondary,
-                              fontSize: 10.5,
-                              fontWeight: (isKycDone || isAadhaarDone)
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-
-                  // Step 3: PAN
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          height: 2.5,
-                          decoration: BoxDecoration(
-                            color: (isKycDone || isPanDone)
-                                ? (isKycDone
-                                      ? AppColors.successGreen
-                                      : AppColors.primaryPurple)
-                                : AppColors.indicatorInactive,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          (isKycDone || isPanDone) ? 'PAN ✓' : 'PAN',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: (isKycDone || isPanDone)
-                                  ? (isKycDone
-                                        ? AppColors.successGreen
-                                        : AppColors.primaryPurple)
-                                  : AppColors.textDarkSecondary,
-                              fontSize: 10.5,
-                              fontWeight: (isKycDone || isPanDone)
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
+          const SizedBox(height: 14),
+
+          // Scrollable Individual Timeline Steps (via timelines_plus)
+          SizedBox(
+            height: 270,
+            child: Timeline.tileBuilder(
+              padding: EdgeInsets.zero,
+              theme: TimelineThemeData(
+                nodePosition: 0,
+                indicatorPosition: 0.28,
+                indicatorTheme: const IndicatorThemeData(size: 22),
+                connectorTheme: const ConnectorThemeData(
+                  thickness: 2,
+                  space: 24,
+                  color: emeraldBright,
+                ),
+              ),
+              builder: TimelineTileBuilder.connected(
+                connectionDirection: ConnectionDirection.before,
+                itemCount: steps.length,
+                indicatorBuilder: (_, index) => const DotIndicator(
+                  size: 22,
+                  color: emeraldBright,
+                  child: Center(
+                    child: Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 13,
+                    ),
+                  ),
+                ),
+                connectorBuilder: (_, index, type) =>
+                    const SolidLineConnector(color: emeraldBright),
+                contentsBuilder: (_, index) {
+                  final step = steps[index];
+                  final isLast = index == steps.length - 1;
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      left: 8,
+                      bottom: isLast ? 0 : 10,
+                    ),
+                    child: _buildJourneyStepCard(
+                      stepLabel: step.stepLabel,
+                      title: step.title,
+                      emeraldGreen: emeraldGreen,
+                      emeraldBright: emeraldBright,
+                      emeraldTint: emeraldTint,
+                      stageCardBg: stageCardBg,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // Bottom Banner: Application Submitted Successfully!
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: emeraldTint,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: emeraldBorder, width: 1),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(
+                    color: emeraldGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Application Submitted Successfully!',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      RichText(
+                        text: TextSpan(
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w400,
+                              height: 1.35,
+                            ),
+                          ),
+                          children: [
+                            const TextSpan(text: 'Lead reference '),
+                            TextSpan(
+                              text: leadRef,
+                              style: const TextStyle(
+                                color: AppColors.textDark,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const TextSpan(
+                              text: ' is under final disbursement review.',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildJourneyStepCard({
+    required String stepLabel,
+    required String title,
+    required Color emeraldGreen,
+    required Color emeraldBright,
+    required Color emeraldTint,
+    required Color stageCardBg,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: stageCardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.line.withValues(alpha: 0.7),
+          width: 1,
         ),
-      );
-    });
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: emeraldBright,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      stepLabel,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: emeraldGreen,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: emeraldTint,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'Completed',
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: emeraldGreen,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Compact 2x2 Feature Grid: Reduced height to 112, radius to 14
