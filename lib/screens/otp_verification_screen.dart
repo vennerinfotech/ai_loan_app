@@ -238,7 +238,6 @@ class OtpVerificationScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(1),
         ),
       ),
-      onCompleted: (pin) => controller.verifyOtp(),
     );
   }
 

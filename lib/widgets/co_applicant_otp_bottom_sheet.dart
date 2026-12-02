@@ -7,6 +7,7 @@ import 'package:pinput/pinput.dart';
 
 import '../controller/applicant_details_controller.dart';
 import '../services/api_service.dart';
+import '../services/otp_auto_fill_helper.dart';
 import '../theme/app_colors.dart';
 
 /// Modal Bottom Sheet for Co-Applicant OTP verification:
@@ -66,6 +67,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
   dynamic _devOtp;
   int _resendSeconds = 30;
   Timer? _countdownTimer;
+  Timer? _autoFillTimer;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -92,10 +94,26 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _autoFillTimer?.cancel();
     _phoneController.dispose();
     _otpController.dispose();
     _otpFocusNode.dispose();
     super.dispose();
+  }
+
+  void _scheduleDevOtpAutoFill(dynamic rawOtp) {
+    _autoFillTimer?.cancel();
+    _otpController.clear();
+    final otpStr = rawOtp?.toString().trim() ?? '';
+    if (otpStr.isEmpty) return;
+    _autoFillTimer = scheduleOtpAutoFill(
+      controller: _otpController,
+      otp: otpStr,
+      canFill: () => mounted,
+      onFilled: (_) {
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   void _startCountdown(int seconds) {
@@ -167,6 +185,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
         });
 
         _startCountdown(resendAfter);
+        _scheduleDevOtpAutoFill(rawOtp);
 
         // Auto-request focus for OTP input
         Future.delayed(const Duration(milliseconds: 250), () {
@@ -233,6 +252,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
         });
 
         _startCountdown(resendAfter);
+        _scheduleDevOtpAutoFill(rawOtp);
 
         Get.snackbar(
           'OTP Resent',
@@ -711,7 +731,7 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
         const SizedBox(height: 14),
 
         // Quick test OTP chip if provided by API (dev convenience)
-        if (_devOtp != null) ...[
+        if (enableTestOtpAutoFill && _devOtp != null) ...[
           GestureDetector(
             onTap: () {
               final otpStr = _devOtp.toString();
@@ -767,7 +787,6 @@ class _CoApplicantOtpBottomSheetState extends State<CoApplicantOtpBottomSheet> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             showCursor: true,
-            onCompleted: (_) => _handleVerifyOtp(),
           ),
         ),
         const SizedBox(height: 16),

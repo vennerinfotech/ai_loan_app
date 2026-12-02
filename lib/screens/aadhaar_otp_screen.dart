@@ -173,7 +173,6 @@ class AadhaarOtpBody extends StatelessWidget {
       followingPinTheme: defaultTheme,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       onChanged: controller.onOtpChanged,
-      onCompleted: (pin) => controller.verifyOtp(),
     );
   }
 

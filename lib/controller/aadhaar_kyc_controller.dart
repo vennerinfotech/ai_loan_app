@@ -18,6 +18,7 @@ import '../widgets/aadhaar_extracting_dialog.dart';
 import '../models/aadhaar_kyc_model.dart';
 import '../models/upload_aadhaar_model.dart';
 import '../services/api_service.dart';
+import '../services/otp_auto_fill_helper.dart';
 import '../services/session_manager.dart';
 
 /// GetX controller for Aadhaar KYC Verification flow.
@@ -77,6 +78,7 @@ class AadhaarKycController extends GetxController {
   final resendCountdown = 43.obs;
   final canResend = false.obs;
   Timer? _resendTimer;
+  Timer? _autoFillTimer;
 
   // Branching condition: Is mobile linked to Aadhaar?
   // Defaults to true, can be toggled to test both branches
@@ -112,6 +114,7 @@ class AadhaarKycController extends GetxController {
   @override
   void onClose() {
     _resendTimer?.cancel();
+    _autoFillTimer?.cancel();
     super.onClose();
   }
 
@@ -626,14 +629,20 @@ class AadhaarKycController extends GetxController {
             otpExpiresAt.value = model.expiresAt!;
           }
 
-          final testOtp = model.otp?.toString();
+          _autoFillTimer?.cancel();
+          otpController.clear();
+          otpCode.value = '';
+          final testOtp = model.otp?.toString().trim();
           if (testOtp != null && testOtp.isNotEmpty) {
-            otpCode.value = testOtp;
-            otpController.value = TextEditingValue(
-              text: testOtp,
-              selection: TextSelection.collapsed(offset: testOtp.length),
+            _autoFillTimer = scheduleOtpAutoFill(
+              controller: otpController,
+              otp: testOtp,
+              canFill: () => !isClosed,
+              onFilled: (val) {
+                otpCode.value = val;
+                debugPrint('Auto-filled test Aadhaar OTP: $val');
+              },
             );
-            debugPrint('Auto-filled test Aadhaar OTP: $testOtp');
           }
         }
 
@@ -738,10 +747,19 @@ class AadhaarKycController extends GetxController {
           if (model.expiresAt != null) {
             otpExpiresAt.value = model.expiresAt!;
           }
+          _autoFillTimer?.cancel();
+          otpController.clear();
+          otpCode.value = '';
           if (model.otp != null) {
-            final testOtp = model.otp.toString();
-            otpController.text = testOtp;
-            otpCode.value = testOtp;
+            final testOtp = model.otp.toString().trim();
+            if (testOtp.isNotEmpty) {
+              _autoFillTimer = scheduleOtpAutoFill(
+                controller: otpController,
+                otp: testOtp,
+                canFill: () => !isClosed,
+                onFilled: (val) => otpCode.value = val,
+              );
+            }
           }
         }
 

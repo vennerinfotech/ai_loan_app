@@ -188,7 +188,6 @@ class VerifyOtpStep extends StatelessWidget {
           borderRadius: BorderRadius.circular(1),
         ),
       ),
-      onCompleted: (pin) => controller.verifyOtp(),
     );
   }
 

@@ -8,6 +8,7 @@ import '../screens/reset_mpin_screen.dart';
 import '../screens/main_nav_screen.dart';
 import '../services/session_manager.dart';
 import '../services/api_service.dart';
+import '../services/otp_auto_fill_helper.dart';
 import '../models/auth_response_model.dart';
 
 enum OtpVerificationType { forgotMpin, loginWithMobile }
@@ -32,6 +33,7 @@ class OtpVerificationController extends GetxController {
   final resendCountdown = 57.obs;
   final canResend = false.obs;
   Timer? _resendTimer;
+  Timer? _autoFillTimer;
 
   final isVerifying = false.obs;
   final isResending = false.obs;
@@ -48,12 +50,14 @@ class OtpVerificationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    if (initialOtp != null && initialOtp!.isNotEmpty) {
-      otpController.value = TextEditingValue(
-        text: initialOtp!,
-        selection: TextSelection.collapsed(offset: initialOtp!.length),
+    final trimmedOtp = initialOtp?.trim();
+    if (trimmedOtp != null && trimmedOtp.isNotEmpty) {
+      _autoFillTimer = scheduleOtpAutoFill(
+        controller: otpController,
+        otp: trimmedOtp,
+        canFill: () => !isClosed,
+        onFilled: (val) => otpCode.value = val,
       );
-      otpCode.value = initialOtp!;
     }
     startResendTimer();
   }
@@ -61,6 +65,7 @@ class OtpVerificationController extends GetxController {
   @override
   void onClose() {
     _resendTimer?.cancel();
+    _autoFillTimer?.cancel();
     otpController.dispose();
     otpFocusNode.dispose();
     super.onClose();
@@ -88,9 +93,6 @@ class OtpVerificationController extends GetxController {
     if (otpController.text.length < 6) {
       otpController.text += digit;
       otpCode.value = otpController.text;
-      if (otpCode.value.length == 6) {
-        verifyOtp();
-      }
     }
   }
 
@@ -120,14 +122,20 @@ class OtpVerificationController extends GetxController {
 
         if (isSuccess) {
           final model = AuthResponseModel.fromJson(response);
-          final newOtp = model.data?.otp?.toString();
+          _autoFillTimer?.cancel();
+          otpController.clear();
+          otpCode.value = '';
+          final newOtp = model.data?.otp?.toString().trim();
           if (newOtp != null && newOtp.isNotEmpty) {
-            otpController.value = TextEditingValue(
-              text: newOtp,
-              selection: TextSelection.collapsed(offset: newOtp.length),
+            _autoFillTimer = scheduleOtpAutoFill(
+              controller: otpController,
+              otp: newOtp,
+              canFill: () => !isClosed,
+              onFilled: (val) {
+                otpCode.value = val;
+                debugPrint('Auto-filled resent Forgot MPIN OTP: $val');
+              },
             );
-            otpCode.value = newOtp;
-            debugPrint('Auto-filled resent Forgot MPIN OTP: $newOtp');
           }
 
           startResendTimer();

@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../models/registration_step.dart';
 import '../models/auth_response_model.dart';
 import '../services/api_service.dart';
+import '../services/otp_auto_fill_helper.dart';
 import '../services/session_manager.dart';
 import '../services/biometric_service.dart';
 import '../screens/login_with_mpin_screen.dart';
@@ -64,6 +65,7 @@ class RegistrationController extends GetxController
   final resendCountdown = 57.obs;
   final canResend = false.obs;
   Timer? _resendTimer;
+  Timer? _autoFillTimer;
 
   /// Masked phone number for OTP screen display
   String get maskedPhone {
@@ -98,6 +100,7 @@ class RegistrationController extends GetxController
   void onClose() {
     mpinOrbitAnimation.dispose();
     _resendTimer?.cancel();
+    _autoFillTimer?.cancel();
     super.onClose();
   }
 
@@ -194,15 +197,23 @@ class RegistrationController extends GetxController
           mobileNumber.value = model.data!.phone!;
         }
 
-        // Auto-fill OTP from response for testing
+        // Clear previous OTP and auto-fill after 2s delay for testing
+        _autoFillTimer?.cancel();
+        otpController.clear();
+        otpCode.value = '';
         if (model.data?.otp != null) {
-          final otp = model.data!.otp.toString();
-          otpController.value = TextEditingValue(
-            text: otp,
-            selection: TextSelection.collapsed(offset: otp.length),
-          );
-          otpCode.value = otp;
-          debugPrint('Auto-filled OTP: $otp');
+          final otp = model.data!.otp.toString().trim();
+          if (otp.isNotEmpty) {
+            _autoFillTimer = scheduleOtpAutoFill(
+              controller: otpController,
+              otp: otp,
+              canFill: () => !isClosed,
+              onFilled: (val) {
+                otpCode.value = val;
+                debugPrint('Auto-filled OTP: $val');
+              },
+            );
+          }
         }
 
         Get.snackbar(
@@ -318,18 +329,23 @@ class RegistrationController extends GetxController
         final model = AuthResponseModel.fromJson(response);
         authResponse.value = model;
 
-        // Auto-fill resent OTP for testing
+        // Clear previous OTP and auto-fill resent OTP after 2s delay for testing
+        _autoFillTimer?.cancel();
+        otpController.clear();
+        otpCode.value = '';
         if (model.data?.otp != null) {
-          final otp = model.data!.otp.toString();
-          otpController.value = TextEditingValue(
-            text: otp,
-            selection: TextSelection.collapsed(offset: otp.length),
-          );
-          otpCode.value = otp;
-          debugPrint('Auto-filled resent OTP: $otp');
-        } else {
-          otpController.clear();
-          otpCode.value = '';
+          final otp = model.data!.otp.toString().trim();
+          if (otp.isNotEmpty) {
+            _autoFillTimer = scheduleOtpAutoFill(
+              controller: otpController,
+              otp: otp,
+              canFill: () => !isClosed,
+              onFilled: (val) {
+                otpCode.value = val;
+                debugPrint('Auto-filled resent OTP: $val');
+              },
+            );
+          }
         }
 
         _startResendTimer();
