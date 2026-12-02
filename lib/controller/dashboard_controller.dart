@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
+import '../theme/app_colors.dart';
 
 import '../models/application_journey_model.dart';
 import '../models/dashboard_response_model.dart';
@@ -415,7 +417,18 @@ class DashboardController extends GetxController {
       return;
     }
     if (featureName == 'AI eligibility') {
-      // Navigation removed per user request
+      Get.closeCurrentSnackbar();
+      Get.snackbar(
+        'Coming Soon',
+        'AI eligibility feature will be available soon.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.navy,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 14,
+        duration: const Duration(seconds: 2),
+        icon: const Icon(Icons.auto_awesome_rounded, color: AppColors.amber),
+      );
       return;
     }
     if (featureName == 'Complete your KYC') {

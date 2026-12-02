@@ -1304,7 +1304,7 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(width: 10),
 
-            // Card 2: AI eligibility (Golden Amber - navigation removed per request)
+            // Card 2: AI eligibility (Golden Amber - coming soon snackbar)
             Expanded(
               child: _buildGridCard(
                 backgroundColor: AppColors.accentGold,
@@ -1315,7 +1315,8 @@ class DashboardScreen extends StatelessWidget {
                 titleColor: AppColors.navy,
                 subtitle: 'Check before you apply',
                 subtitleColor: AppColors.navy.withValues(alpha: 0.8),
-                onTap: () {},
+                onTap: () =>
+                    controller.onDashboardOptionSelected('AI eligibility'),
               ),
             ),
           ],
