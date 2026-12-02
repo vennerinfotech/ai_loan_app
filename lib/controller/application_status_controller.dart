@@ -2,55 +2,92 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-import '../models/loan_status_model.dart';
+import '../models/application_journey_model.dart';
 import '../services/api_service.dart';
+import '../services/session_manager.dart';
+import 'dashboard_controller.dart';
+import '../screens/main_nav_screen.dart';
 
-enum ApplicationStepStatus { done, inProgress, pending }
+enum ApplicationStepStatus { done, inProgress, rejected, pending }
 
-class ProgressStepItem {
-  final String title;
-  final String subtitle;
-  final ApplicationStepStatus status;
-
-  const ProgressStepItem({
-    required this.title,
-    required this.subtitle,
-    required this.status,
-  });
-}
-
-/// Controller managing the Application Status Screen state (GET /loan/status)
+/// Controller managing the Application Status Screen state (GET /application-journey)
 class ApplicationStatusController extends GetxController {
   final isLoading = false.obs;
-  final loanStatus = Rxn<LoanStatusModel>();
+  final applicationJourney = Rxn<ApplicationJourneyData>();
+  final userName = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
-    fetchLoanStatus();
+    _loadUserName();
+    fetchApplicationJourney();
   }
 
-  /// Fetches status from GET {{baseUrl}}/loan/status
-  Future<void> fetchLoanStatus() async {
+  Future<void> _loadUserName() async {
+    if (Get.isRegistered<DashboardController>()) {
+      final dashName = Get.find<DashboardController>().userName.value.trim();
+      if (dashName.isNotEmpty) {
+        userName.value = dashName;
+        return;
+      }
+    }
+    final localName = (await SessionManager.getUserName()).trim();
+    if (localName.isNotEmpty) {
+      userName.value = localName;
+    }
+  }
+
+  /// Fetches journey data from GET {{baseUrl}}/application-journey
+  Future<void> fetchApplicationJourney() async {
     isLoading.value = true;
     try {
-      final res = await ApiService.getLoanStatus();
+      final res = await ApiService.getApplicationJourney();
       if (res['success'] == true || res['status_code'] == 200) {
-        loanStatus.value = LoanStatusModel.fromJson(res);
+        final model = ApplicationJourneyResponseModel.fromJson(res);
+        if (model.data != null) {
+          applicationJourney.value = model.data;
+          if (Get.isRegistered<DashboardController>()) {
+            Get.find<DashboardController>().applicationJourney.value =
+                model.data;
+          }
+        }
       } else {
-        debugPrint('Notice in fetchLoanStatus: ${res['message']}');
+        debugPrint('Notice in fetchApplicationJourney: ${res['message']}');
       }
     } catch (e) {
-      debugPrint('Error in fetchLoanStatus: $e');
+      debugPrint('Error in fetchApplicationJourney: $e');
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// Formatted loan amount (e.g. ₹20,00,000) directly from API
+  List<ApplicationJourneyStep> get steps =>
+      applicationJourney.value?.steps ?? const [];
+
+  int get totalSteps =>
+      applicationJourney.value?.summary?.totalSteps ?? steps.length;
+
+  int get completedStepsCount =>
+      applicationJourney.value?.summary?.completedSteps ??
+      steps.where((s) => s.completed).length;
+
+  /// Top-right reference badge text from latest lead (e.g. HL-2026-00102 or #1)
+  String get leadBadgeText {
+    final lead = applicationJourney.value?.latestLead;
+    if (lead == null) return '';
+    if (lead.loanApplicationNumber?.isNotEmpty == true) {
+      return lead.loanApplicationNumber!;
+    }
+    if (lead.id != null) {
+      return '#${lead.id}';
+    }
+    return '';
+  }
+
+  /// Formatted loan amount (e.g. ₹25,00,000) directly from latest_lead
   String get formattedLoanAmount {
-    final amount = loanStatus.value?.user?.loanAmount;
-    if (amount == null) return '--';
+    final amount = applicationJourney.value?.latestLead?.loanAmount;
+    if (amount == null) return '';
     final formatter = NumberFormat.currency(
       locale: 'en_IN',
       symbol: '₹',
@@ -59,74 +96,45 @@ class ApplicationStatusController extends GetxController {
     return formatter.format(amount);
   }
 
-  /// User Name directly from API
-  String get userName => loanStatus.value?.user?.name ?? '';
-
-  /// User Phone directly from API
-  String get userPhone => loanStatus.value?.user?.phone ?? '';
-
-  /// Current step integer directly from API
-  int? get currentStep => loanStatus.value?.user?.currentStep;
-
-  /// Dynamic steps derived directly from the verification_status API response:
-  /// true -> done, false -> pending
-  List<ProgressStepItem> get dynamicSteps {
-    final verif = loanStatus.value?.verificationStatus;
-    if (verif == null || verif.rawStatus.isEmpty) {
-      return const [];
+  /// Hero card subtitle from latest lead details or user name
+  String get heroSubtitle {
+    final lead = applicationJourney.value?.latestLead;
+    if (lead != null) {
+      final parts = [
+        if (lead.loanType?.isNotEmpty == true) lead.loanType!,
+        if (lead.employmentType?.isNotEmpty == true) lead.employmentType!,
+        if (lead.bankName?.isNotEmpty == true) lead.bankName!,
+      ];
+      if (parts.isNotEmpty) return parts.join(' • ');
     }
-
-    final List<ProgressStepItem> list = [];
-
-    // Map each verification item directly from the API response
-    verif.rawStatus.forEach((key, value) {
-      final isDone = value == true || value == 1 || value == 'true';
-
-      // Clean readable title directly derived from API key
-      final title = _formatKeyToTitle(key);
-      final subtitle = isDone ? 'Verified' : 'Pending verification';
-      final status = isDone
-          ? ApplicationStepStatus.done
-          : ApplicationStepStatus.pending;
-
-      list.add(
-        ProgressStepItem(title: title, subtitle: subtitle, status: status),
-      );
-    });
-
-    return list;
+    return userName.value;
   }
 
-  /// Converts snake_case key (e.g. 'aadhaar_verified', 'pan_verified', 'business_proof') to formatted title
-  String _formatKeyToTitle(String key) {
-    if (key == 'aadhaar_verified' || key == 'aadhaar')
-      return 'Aadhaar Verification';
-    if (key == 'pan_verified' || key == 'pan') return 'PAN Verification';
-    if (key == 'salaried_proof') return 'Salaried Proof';
-    if (key == 'business_proof') return 'Business Proof';
-
-    // Generic formatting for any other dynamic key returned by backend
-    return key
-        .replaceAll('_verified', ' Verification')
-        .replaceAll('_', ' ')
-        .split(' ')
-        .where((word) => word.isNotEmpty)
-        .map((word) => word[0].toUpperCase() + word.substring(1).toLowerCase())
-        .join(' ');
-  }
-
-  /// Completed count for segmented progress bar
-  int get completedStepsCount {
-    return dynamicSteps
-        .where((s) => s.status == ApplicationStepStatus.done)
-        .length;
-  }
-
-  /// Active step label
+  /// Right-hand sub-row label under segmented progress bar
   String get activeStepLabel {
-    if (dynamicSteps.isNotEmpty && completedStepsCount == dynamicSteps.length) {
-      return 'All steps complete';
+    final journey = applicationJourney.value;
+    if (journey == null) return '';
+    final activeTitle = journey.summary?.activeStepTitle?.trim() ?? '';
+    if (activeTitle.isNotEmpty) return 'Now: $activeTitle';
+    return journey.header?.progressLabel ?? '';
+  }
+
+  ApplicationStepStatus stepStatusFor(ApplicationJourneyStep step) {
+    if (step.rejected) return ApplicationStepStatus.rejected;
+    if (step.completed) return ApplicationStepStatus.done;
+    if (step.active) return ApplicationStepStatus.inProgress;
+    return ApplicationStepStatus.pending;
+  }
+
+  Future<void> handleBottomCta() async {
+    final nextAction = applicationJourney.value?.nextAction;
+    if (nextAction != null && Get.isRegistered<DashboardController>()) {
+      await Get.find<DashboardController>().handleJourneyNextAction(
+        nextAction,
+      );
+      await fetchApplicationJourney();
+      return;
     }
-    return '';
+    Get.offAll(() => const MainNavScreen());
   }
 }

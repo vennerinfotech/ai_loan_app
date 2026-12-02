@@ -422,7 +422,9 @@ class DashboardController extends GetxController {
   }
 
   /// Navigates to the screen suggested by GET /application-journey `next_action`
-  void handleJourneyNextAction(ApplicationJourneyNextAction? action) {
+  Future<void> handleJourneyNextAction(
+    ApplicationJourneyNextAction? action,
+  ) async {
     final screen = action?.screen?.toLowerCase().trim() ?? '';
     final coAppId = action?.coApplicantId;
 
@@ -437,13 +439,14 @@ class DashboardController extends GetxController {
           break;
         }
       }
-      Get.to(
+      await Get.to(
         () => AddCoApplicantScreen(
           role: role,
           isEdit: true,
           coApplicantId: coAppId,
         ),
-      )?.then((_) => fetchDashboardData());
+      );
+      await fetchDashboardData();
       return;
     }
 
@@ -453,7 +456,14 @@ class DashboardController extends GetxController {
           : (screen.contains('review')
                 ? KycSubStep.aadhaarReview
                 : pendingKycStep);
-      _openKycFlowAtStep(step);
+      final isPan = _isPanSubStep(step);
+      if (isPan) {
+        panController.setTargetFeature('Apply for loan');
+      } else {
+        kycController.setTargetFeature('Apply for loan');
+      }
+      await Get.to(() => KycFlowScreen(initialStep: step));
+      await fetchDashboardData();
       return;
     }
 
@@ -463,7 +473,13 @@ class DashboardController extends GetxController {
           : (screen.contains('review')
                 ? KycSubStep.panReview
                 : pendingKycStep);
-      _openKycFlowAtStep(step);
+      if (_isPanSubStep(step)) {
+        panController.setTargetFeature('Apply for loan');
+      } else {
+        kycController.setTargetFeature('Apply for loan');
+      }
+      await Get.to(() => KycFlowScreen(initialStep: step));
+      await fetchDashboardData();
       return;
     }
 
@@ -471,24 +487,27 @@ class DashboardController extends GetxController {
       if (screen.contains('fetch') ||
           screen.contains('check') ||
           dashboardData.value?.creditScore?.locked == true) {
-        _openKycFlowAtStep(KycSubStep.creditCheck);
+        kycController.setTargetFeature('Credit Score');
+        await Get.to(
+          () => const KycFlowScreen(initialStep: KycSubStep.creditCheck),
+        );
       } else {
-        Get.to(() => const CibilScoreScreen())
-            ?.then((_) => fetchDashboardData());
+        await Get.to(() => const CibilScoreScreen());
       }
+      await fetchDashboardData();
       return;
     }
 
     if (screen.contains('loan') ||
         screen.contains('employment') ||
         screen.contains('doc')) {
-      Get.to(() => const ChooseLoanTypeScreen())
-          ?.then((_) => fetchDashboardData());
+      await Get.to(() => const ChooseLoanTypeScreen());
+      await fetchDashboardData();
       return;
     }
 
-    Get.to(() => const ApplicationStatusScreen())
-        ?.then((_) => fetchDashboardData());
+    await Get.to(() => const ApplicationStatusScreen());
+    await fetchDashboardData();
   }
 
   /// Handles "Apply for loan" action: checks KYC status first, routing to KYC flow if incomplete

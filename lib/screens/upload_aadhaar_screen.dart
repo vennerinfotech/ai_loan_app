@@ -213,7 +213,8 @@ class UploadAadhaarBody extends StatelessWidget {
         onTap: () => controller.pickSinglePdfDocument(context: context),
         child: Container(
           width: double.infinity,
-          height: 160,
+          height: hasFile ? 176 : null,
+          constraints: const BoxConstraints(minHeight: 160),
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
@@ -241,19 +242,16 @@ class UploadAadhaarBody extends StatelessWidget {
               ? Stack(
                   fit: StackFit.expand,
                   children: [
-                    // PDF Document View
+                    // PDF Document View (padded clear of top buttons and bottom Selected chip)
                     Container(
                       color: const Color(0xFFF9FAFC),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 16,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 26, 20, 44),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 48,
-                            height: 48,
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFEBEE),
                               borderRadius: BorderRadius.circular(12),
@@ -261,12 +259,13 @@ class UploadAadhaarBody extends StatelessWidget {
                             child: const Icon(
                               Icons.picture_as_pdf_rounded,
                               color: Color(0xFFE53935),
-                              size: 28,
+                              size: 26,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           Text(
                             filename.isNotEmpty ? filename : 'aadhaar_card.pdf',
+                            textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
@@ -277,11 +276,12 @@ class UploadAadhaarBody extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           Text(
                             'PDF Document (Front + Back)',
+                            textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
+                              textStyle: const TextStyle(
                                 color: Color(0xFFE53935),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -394,58 +394,70 @@ class UploadAadhaarBody extends StatelessWidget {
                     ),
                   ],
                 )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: isUploading
-                            ? AppColors.indigoTint
-                            : const Color(0xFFFFEBEE),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Center(
-                        child: isUploading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: AppColors.indigo,
+              : Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: isUploading
+                              ? AppColors.indigoTint
+                              : const Color(0xFFFFEBEE),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Center(
+                          child: isUploading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: AppColors.indigo,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.picture_as_pdf_rounded,
+                                  color: Color(0xFFE53935),
+                                  size: 28,
                                 ),
-                              )
-                            : const Icon(
-                                Icons.picture_as_pdf_rounded,
-                                color: Color(0xFFE53935),
-                                size: 28,
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Upload Single PDF (Front + Back)',
-                      style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isUploading ? 'Uploading...' : 'Tap to select PDF containing both sides (PDF only, Max 10MB)',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          color: AppColors.textDarkSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                      const SizedBox(height: 10),
+                      Text(
+                        'Upload Single PDF (Front + Back)',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        isUploading
+                            ? 'Uploading...'
+                            : 'Tap to select PDF containing both sides (PDF only, Max 1 MB)',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDarkSecondary,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
         ),
       );
@@ -478,6 +490,7 @@ class UploadAadhaarBody extends StatelessWidget {
                 isFront: true,
                 context: context,
               ),
+              onRemove: () => controller.removeAadhaarDocument(isFront: true),
             ),
           ),
         ),
@@ -502,6 +515,7 @@ class UploadAadhaarBody extends StatelessWidget {
                 isFront: false,
                 context: context,
               ),
+              onRemove: () => controller.removeAadhaarDocument(isFront: false),
             ),
           ),
         ),
@@ -518,6 +532,7 @@ class UploadAadhaarBody extends StatelessWidget {
     Uint8List? imageBytes,
     String? filename,
     required VoidCallback onTap,
+    VoidCallback? onRemove,
   }) {
     final effectiveFilename = filename != null && filename.isNotEmpty
         ? filename
@@ -533,7 +548,7 @@ class UploadAadhaarBody extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 145,
+        height: 158,
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
@@ -565,13 +580,13 @@ class UploadAadhaarBody extends StatelessWidget {
                   if (isPdf)
                     Container(
                       color: const Color(0xFFF9FAFC),
-                      padding: const EdgeInsets.fromLTRB(10, 10, 10, 28),
+                      padding: const EdgeInsets.fromLTRB(10, 32, 10, 38),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 38,
-                            height: 38,
+                            width: 34,
+                            height: 34,
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFEBEE),
                               borderRadius: BorderRadius.circular(10),
@@ -579,7 +594,7 @@ class UploadAadhaarBody extends StatelessWidget {
                             child: const Icon(
                               Icons.picture_as_pdf_rounded,
                               color: Color(0xFFE53935),
-                              size: 22,
+                              size: 20,
                             ),
                           ),
                           const SizedBox(height: 5),
@@ -667,40 +682,67 @@ class UploadAadhaarBody extends StatelessWidget {
                     ),
                   ),
 
-                  // Top-Right "Change" Tag
+                  // Top-Right "Change" & "Remove (X)" Buttons
                   Positioned(
                     top: 8,
                     right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.edit_rounded,
-                            color: Colors.white,
-                            size: 11,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          onTap: onTap,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.6),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.edit_rounded,
+                                  color: Colors.white,
+                                  size: 11,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  'Change',
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          SizedBox(width: 3),
-                          Text(
-                            'Change',
-                            style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
+                        ),
+                        if (onRemove != null) ...[
+                          const SizedBox(width: 5),
+                          GestureDetector(
+                            onTap: onRemove,
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.6),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.close_rounded,
                                 color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
+                                size: 14,
                               ),
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ],

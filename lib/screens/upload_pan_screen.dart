@@ -146,26 +146,27 @@ class UploadPanBody extends StatelessWidget {
                 child: isPdf
                     ? Container(
                         color: const Color(0xFFF9FAFC),
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(16, 44, 16, 52),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 52,
-                              height: 52,
+                              width: 44,
+                              height: 44,
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFFEBEE),
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(
                                 Icons.picture_as_pdf_rounded,
                                 color: Color(0xFFE53935),
-                                size: 30,
+                                size: 26,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 8),
                             Text(
                               filename.isNotEmpty ? filename : 'pan_card.pdf',
+                              textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.poppins(
@@ -179,8 +180,9 @@ class UploadPanBody extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               'PDF Document',
+                              textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
+                                textStyle: const TextStyle(
                                   color: Color(0xFFE53935),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,

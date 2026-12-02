@@ -72,7 +72,7 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
 
                 // Subtitle
                 Text(
-                  'Pulled from UIDAI. Tap Edit only if something is wrong.',
+                  'Please verify your Aadhaar details pulled from UIDAI.',
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       color: AppColors.textDarkSecondary,
@@ -400,84 +400,49 @@ class ReviewAadhaarDetailsBody extends StatelessWidget {
     );
   }
 
-  /// Bottom Edit & Confirm & Continue Buttons
+  /// Bottom Confirm & Continue Button
   Widget _buildBottomSection(AadhaarKycController controller) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 10, 22, 20),
-      child: Row(
-        children: [
-          // Edit Button
-          GestureDetector(
-            onTap: controller.editDetails,
-            child: Container(
-              height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
+      child: Obx(
+        () => SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: controller.isConfirmChecked.value
+                ? controller.confirmAndContinue
+                : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryButtonBackground,
+              disabledBackgroundColor: AppColors.navy.withValues(alpha: 0.5),
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.line, width: 1.2),
               ),
-              child: Center(
-                child: Text(
-                  'Edit',
+              elevation: 0,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Confirm & continue',
                   style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: AppColors.textDark,
+                    textStyle: const TextStyle(
+                      color: Colors.white,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Confirm & Continue Button
-          Expanded(
-            child: Obx(
-              () => SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: controller.isConfirmChecked.value
-                      ? controller.confirmAndContinue
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryButtonBackground,
-                    disabledBackgroundColor: AppColors.navy.withValues(
-                      alpha: 0.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Confirm & continue',
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.accentGold,
-                        size: 16,
-                      ),
-                    ],
-                  ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.accentGold,
+                  size: 16,
                 ),
-              ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

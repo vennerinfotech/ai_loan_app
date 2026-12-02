@@ -186,7 +186,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
 
   Widget _buildInfoRow({required String label, required String value}) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
@@ -198,13 +198,19 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
             ),
           ),
         ),
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            textStyle: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            softWrap: true,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDark,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                height: 1.35,
+              ),
             ),
           ),
         ),

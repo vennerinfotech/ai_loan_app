@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../controller/application_status_controller.dart';
+import '../../models/application_journey_model.dart';
 import '../../services/support_service.dart';
-import '../main_nav_screen.dart';
 
 /// Screen: "Application status" (Matching attached reference design)
 /// Features:
@@ -35,10 +35,10 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     super.initState();
     if (Get.isRegistered<ApplicationStatusController>()) {
       _statusController = Get.find<ApplicationStatusController>();
-      _statusController.fetchLoanStatus();
+      _statusController.fetchApplicationJourney();
     } else {
       _statusController = Get.put(ApplicationStatusController());
-      // onInit() in ApplicationStatusController already calls fetchLoanStatus() once
+      // onInit() in ApplicationStatusController already calls fetchApplicationJourney() once
     }
   }
 
@@ -54,18 +54,19 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
               child: Obx(() {
                 final isLoading =
                     _statusController.isLoading.value &&
-                    _statusController.loanStatus.value == null;
+                    _statusController.applicationJourney.value == null;
 
                 if (isLoading) {
                   return _buildSkeletonLoader();
                 }
 
-                if (_statusController.loanStatus.value == null) {
+                final journey = _statusController.applicationJourney.value;
+                if (journey == null) {
                   return _buildErrorState();
                 }
 
                 return RefreshIndicator(
-                  onRefresh: _statusController.fetchLoanStatus,
+                  onRefresh: _statusController.fetchApplicationJourney,
                   color: AppColors.primaryPurple,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -73,15 +74,17 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Top Hero Card (Loan Amount, Details, Segments, Cosmic Orbits)
+                        // Top Hero Card (Loan / Progress Summary, Segments, Cosmic Orbits)
                         _buildTopHeroCard(_statusController),
                         const SizedBox(height: 22),
 
-                        // "Your progress" Header
+                        // Journey Section Header
                         Text(
-                          'Your progress',
+                          journey.header?.tag?.isNotEmpty == true
+                              ? journey.header!.tag!
+                              : 'Application Journey',
                           style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
+                            textStyle: const TextStyle(
                               color: AppColors.textDark,
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -93,6 +96,12 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
 
                         // Vertical Progress Stepper List
                         _buildVerticalStepper(_statusController),
+
+                        // Footer Status Banner (if returned by API)
+                        if (journey.footer?.message?.isNotEmpty == true) ...[
+                          const SizedBox(height: 18),
+                          _buildFooterBanner(journey.footer!),
+                        ],
                       ],
                     ),
                   ),
@@ -100,7 +109,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
               }),
             ),
 
-            // Bottom Actions: Support Icon + "Continue application →"
+            // Bottom Actions: Support Icon + Dynamic Next Action / "Continue application →"
             _buildBottomBar(context),
           ],
         ),
@@ -110,18 +119,18 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
 
   /// Top Deep Royal Blue Hero Card with cosmic orbits in the top-right corner
   Widget _buildTopHeroCard(ApplicationStatusController statusController) {
-    final user = statusController.loanStatus.value?.user;
-    final userId = user?.id;
-    final idText = userId != null ? '#FS-$userId' : '';
-
-    final name = statusController.userName;
-    final phone = statusController.userPhone;
-    final subtitle = name.isNotEmpty ? name : phone;
-
+    final journey = statusController.applicationJourney.value;
+    final idText = statusController.leadBadgeText;
+    final subtitle = statusController.heroSubtitle;
     final amount = statusController.formattedLoanAmount;
+    final heroHeadline = amount.isNotEmpty
+        ? amount
+        : (journey?.header?.progressLabel?.isNotEmpty == true
+              ? journey!.header!.progressLabel!
+              : (journey?.header?.title ?? ''));
 
     final completed = statusController.completedStepsCount;
-    final total = statusController.dynamicSteps.length;
+    final total = statusController.totalSteps;
     final label = statusController.activeStepLabel;
 
     return Container(
@@ -205,8 +214,8 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                   Text(
                     subtitle,
                     style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        color: AppColors.muted,
+                      textStyle: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
                       ),
@@ -217,18 +226,19 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                   const SizedBox(height: 18),
                 ],
 
-                // Large Amount Display
-                Text(
-                  amount,
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.6,
+                // Large Amount or Progress Display
+                if (heroHeadline.isNotEmpty)
+                  Text(
+                    heroHeadline,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: amount.isNotEmpty ? 30 : 24,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ),
-                ),
                 if (total > 0) ...[
                   const SizedBox(height: 18),
 
@@ -246,24 +256,31 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                       Text(
                         '$completed of $total complete',
                         style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            color: AppColors.muted,
+                          textStyle: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.75),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                      if (label.isNotEmpty)
-                        Text(
-                          label,
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
+                      if (label.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ],
@@ -437,7 +454,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _statusController.fetchLoanStatus,
+              onPressed: _statusController.fetchApplicationJourney,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.navy,
                 shape: RoundedRectangleBorder(
@@ -491,24 +508,57 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     );
   }
 
-  /// Vertical Progress Stepper
+  /// Vertical Progress Stepper driven by GET /application-journey
   Widget _buildVerticalStepper(ApplicationStatusController controller) {
-    final steps = controller.dynamicSteps;
+    final steps = controller.steps;
     return Column(
       children: List.generate(steps.length, (index) {
         final step = steps[index];
         final isLast = index == steps.length - 1;
-
-        return _buildStepRow(step, isLast);
+        return _buildStepRow(controller, step, isLast);
       }),
     );
   }
 
-  Widget _buildStepRow(ProgressStepItem step, bool isLast) {
-    Color lineColor = AppColors.line;
-    if (step.status == ApplicationStepStatus.done) {
-      lineColor = AppColors.amber;
+  Widget _buildStepRow(
+    ApplicationStatusController controller,
+    ApplicationJourneyStep step,
+    bool isLast,
+  ) {
+    final status = controller.stepStatusFor(step);
+    final Color lineColor;
+    switch (status) {
+      case ApplicationStepStatus.done:
+        lineColor = AppColors.amber;
+      case ApplicationStepStatus.inProgress:
+        lineColor = AppColors.indigo.withValues(alpha: 0.45);
+      case ApplicationStepStatus.rejected:
+        lineColor = AppColors.errorRed.withValues(alpha: 0.45);
+      case ApplicationStepStatus.pending:
+        lineColor = AppColors.line;
     }
+
+    String subtitle = step.description?.trim() ?? '';
+    if (step.coApplicant?.name?.isNotEmpty == true) {
+      final rel = step.coApplicant!.relationship;
+      subtitle = rel?.isNotEmpty == true
+          ? '${step.coApplicant!.name} ($rel)'
+          : step.coApplicant!.name!;
+    } else if (step.lead?.loanApplicationNumber?.isNotEmpty == true) {
+      final leadStatus = step.lead!.statusLabel;
+      subtitle = leadStatus?.isNotEmpty == true
+          ? '${step.lead!.loanApplicationNumber} • $leadStatus'
+          : step.lead!.loanApplicationNumber!;
+    }
+
+    final stepLabel = step.stepLabel?.trim() ?? '';
+    final hasSubStepProgress =
+        (step.totalSubSteps ?? 0) > 0 && !step.completed;
+    final metaText = [
+      if (stepLabel.isNotEmpty) stepLabel.toUpperCase(),
+      if (hasSubStepProgress)
+        '${step.completedSubSteps ?? 0}/${step.totalSubSteps}',
+    ].join(' • ');
 
     return IntrinsicHeight(
       child: Row(
@@ -517,7 +567,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
           // Left Column: Step Icon Indicator + Vertical Connecting Line
           Column(
             children: [
-              _buildStepIndicator(step.status),
+              _buildStepIndicator(status),
               if (!isLast)
                 Expanded(
                   child: Container(
@@ -530,7 +580,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
           ),
           const SizedBox(width: 14),
 
-          // Right Column: Title, Subtitle, and Trailing Status Badge
+          // Right Column: Meta Label, Title, Subtitle, and Trailing Status Badge
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(bottom: isLast ? 0 : 22),
@@ -542,12 +592,27 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (metaText.isNotEmpty) ...[
+                          Text(
+                            metaText,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: status == ApplicationStepStatus.inProgress
+                                    ? AppColors.indigo
+                                    : AppColors.muted,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                        ],
                         Text(
-                          step.title,
+                          step.title ?? '',
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color:
-                                  step.status == ApplicationStepStatus.pending
+                              color: status == ApplicationStepStatus.pending
                                   ? AppColors.muted
                                   : AppColors.textDark,
                               fontSize: 14.5,
@@ -555,27 +620,27 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          step.subtitle,
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color:
-                                  step.status == ApplicationStepStatus.pending
-                                  ? AppColors.muted
-                                  : AppColors.muted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
+                        if (subtitle.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            subtitle,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                height: 1.35,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
 
-                  // Status Pill Tag (Done / In progress / Pending)
-                  _buildStatusPillBadge(step.status),
+                  // Status Pill Tag (Done / In Progress / Rejected / Pending)
+                  _buildStatusPillBadge(status),
                 ],
               ),
             ),
@@ -585,7 +650,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     );
   }
 
-  /// Step Circle Indicator: Amber check if done, empty circle if pending
+  /// Step Circle Indicator
   Widget _buildStepIndicator(ApplicationStepStatus status) {
     if (status == ApplicationStepStatus.done) {
       return Container(
@@ -601,6 +666,44 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
       );
     }
 
+    if (status == ApplicationStepStatus.inProgress) {
+      return Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: AppColors.indigoTint,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.indigo, width: 1.8),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.timelapse_rounded,
+            color: AppColors.indigo,
+            size: 15,
+          ),
+        ),
+      );
+    }
+
+    if (status == ApplicationStepStatus.rejected) {
+      return Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: AppColors.errorRedBg,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.errorRed, width: 1.5),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.close_rounded,
+            color: AppColors.errorRed,
+            size: 15,
+          ),
+        ),
+      );
+    }
+
     return Container(
       width: 28,
       height: 28,
@@ -612,12 +715,29 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     );
   }
 
-  /// Status Pill Badge: "Done" (green) if true, "Pending" (grey) if false
+  /// Status Pill Badge
   Widget _buildStatusPillBadge(ApplicationStepStatus status) {
-    final isDone = status == ApplicationStepStatus.done;
-    final text = isDone ? 'Done' : 'Pending';
-    final bgColor = isDone ? AppColors.successGreenBg : const Color(0xFFF1F5F9);
-    final textColor = isDone ? AppColors.successGreen : AppColors.muted;
+    final String text;
+    final Color bgColor;
+    final Color textColor;
+    switch (status) {
+      case ApplicationStepStatus.done:
+        text = 'Done';
+        bgColor = AppColors.successGreenBg;
+        textColor = AppColors.successGreen;
+      case ApplicationStepStatus.inProgress:
+        text = 'In Progress';
+        bgColor = AppColors.indigoTint;
+        textColor = AppColors.indigo;
+      case ApplicationStepStatus.rejected:
+        text = 'Rejected';
+        bgColor = AppColors.errorRedBg;
+        textColor = AppColors.errorRed;
+      case ApplicationStepStatus.pending:
+        text = 'Pending';
+        bgColor = const Color(0xFFF1F5F9);
+        textColor = AppColors.muted;
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -638,76 +758,51 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     );
   }
 
-  /// Bottom Actions: Support Icon + "Continue application →"
-  Widget _buildBottomBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+  Widget _buildFooterBanner(ApplicationJourneyFooter footer) {
+    final footerType = footer.type?.toLowerCase() ?? '';
+    final isSuccess = footerType == 'success';
+    final isRejected = footerType == 'error' || footerType == 'rejected';
+
+    final Color bg = isRejected
+        ? AppColors.errorRedBg
+        : (isSuccess ? const Color(0xFFECFDF5) : AppColors.indigoTint);
+    final Color border = isRejected
+        ? const Color(0xFFFECACA)
+        : (isSuccess
+              ? const Color(0xFFA7F3D0)
+              : AppColors.indigo.withValues(alpha: 0.25));
+    final Color accent = isRejected
+        ? AppColors.errorRed
+        : (isSuccess ? const Color(0xFF059669) : AppColors.indigo);
+    final IconData icon = isRejected
+        ? Icons.error_outline_rounded
+        : (isSuccess ? Icons.check_rounded : Icons.info_outline_rounded);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 1),
+      ),
       child: Row(
         children: [
-          // Left: Support Chat Button
-          GestureDetector(
-            onTap: () => SupportService.openWhatsApp(),
-            child: Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.line, width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: AppColors.textDark,
-                  size: 20,
-                ),
-              ),
-            ),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+            child: Center(child: Icon(icon, color: Colors.white, size: 17)),
           ),
           const SizedBox(width: 12),
-
-          // Right: "Continue application →" CTA Button
           Expanded(
-            child: SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () {
-                  Get.offAll(() => const MainNavScreen());
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.navy,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Continue application',
-                      style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      color: AppColors.amber,
-                      size: 18,
-                    ),
-                  ],
+            child: Text(
+              footer.message ?? '',
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -715,6 +810,97 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
         ],
       ),
     );
+  }
+
+  /// Bottom Actions: Support Icon + Dynamic Next Action / "Continue application →"
+  Widget _buildBottomBar(BuildContext context) {
+    return Obx(() {
+      final ctaLabel =
+          _statusController.applicationJourney.value?.nextAction?.label
+              ?.trim() ??
+          '';
+      final buttonText =
+          ctaLabel.isNotEmpty ? ctaLabel : 'Continue application';
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+        child: Row(
+          children: [
+            // Left: Support Chat Button
+            GestureDetector(
+              onTap: () => SupportService.openWhatsApp(),
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.line, width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: AppColors.textDark,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+
+            // Right: Primary CTA Button
+            Expanded(
+              child: SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: _statusController.handleBottomCta,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.navy,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          buttonText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: AppColors.amber,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 

@@ -42,6 +42,7 @@ class PanKycController extends GetxController {
   final panDocumentId = RxnInt();
   final isUploadingPan = false.obs;
   final isFetchingPanDetails = false.obs;
+  final hasAttemptedSavedPanFetch = false.obs;
   final panUploadedFilename = ''.obs;
 
   // Upload PAN Card state
@@ -70,15 +71,17 @@ class PanKycController extends GetxController {
   }
 
   /// Hydrates PAN review details from GET /applicants/{userId} when resuming directly
-  /// to the review step after a fresh app launch.
-  Future<void> fetchSavedPanDetailsIfEmpty() async {
+  /// to the review step or when /upload-pan omits extracted name fields.
+  Future<void> fetchSavedPanDetailsIfEmpty({bool force = false}) async {
     if (isFetchingPanDetails.value) return;
+    if (!force && hasAttemptedSavedPanFetch.value) return;
     if (panNumber.value.trim().isNotEmpty &&
         nameAsPerPan.value.trim().isNotEmpty) {
       return;
     }
 
     isFetchingPanDetails.value = true;
+    hasAttemptedSavedPanFetch.value = true;
     try {
       final userId = (await SessionManager.getUserId()).trim();
       if (userId.isEmpty) return;
@@ -299,26 +302,64 @@ class PanKycController extends GetxController {
 
           // Populate extracted OCR details directly from API
           final extracted = uploadData.extractedData;
-          if (extracted != null) {
-            if (extracted.panNumber != null &&
-                extracted.panNumber!.isNotEmpty) {
-              panNumber.value = extracted.panNumber!;
-              if (panController.text != extracted.panNumber!) {
-                panController.text = extracted.panNumber!;
-              }
-            }
-            if (extracted.name != null && extracted.name!.isNotEmpty) {
-              nameAsPerPan.value = extracted.name!;
-            }
-            if (extracted.fatherName != null &&
-                extracted.fatherName!.isNotEmpty) {
-              fathersName.value = extracted.fatherName!;
-            }
-            if (extracted.dateOfBirth != null &&
-                extracted.dateOfBirth!.isNotEmpty) {
-              dob.value = extracted.dateOfBirth!;
+          final rawUser = dataMap['user'] is Map
+              ? Map<String, dynamic>.from(dataMap['user'])
+              : null;
+
+          final resolvedPan =
+              (extracted?.panNumber ??
+                      dataMap['pan_number'] ??
+                      dataMap['pan_card_number'] ??
+                      '')
+                  .toString()
+                  .trim();
+          if (resolvedPan.isNotEmpty && resolvedPan.toLowerCase() != 'null') {
+            panNumber.value = resolvedPan;
+            if (panController.text != resolvedPan) {
+              panController.text = resolvedPan;
             }
           }
+
+          final resolvedName =
+              (extracted?.name ??
+                      dataMap['name_on_card'] ??
+                      dataMap['name'] ??
+                      rawUser?['name'] ??
+                      '')
+                  .toString()
+                  .trim();
+          if (resolvedName.isNotEmpty && resolvedName.toLowerCase() != 'null') {
+            nameAsPerPan.value = resolvedName;
+          } else {
+            nameAsPerPan.value = '';
+          }
+
+          final resolvedFather =
+              (extracted?.fatherName ??
+                      dataMap['father_name'] ??
+                      dataMap['fathers_name'] ??
+                      '')
+                  .toString()
+                  .trim();
+          if (resolvedFather.isNotEmpty &&
+              resolvedFather.toLowerCase() != 'null') {
+            fathersName.value = resolvedFather;
+          }
+
+          final resolvedDob =
+              (extracted?.dateOfBirth ??
+                      dataMap['date_of_birth'] ??
+                      dataMap['dob'] ??
+                      '')
+                  .toString()
+                  .trim();
+          if (resolvedDob.isNotEmpty && resolvedDob.toLowerCase() != 'null') {
+            dob.value = resolvedDob;
+          }
+        }
+
+        if (nameAsPerPan.value.trim().isEmpty) {
+          await fetchSavedPanDetailsIfEmpty(force: true);
         }
 
         isCardUploaded.value = true;
