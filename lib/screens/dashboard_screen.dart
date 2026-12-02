@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:timelines_plus/timelines_plus.dart';
 
+import '../models/application_journey_model.dart';
 import '../models/dashboard_response_model.dart';
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
@@ -655,252 +656,155 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  /// Application Journey vertical stepper card matching reference UI.
-  /// Renders static journey layout when grouped journey data is not provided by API.
+  /// Dynamic Application Journey vertical stepper card driven by GET /application-journey.
   Widget _buildApplicationJourneyCard(DashboardController controller) {
-    const emeraldGreen = Color(0xFF059669);
-    const emeraldBright = Color(0xFF10B981);
-    const emeraldTint = Color(0xFFECFDF5);
-    const emeraldBorder = Color(0xFFA7F3D0);
-    const stageCardBg = Color(0xFFF8FAFC);
+    return Obx(() {
+      final journey = controller.applicationJourney.value;
+      if (journey == null) {
+        if (controller.isJourneyLoading.value) {
+          return _buildJourneySkeletonCard();
+        }
+        return const SizedBox.shrink();
+      }
 
-    final leadId = controller.dashboardData.value?.applicationStatus?.latestLead;
-    final leadRef = (leadId is Map && leadId['id'] != null)
-        ? '#${leadId['id']}'
-        : '#119';
+      final steps = journey.steps;
+      if (steps.isEmpty) {
+        return const SizedBox.shrink();
+      }
 
-    final steps = [
-      (stepLabel: 'STEP 01', title: 'Aadhaar'),
-      (stepLabel: 'STEP 02', title: 'PAN Verification'),
-      (stepLabel: 'CO-APP', title: 'Co-App Identity'),
-      (stepLabel: 'CO-APP', title: 'Co-App PAN'),
-      (stepLabel: 'STEP 03', title: 'Credit Report'),
-      (stepLabel: 'STEP 04', title: 'Loan Plan'),
-      (stepLabel: 'STEP 05', title: 'Business Docs'),
-      (stepLabel: 'STEP 06', title: 'Lead Processing'),
-    ];
+      const emeraldGreen = Color(0xFF059669);
+      const emeraldBright = Color(0xFF10B981);
+      const emeraldTint = Color(0xFFECFDF5);
+      const emeraldBorder = Color(0xFFA7F3D0);
+      const stageCardBg = Color(0xFFF8FAFC);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header: Icon + Application Journey + 100% Completed pill
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: AppColors.indigoTint,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.assignment_turned_in_outlined,
-                    color: AppColors.indigo,
-                    size: 18,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Application Journey',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${steps.length} of ${steps.length} steps verified',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: emeraldTint,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: emeraldBorder, width: 1),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.trending_up_rounded,
-                      size: 13,
-                      color: emeraldGreen,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '100% Completed',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          color: emeraldGreen,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
+      final totalSteps = journey.summary?.totalSteps ?? steps.length;
+      final completedSteps =
+          journey.summary?.completedSteps ??
+          steps.where((s) => s.completed).length;
+      final hasRejection = journey.summary?.hasRejection == true;
+      final progressPercent =
+          journey.header?.progressPercent ?? journey.progressPercent ?? 0;
+      final progressLabel =
+          journey.header?.progressLabel?.isNotEmpty == true
+          ? journey.header!.progressLabel!
+          : '${progressPercent.round()}% Completed';
+      final headerTitle = journey.header?.tag?.isNotEmpty == true
+          ? journey.header!.tag!
+          : 'Application Journey';
 
-          // Scrollable Individual Timeline Steps (via timelines_plus)
-          SizedBox(
-            height: 270,
-            child: Timeline.tileBuilder(
-              padding: EdgeInsets.zero,
-              theme: TimelineThemeData(
-                nodePosition: 0,
-                indicatorPosition: 0.28,
-                indicatorTheme: const IndicatorThemeData(size: 22),
-                connectorTheme: const ConnectorThemeData(
-                  thickness: 2,
-                  space: 24,
-                  color: emeraldBright,
-                ),
-              ),
-              builder: TimelineTileBuilder.connected(
-                connectionDirection: ConnectionDirection.before,
-                itemCount: steps.length,
-                indicatorBuilder: (_, index) => const DotIndicator(
-                  size: 22,
-                  color: emeraldBright,
-                  child: Center(
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: Colors.white,
-                      size: 13,
-                    ),
-                  ),
-                ),
-                connectorBuilder: (_, index, type) =>
-                    const SolidLineConnector(color: emeraldBright),
-                contentsBuilder: (_, index) {
-                  final step = steps[index];
-                  final isLast = index == steps.length - 1;
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      left: 8,
-                      bottom: isLast ? 0 : 10,
-                    ),
-                    child: _buildJourneyStepCard(
-                      stepLabel: step.stepLabel,
-                      title: step.title,
-                      emeraldGreen: emeraldGreen,
-                      emeraldBright: emeraldBright,
-                      emeraldTint: emeraldTint,
-                      stageCardBg: stageCardBg,
-                    ),
-                  );
-                },
-              ),
+      final Color pillBg;
+      final Color pillBorder;
+      final Color pillColor;
+      final IconData pillIcon;
+      if (hasRejection) {
+        pillBg = const Color(0xFFFEF2F2);
+        pillBorder = const Color(0xFFFECACA);
+        pillColor = const Color(0xFFDC2626);
+        pillIcon = Icons.warning_amber_rounded;
+      } else if (progressPercent >= 100 || completedSteps >= totalSteps) {
+        pillBg = emeraldTint;
+        pillBorder = emeraldBorder;
+        pillColor = emeraldGreen;
+        pillIcon = Icons.trending_up_rounded;
+      } else {
+        pillBg = AppColors.indigoTint;
+        pillBorder = AppColors.indigo.withValues(alpha: 0.25);
+        pillColor = AppColors.indigo;
+        pillIcon = Icons.timelapse_rounded;
+      }
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // Bottom Banner: Application Submitted Successfully!
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: emeraldTint,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: emeraldBorder, width: 1),
-            ),
-            child: Row(
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header: Icon + Dynamic Title/Count + Progress Pill
+            Row(
               children: [
                 Container(
-                  width: 32,
-                  height: 32,
-                  decoration: const BoxDecoration(
-                    color: emeraldGreen,
-                    shape: BoxShape.circle,
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppColors.indigoTint,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Center(
                     child: Icon(
-                      Icons.check_rounded,
-                      color: Colors.white,
+                      Icons.assignment_turned_in_outlined,
+                      color: AppColors.indigo,
                       size: 18,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Application Submitted Successfully!',
+                        headerTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(
                           textStyle: const TextStyle(
                             color: AppColors.textDark,
-                            fontSize: 12.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      RichText(
-                        text: TextSpan(
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w400,
-                              height: 1.35,
-                            ),
+                      Text(
+                        '$completedSteps of $totalSteps steps verified',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w400,
                           ),
-                          children: [
-                            const TextSpan(text: 'Lead reference '),
-                            TextSpan(
-                              text: leadRef,
-                              style: const TextStyle(
-                                color: AppColors.textDark,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const TextSpan(
-                              text: ' is under final disbursement review.',
-                            ),
-                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: pillBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: pillBorder, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(pillIcon, size: 13, color: pillColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        progressLabel,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: pillColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -908,27 +812,274 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 14),
+
+            // Scrollable Dynamic Timeline Steps (via timelines_plus)
+            SizedBox(
+              height: 270,
+              child: Timeline.tileBuilder(
+                padding: EdgeInsets.zero,
+                theme: TimelineThemeData(
+                  nodePosition: 0,
+                  indicatorPosition: 0.28,
+                  indicatorTheme: const IndicatorThemeData(size: 22),
+                  connectorTheme: const ConnectorThemeData(
+                    thickness: 2,
+                    space: 24,
+                    color: emeraldBright,
+                  ),
+                ),
+                builder: TimelineTileBuilder.connected(
+                  connectionDirection: ConnectionDirection.before,
+                  itemCount: steps.length,
+                  indicatorBuilder: (_, index) =>
+                      _buildJourneyDotIndicator(steps[index]),
+                  connectorBuilder: (_, index, type) {
+                    final step = steps[index];
+                    final connectorColor = step.completed
+                        ? emeraldBright
+                        : (step.active
+                              ? AppColors.indigo.withValues(alpha: 0.45)
+                              : AppColors.line);
+                    return SolidLineConnector(color: connectorColor);
+                  },
+                  contentsBuilder: (_, index) {
+                    final step = steps[index];
+                    final isLast = index == steps.length - 1;
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        left: 8,
+                        bottom: isLast ? 0 : 10,
+                      ),
+                      child: _buildJourneyStepCard(
+                        step: step,
+                        stageCardBg: stageCardBg,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // Next Action CTA (if provided by API)
+            if (journey.nextAction?.label?.isNotEmpty == true) ...[
+              const SizedBox(height: 10),
+              GestureDetector(
+                onTap: () =>
+                    controller.handleJourneyNextAction(journey.nextAction),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.indigoTint,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.indigo.withValues(alpha: 0.25),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: AppColors.indigo,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          journey.nextAction!.label!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.navy,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: AppColors.indigo,
+                        size: 13,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+
+            // Dynamic Footer / Lead Summary Banner
+            if (journey.footer?.message?.isNotEmpty == true ||
+                journey.latestLead != null) ...[
+              const SizedBox(height: 10),
+              _buildJourneyFooterBanner(journey),
+            ],
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildJourneySkeletonCard() {
+    const greyBone = Color(0xFFE5E7EB);
+    return Skeletonizer(
+      enabled: true,
+      effect: const ShimmerEffect(
+        baseColor: greyBone,
+        highlightColor: Color(0xFFF3F4F6),
+      ),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.dashboardCardBorder, width: 1.2),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Bone.circle(size: 34),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Bone.text(words: 3, fontSize: 14),
+                      SizedBox(height: 5),
+                      Bone.text(words: 3, fontSize: 11),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 14),
+            Bone.text(words: 5, fontSize: 12),
+            SizedBox(height: 10),
+            Bone.text(words: 4, fontSize: 12),
+          ],
+        ),
+      ),
+    );
+  }
+
+  ({
+    Color accent,
+    Color bright,
+    Color tint,
+    Color border,
+    String statusLabel,
+    IconData? icon,
+  })
+  _journeyStepColors(ApplicationJourneyStep step) {
+    if (step.rejected) {
+      return (
+        accent: const Color(0xFFDC2626),
+        bright: const Color(0xFFEF4444),
+        tint: const Color(0xFFFEF2F2),
+        border: const Color(0xFFFECACA),
+        statusLabel: 'Rejected',
+        icon: Icons.close_rounded,
+      );
+    }
+    if (step.completed) {
+      return (
+        accent: const Color(0xFF059669),
+        bright: const Color(0xFF10B981),
+        tint: const Color(0xFFECFDF5),
+        border: const Color(0xFFA7F3D0),
+        statusLabel: 'Completed',
+        icon: Icons.check_rounded,
+      );
+    }
+    if (step.active) {
+      return (
+        accent: AppColors.indigo,
+        bright: AppColors.indigo,
+        tint: AppColors.indigoTint,
+        border: AppColors.indigo.withValues(alpha: 0.35),
+        statusLabel: 'Active',
+        icon: Icons.timelapse_rounded,
+      );
+    }
+    return (
+      accent: AppColors.muted,
+      bright: const Color(0xFFCBD5E1),
+      tint: const Color(0xFFF1F5F9),
+      border: AppColors.line,
+      statusLabel: 'Pending',
+      icon: null,
+    );
+  }
+
+  Widget _buildJourneyDotIndicator(ApplicationJourneyStep step) {
+    final style = _journeyStepColors(step);
+    return DotIndicator(
+      size: 22,
+      color: style.bright,
+      child: Center(
+        child: style.icon != null
+            ? Icon(style.icon, color: Colors.white, size: 13)
+            : Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+              ),
       ),
     );
   }
 
   Widget _buildJourneyStepCard({
-    required String stepLabel,
-    required String title,
-    required Color emeraldGreen,
-    required Color emeraldBright,
-    required Color emeraldTint,
+    required ApplicationJourneyStep step,
     required Color stageCardBg,
   }) {
+    final style = _journeyStepColors(step);
+    final rawStepLabel =
+        step.stepLabel?.isNotEmpty == true
+        ? step.stepLabel!
+        : (step.stepNumber != null
+              ? 'Step ${step.stepNumber.toString().padLeft(2, '0')}'
+              : 'Step');
+    final stepLabel = rawStepLabel.toUpperCase();
+
+    final hasSubStepProgress =
+        (step.totalSubSteps ?? 0) > 0 && !step.completed;
+
+    String? detailLine;
+    if (step.coApplicant?.name?.isNotEmpty == true) {
+      final rel = step.coApplicant!.relationship;
+      detailLine = rel?.isNotEmpty == true
+          ? '${step.coApplicant!.name} ($rel)'
+          : step.coApplicant!.name;
+    } else if (step.lead?.loanApplicationNumber?.isNotEmpty == true) {
+      final leadStatus = step.lead!.statusLabel;
+      detailLine = leadStatus?.isNotEmpty == true
+          ? '${step.lead!.loanApplicationNumber} • $leadStatus'
+          : step.lead!.loanApplicationNumber;
+    } else if (step.active && step.description?.isNotEmpty == true) {
+      detailLine = step.description;
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: stageCardBg,
+        color: step.active ? AppColors.indigoTint.withValues(alpha: 0.45) : stageCardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.line.withValues(alpha: 0.7),
+          color: step.active
+              ? AppColors.indigo.withValues(alpha: 0.3)
+              : AppColors.line.withValues(alpha: 0.7),
           width: 1,
         ),
       ),
@@ -944,18 +1095,24 @@ class DashboardScreen extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: emeraldBright,
+                        color: style.bright,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      stepLabel,
-                      style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          color: emeraldGreen,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        hasSubStepProgress
+                            ? '$stepLabel • ${step.completedSubSteps ?? 0}/${step.totalSubSteps}'
+                            : stepLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: style.accent,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -963,7 +1120,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  title,
+                  step.title ?? '',
                   style: GoogleFonts.poppins(
                     textStyle: const TextStyle(
                       color: AppColors.textDark,
@@ -972,6 +1129,21 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (detailLine != null && detailLine.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    detailLine,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -979,18 +1151,129 @@ class DashboardScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: emeraldTint,
+              color: style.tint,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              'Completed',
+              style.statusLabel,
               style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                  color: emeraldGreen,
+                  color: style.accent,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildJourneyFooterBanner(ApplicationJourneyData journey) {
+    final footerType = journey.footer?.type?.toLowerCase() ?? 'info';
+    final isSuccess =
+        footerType == 'success' ||
+        (journey.footer?.type == null && journey.isSubmitted == true);
+    final isRejected = footerType == 'error' || footerType == 'rejected';
+
+    final Color bg;
+    final Color border;
+    final Color accent;
+    final IconData icon;
+    if (isRejected) {
+      bg = const Color(0xFFFEF2F2);
+      border = const Color(0xFFFECACA);
+      accent = const Color(0xFFDC2626);
+      icon = Icons.error_outline_rounded;
+    } else if (isSuccess) {
+      bg = const Color(0xFFECFDF5);
+      border = const Color(0xFFA7F3D0);
+      accent = const Color(0xFF059669);
+      icon = Icons.check_rounded;
+    } else {
+      bg = AppColors.indigoTint;
+      border = AppColors.indigo.withValues(alpha: 0.25);
+      accent = AppColors.indigo;
+      icon = Icons.info_outline_rounded;
+    }
+
+    final lead = journey.latestLead;
+    final leadRef = lead?.loanApplicationNumber?.isNotEmpty == true
+        ? lead!.loanApplicationNumber!
+        : (lead?.id != null ? '#${lead!.id}' : null);
+    final leadStatus = lead?.statusLabel?.isNotEmpty == true
+        ? lead!.statusLabel!
+        : lead?.status;
+    final bankName = lead?.bankName;
+
+    final footerTitle = journey.footer?.message?.isNotEmpty == true
+        ? journey.footer!.message!
+        : (journey.isSubmitted == true
+              ? 'Application Submitted Successfully!'
+              : 'Application In Progress');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+            child: Center(child: Icon(icon, color: Colors.white, size: 18)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  footerTitle,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (leadRef != null) ...[
+                  const SizedBox(height: 2),
+                  RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.35,
+                        ),
+                      ),
+                      children: [
+                        const TextSpan(text: 'Lead '),
+                        TextSpan(
+                          text: leadRef,
+                          style: const TextStyle(
+                            color: AppColors.textDark,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (leadStatus != null && leadStatus.isNotEmpty)
+                          TextSpan(text: ' • $leadStatus'),
+                        if (bankName != null && bankName.isNotEmpty)
+                          TextSpan(text: ' • $bankName'),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

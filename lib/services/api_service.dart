@@ -995,6 +995,38 @@ class ApiService {
     }
   }
 
+  /// Fetch Application Journey API: GET {{baseUrl}}/application-journey
+  static Future<Map<String, dynamic>> getApplicationJourney({
+    String? token,
+  }) async {
+    final url = Uri.parse('$baseUrl/application-journey');
+    final authToken = token ?? await SessionManager.getAuthToken();
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (authToken.isNotEmpty) 'Authorization': 'Bearer $authToken',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      debugPrint('========== Get Application Journey ==========');
+      debugPrint('--> GET $url');
+      debugPrint('<--------- Status:---------- ${response.statusCode}');
+      debugPrint('Response Body: ${response.body}');
+
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      return data;
+    } catch (e) {
+      debugPrint('Exception in getApplicationJourney: $e');
+      return {
+        'success': false,
+        'status_code': 500,
+        'message': 'Failed to fetch application journey. Please try again.',
+      };
+    }
+  }
+
   /// Get Employment Types API: GET {{baseUrl}}/loan/employment-types
   static Future<Map<String, dynamic>> getEmploymentTypes({
     String? token,

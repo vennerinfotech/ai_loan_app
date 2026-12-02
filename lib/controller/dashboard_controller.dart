@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../models/application_journey_model.dart';
 import '../models/dashboard_response_model.dart';
 import '../services/api_service.dart';
 import '../services/session_manager.dart';
@@ -13,6 +14,7 @@ import '../screens/kyc_flow_screen.dart';
 import '../screens/feature_placeholder_screen.dart';
 import '../screens/cibil_score_screen.dart';
 import '../screens/loan_flow/choose_loan_type_screen.dart';
+import '../screens/loan_flow/add_co_applicant_screen.dart';
 import '../screens/loan_flow/application_status_screen.dart';
 import '../screens/active_applications_screen.dart';
 import 'apply_loan_controller.dart';
@@ -32,6 +34,10 @@ class DashboardController extends GetxController {
   // Loading and full dashboard data
   final isLoading = false.obs;
   final dashboardData = Rxn<DashboardData>();
+
+  // Application journey state (GET /application-journey)
+  final isJourneyLoading = false.obs;
+  final applicationJourney = Rxn<ApplicationJourneyData>();
 
   // Aadhaar KYC Controller instance
   AadhaarKycController get kycController => Get.put(AadhaarKycController());
@@ -109,9 +115,18 @@ class DashboardController extends GetxController {
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
 
-  /// Calls GET /dashboard and synchronizes dashboard state
+  /// Calls GET /dashboard and GET /application-journey in parallel
   Future<void> fetchDashboardData() async {
     isLoading.value = true;
+    try {
+      await Future.wait([_fetchDashboardOnly(), fetchApplicationJourney()]);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Calls GET /dashboard and synchronizes dashboard state
+  Future<void> _fetchDashboardOnly() async {
     try {
       final res = await ApiService.getDashboardData();
       if (res['status_code'] == 200 || res['success'] == true) {
@@ -177,8 +192,32 @@ class DashboardController extends GetxController {
       }
     } catch (e) {
       debugPrint('Error fetching dashboard data: $e');
+    }
+  }
+
+  /// Calls GET /application-journey and updates dynamic journey card state
+  Future<void> fetchApplicationJourney() async {
+    isJourneyLoading.value = true;
+    try {
+      final res = await ApiService.getApplicationJourney();
+      if (res['status_code'] == 200 || res['success'] == true) {
+        final model = ApplicationJourneyResponseModel.fromJson(res);
+        if (model.data != null) {
+          applicationJourney.value = model.data;
+          for (final step in model.data!.steps) {
+            if (step.key == 'aadhaar' && step.completed) {
+              kycController.isAadhaarVerified.value = true;
+            }
+            if (step.key == 'pan' && step.completed) {
+              panController.isPanCompleted.value = true;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching application journey: $e');
     } finally {
-      isLoading.value = false;
+      isJourneyLoading.value = false;
     }
   }
 
@@ -268,6 +307,64 @@ class DashboardController extends GetxController {
     if (!isAadhaarCompleted) return KycSubStep.aadhaarInput;
     if (!isPanCompleted) return KycSubStep.panInput;
     return KycSubStep.aadhaarInput;
+  }
+
+  /// Navigates to the screen suggested by GET /application-journey `next_action`
+  void handleJourneyNextAction(ApplicationJourneyNextAction? action) {
+    final screen = action?.screen?.toLowerCase().trim() ?? '';
+    final coAppId = action?.coApplicantId;
+
+    if (screen.contains('co_applicant') && coAppId != null) {
+      String role = 'Co-Applicant';
+      final items = applicationJourney.value?.coApplicants?.items ?? const [];
+      for (final item in items) {
+        if (item.id == coAppId &&
+            (item.applicantType?.toLowerCase() == 'guarantor' ||
+                item.relationship?.toLowerCase() == 'guarantor')) {
+          role = 'Guarantor';
+          break;
+        }
+      }
+      Get.to(
+        () => AddCoApplicantScreen(
+          role: role,
+          isEdit: true,
+          coApplicantId: coAppId,
+        ),
+      )?.then((_) => fetchDashboardData());
+      return;
+    }
+
+    if (screen.contains('aadhaar')) {
+      Get.to(
+        () => const KycFlowScreen(initialStep: KycSubStep.aadhaarInput),
+      )?.then((_) => fetchDashboardData());
+      return;
+    }
+
+    if (screen.contains('pan')) {
+      Get.to(
+        () => const KycFlowScreen(initialStep: KycSubStep.panInput),
+      )?.then((_) => fetchDashboardData());
+      return;
+    }
+
+    if (screen.contains('credit') || screen.contains('cibil')) {
+      Get.to(() => const CibilScoreScreen())
+          ?.then((_) => fetchDashboardData());
+      return;
+    }
+
+    if (screen.contains('loan') ||
+        screen.contains('employment') ||
+        screen.contains('doc')) {
+      Get.to(() => const ChooseLoanTypeScreen())
+          ?.then((_) => fetchDashboardData());
+      return;
+    }
+
+    Get.to(() => const ApplicationStatusScreen())
+        ?.then((_) => fetchDashboardData());
   }
 
   /// Handles "Apply for loan" action: checks KYC status first, routing to KYC flow if incomplete

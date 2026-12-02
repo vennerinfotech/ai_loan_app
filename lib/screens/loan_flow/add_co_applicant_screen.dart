@@ -1484,6 +1484,7 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                     disabledBackgroundColor: AppColors.navy.withValues(
                       alpha: 0.6,
                     ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -1498,28 +1499,32 @@ class _AddCoApplicantScreenState extends State<AddCoApplicantScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              widget.isEdit
-                                  ? 'Update ${widget.role}'
-                                  : 'Add ${widget.role}',
-                              style: GoogleFonts.poppins(
-                                textStyle: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                widget.isEdit
+                                    ? 'Update ${widget.role}'
+                                    : 'Add ${widget.role}',
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              color: AppColors.amber,
-                              size: 16,
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                color: AppColors.amber,
+                                size: 16,
+                              ),
+                            ],
+                          ),
                         ),
                 ),
               ),
