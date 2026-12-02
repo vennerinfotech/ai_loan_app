@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controller/reset_mpin_controller.dart';
 import '../theme/theme.dart';
+import '../widgets/mpin_requirements_widget.dart';
 
 /// Screen: Reset MPIN (Set New MPIN)
 /// Navigated to after successful OTP verification in the Forgot MPIN flow.
@@ -104,7 +105,7 @@ class ResetMpinScreen extends StatelessWidget {
 
                     // Subtitle
                     Text(
-                      'A 6-digit PIN for quick, secure sign-ins.',
+                      'A 6-digit PIN for quick, secure sign-in.',
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           color: AppColors.textDarkSecondary,
@@ -126,15 +127,21 @@ class ResetMpinScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
 
-                    // Confirm MPIN entry row
-                    Obx(
-                      () => _buildMpinFieldRow(
+                    // Confirm MPIN entry row (disabled until New MPIN is complete & valid)
+                    Obx(() {
+                      final canEnterConfirm = controller.isMpinValid;
+                      return _buildMpinFieldRow(
                         label: 'Confirm MPIN',
                         pin: controller.confirmMpin.value,
-                        isActive: controller.activeMpinField.value == 'confirm',
-                        onTap: () => controller.selectMpinField('confirm'),
-                      ),
-                    ),
+                        isActive:
+                            canEnterConfirm &&
+                            controller.activeMpinField.value == 'confirm',
+                        isDisabled: !canEnterConfirm,
+                        onTap: canEnterConfirm
+                            ? () => controller.selectMpinField('confirm')
+                            : null,
+                      );
+                    }),
                     const SizedBox(height: 16),
 
                     // Validation rule chips
@@ -163,145 +170,91 @@ class ResetMpinScreen extends StatelessWidget {
     );
   }
 
-  /// MPIN row container displaying label on the left and 4 dots on the right
+  /// MPIN row container displaying label on the left and 6 dots on the right
   Widget _buildMpinFieldRow({
     required String label,
     required String pin,
     required bool isActive,
-    required VoidCallback onTap,
+    VoidCallback? onTap,
+    bool isDisabled = false,
   }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isDisabled ? null : onTap,
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
+      child: AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
-        height: 60,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: isActive
-              ? AppColors.fieldFocusedBackground
-              : AppColors.fieldUnfocusedBackground,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
+        opacity: isDisabled ? 0.45 : 1.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
             color: isActive
-                ? AppColors.fieldFocusedBorder
-                : AppColors.inputBorder,
-            width: isActive ? 1.8 : 1.2,
+                ? AppColors.fieldFocusedBackground
+                : AppColors.fieldUnfocusedBackground,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isActive
+                  ? AppColors.fieldFocusedBorder
+                  : AppColors.inputBorder,
+              width: isActive ? 1.8 : 1.2,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
+          child: Row(
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            const Spacer(),
-            // 6 Indicator dots (13px diameter)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(6, (index) {
-                final isFilled = index < pin.length;
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 13,
-                  height: 13,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isFilled
-                        ? AppColors.primaryButtonBackground
-                        : Colors.transparent,
-                    border: Border.all(
+              const Spacer(),
+              // 6 Indicator dots (13px diameter)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(6, (index) {
+                  final isFilled = index < pin.length;
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
                       color: isFilled
                           ? AppColors.primaryButtonBackground
-                          : AppColors.inputHintIcon.withValues(alpha: 0.5),
-                      width: 1.8,
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: isFilled
+                            ? AppColors.primaryButtonBackground
+                            : AppColors.inputHintIcon.withValues(alpha: 0.5),
+                        width: 1.8,
+                      ),
                     ),
-                  ),
-                );
-              }),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Validation criteria pills matching light theme styling
-  Widget _buildValidationRules(ResetMpinController controller) {
-    return Obx(() {
-      final pin = controller.newMpin.value;
-      final hasLength = controller.has6Digits;
-      final noSeq = controller.hasNoSequence && pin.length >= 2;
-      final noRep = controller.hasNoRepeats && pin.length >= 2;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _buildRuleChip(
-                label: '6 digits',
-                isValid: hasLength,
-                isCheckmark: true,
-              ),
-              const SizedBox(width: 8),
-              _buildRuleChip(
-                label: 'No sequence (123456)',
-                isValid: noSeq,
-                isCheckmark: true,
+                  );
+                }),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          _buildRuleChip(
-            label: 'No repeats (111111)',
-            isValid: noRep,
-            isCheckmark: false,
-          ),
-        ],
-      );
-    });
-  }
-
-  /// Single rule capsule in light theme
-  Widget _buildRuleChip({
-    required String label,
-    required bool isValid,
-    required bool isCheckmark,
-  }) {
-    final prefix = isCheckmark ? '✓ ' : '• ';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: isValid ? AppColors.indigoTint : AppColors.canvas,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isValid
-              ? AppColors.primaryPurple.withValues(alpha: 0.35)
-              : Colors.transparent,
-          width: 1,
-        ),
-      ),
-      child: Text(
-        '$prefix$label',
-        style: GoogleFonts.poppins(
-          textStyle: TextStyle(
-            color: isValid
-                ? AppColors.primaryPurple
-                : AppColors.textDarkSecondary,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-          ),
         ),
       ),
     );
+  }
+
+  /// Point-wise MPIN requirements list
+  Widget _buildValidationRules(ResetMpinController controller) {
+    return Obx(() {
+      return MpinRequirementsWidget(
+        pin: controller.newMpin.value,
+        confirmPin: controller.confirmMpin.value,
+        hasLength: controller.has6Digits,
+        hasNoSequence: controller.hasNoSequence,
+        hasNoRepeats: controller.hasNoRepeats,
+      );
+    });
   }
 
   /// Light keypad matching Verify OTP and Create MPIN screens (3x4 grid)

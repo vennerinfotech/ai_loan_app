@@ -64,6 +64,7 @@ class ResetMpinController extends GetxController {
   bool get canSetMpin => isMpinValid && isMpinConfirmed;
 
   void selectMpinField(String field) {
+    if (field == 'confirm' && !isMpinValid) return;
     activeMpinField.value = field;
   }
 
@@ -71,14 +72,16 @@ class ResetMpinController extends GetxController {
     if (activeMpinField.value == 'new') {
       if (newMpin.value.length < 6) {
         newMpin.value += digit;
-        if (newMpin.value.length == 6) {
+        if (isMpinValid) {
           activeMpinField.value = 'confirm';
         }
       }
-    } else {
+    } else if (isMpinValid) {
       if (confirmMpin.value.length < 6) {
         confirmMpin.value += digit;
       }
+    } else {
+      activeMpinField.value = 'new';
     }
   }
 
@@ -95,6 +98,9 @@ class ResetMpinController extends GetxController {
     } else {
       if (newMpin.value.isNotEmpty) {
         newMpin.value = newMpin.value.substring(0, newMpin.value.length - 1);
+        if (confirmMpin.value.isNotEmpty) {
+          confirmMpin.value = '';
+        }
       }
     }
   }
