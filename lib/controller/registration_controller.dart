@@ -1,8 +1,14 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../models/registration_step.dart';
+import '../models/auth_response_model.dart';
+import '../services/api_service.dart';
+import '../services/session_manager.dart';
+import '../services/biometric_service.dart';
 import '../screens/login_with_mpin_screen.dart';
 
 /// GetX controller for Create Account + OTP Verify registration flow.
@@ -13,7 +19,8 @@ class RegistrationController extends GetxController
   // ==========================================
   // Step Management
   // ==========================================
-  final RxInt currentStep = 0.obs; // 0 = Create Account, 1 = Verify OTP, 2 = (future step)
+  final RxInt currentStep =
+      0.obs; // 0 = Create Account, 1 = Verify OTP, 2 = (future step)
   static const int totalSteps = 3;
 
   final List<RegistrationStep> steps = const [
@@ -21,6 +28,16 @@ class RegistrationController extends GetxController
     RegistrationStep(index: 1, title: 'Verify OTP'),
     RegistrationStep(index: 2, title: 'Create MPIN'),
   ];
+
+  // ==========================================
+  // API State & Response (Single Common Auth Model)
+  // ==========================================
+  final isLoading = false.obs;
+  final authResponse = Rxn<AuthResponseModel>();
+  final isVerifyingOtp = false.obs;
+  final isResendingOtp = false.obs;
+  final isSettingMpin = false.obs;
+  final authToken = ''.obs;
 
   // ==========================================
   // Create Account - Form Fields
@@ -33,16 +50,16 @@ class RegistrationController extends GetxController
   final showReferralField = false.obs;
 
   // Text controllers for input fields
-  final fullNameController = TextEditingController();
-  final mobileNumberController = TextEditingController();
-  final emailController = TextEditingController();
-  final referralCodeController = TextEditingController();
+  TextEditingController fullNameController = TextEditingController();
+  TextEditingController mobileNumberController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController referralCodeController = TextEditingController();
 
   // ==========================================
   // OTP Verification
   // ==========================================
-  final otpController = TextEditingController();
-  final otpFocusNode = FocusNode();
+  TextEditingController otpController = TextEditingController();
+  FocusNode otpFocusNode = FocusNode();
   final otpCode = ''.obs;
   final resendCountdown = 57.obs;
   final canResend = false.obs;
@@ -80,12 +97,6 @@ class RegistrationController extends GetxController
   @override
   void onClose() {
     mpinOrbitAnimation.dispose();
-    fullNameController.dispose();
-    mobileNumberController.dispose();
-    emailController.dispose();
-    referralCodeController.dispose();
-    otpController.dispose();
-    otpFocusNode.dispose();
     _resendTimer?.cancel();
     super.onClose();
   }
@@ -118,12 +129,13 @@ class RegistrationController extends GetxController
     agreedToTerms.value = !agreedToTerms.value;
   }
 
-  void submitForm() {
+  /// Submit Form: Calls POST /register API and transitions to OTP step
+  Future<void> submitForm() async {
     if (fullName.value.trim().isEmpty) {
       Get.snackbar(
         'Required',
         'Please enter your full name',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -135,7 +147,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Invalid Mobile',
         'Please enter a valid 10-digit mobile number',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -147,7 +159,7 @@ class RegistrationController extends GetxController
       Get.snackbar(
         'Terms Required',
         'Please agree to the Terms & Privacy Policy to continue',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -155,9 +167,85 @@ class RegistrationController extends GetxController
       );
       return;
     }
-    // Move to OTP step
-    currentStep.value = 1;
-    _startResendTimer();
+
+    try {
+      isLoading.value = true;
+      final response = await ApiService.register(
+        name: fullName.value.trim(),
+        phone: mobileNumber.value.trim(),
+        email: email.value.trim(),
+        referenceCode: referralCode.value.trim(),
+      );
+
+      isLoading.value = false;
+
+      final isSuccess =
+          response['success'] == true ||
+          response['status_code'] == 200 ||
+          response['status_code'] == 201;
+
+      if (isSuccess) {
+        // Store data in common auth model
+        final model = AuthResponseModel.fromJson(response);
+        authResponse.value = model;
+
+        // Update mobile number if returned by API
+        if (model.data?.phone != null && model.data!.phone!.isNotEmpty) {
+          mobileNumber.value = model.data!.phone!;
+        }
+
+        // Auto-fill OTP from response for testing
+        if (model.data?.otp != null) {
+          final otp = model.data!.otp.toString();
+          otpController.value = TextEditingValue(
+            text: otp,
+            selection: TextSelection.collapsed(offset: otp.length),
+          );
+          otpCode.value = otp;
+          debugPrint('Auto-filled OTP: $otp');
+        }
+
+        Get.snackbar(
+          'Success',
+          model.message.isNotEmpty
+              ? model.message
+              : 'Registration successful. OTP sent to mobile.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+
+        // Move to OTP step
+        currentStep.value = 1;
+        _startResendTimer();
+      } else {
+        final errorMsg = ApiService.getErrorMessage(response);
+        debugPrint('Registration Error: $errorMsg');
+        Get.snackbar(
+          'Registration Failed',
+          errorMsg,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red.shade800,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+      }
+    } catch (e) {
+      isLoading.value = false;
+      debugPrint('Registration Exception: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to connect to server: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      );
+    }
   }
 
   // ==========================================
@@ -176,8 +264,10 @@ class RegistrationController extends GetxController
 
   void deleteOtpDigit() {
     if (otpController.text.isNotEmpty) {
-      otpController.text =
-          otpController.text.substring(0, otpController.text.length - 1);
+      otpController.text = otpController.text.substring(
+        0,
+        otpController.text.length - 1,
+      );
       otpCode.value = otpController.text;
     }
   }
@@ -196,33 +286,205 @@ class RegistrationController extends GetxController
     });
   }
 
-  void resendOtp() {
-    if (!canResend.value) return;
-    otpController.clear();
-    _startResendTimer();
+  /// Resend OTP API: calls POST /resend-otp with user's registered phone number
+  Future<void> resendOtp() async {
+    if (!canResend.value || isResendingOtp.value) return;
+
+    final phone = mobileNumber.value.trim();
+    if (phone.isEmpty) {
+      Get.snackbar(
+        'Error',
+        'Mobile number is missing',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 2),
+      );
+      return;
+    }
+
+    try {
+      isResendingOtp.value = true;
+      final response = await ApiService.resendOtp(phone: phone);
+      isResendingOtp.value = false;
+
+      final isSuccess =
+          response['success'] == true ||
+          response['status_code'] == 200 ||
+          response['status_code'] == 201;
+
+      if (isSuccess) {
+        final model = AuthResponseModel.fromJson(response);
+        authResponse.value = model;
+
+        // Auto-fill resent OTP for testing
+        if (model.data?.otp != null) {
+          final otp = model.data!.otp.toString();
+          otpController.value = TextEditingValue(
+            text: otp,
+            selection: TextSelection.collapsed(offset: otp.length),
+          );
+          otpCode.value = otp;
+          debugPrint('Auto-filled resent OTP: $otp');
+        } else {
+          otpController.clear();
+          otpCode.value = '';
+        }
+
+        _startResendTimer();
+
+        Get.snackbar(
+          'Success',
+          model.message.isNotEmpty ? model.message : 'OTP resent successfully.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+      } else {
+        final errorMsg = ApiService.getErrorMessage(response);
+        debugPrint('Resend OTP Error: $errorMsg');
+        Get.snackbar(
+          'Failed',
+          errorMsg,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red.shade800,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+      }
+    } catch (e) {
+      isResendingOtp.value = false;
+      debugPrint('Resend OTP Exception: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to resend OTP: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      );
+    }
   }
 
-  void verifyOtp() {
-    if (otpController.text.length < 6) return;
-    // Advance to step 3 (Create MPIN)
-    currentStep.value = 2;
+  /// Verify OTP API: calls POST /verify-otp with phone and otp
+  Future<void> verifyOtp() async {
+    final enteredOtp = otpCode.value.trim();
+    if (enteredOtp.length < 6) {
+      Get.snackbar(
+        'Incomplete OTP',
+        'Please enter the complete 6-digit OTP',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.navy,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 2),
+      );
+      return;
+    }
+
+    try {
+      isVerifyingOtp.value = true;
+      final phone = mobileNumber.value.trim();
+
+      final response = await ApiService.verifyOtp(
+        phone: phone,
+        otp: enteredOtp,
+      );
+
+      isVerifyingOtp.value = false;
+
+      final isSuccess =
+          response['success'] == true ||
+          response['status_code'] == 200 ||
+          response['status_code'] == 201;
+
+      if (isSuccess) {
+        // Store data in common auth model
+        final model = AuthResponseModel.fromJson(response);
+        authResponse.value = model;
+
+        if (model.data?.token != null && model.data!.token!.isNotEmpty) {
+          authToken.value = model.data!.token!;
+          // Save session
+          await SessionManager.saveLoginSession(
+            phone: model.data?.user?.phone ?? phone,
+            name: model.data?.user?.name ?? fullName.value,
+            token: model.data!.token!,
+            userId: model.data?.user?.id,
+          );
+        }
+
+        Get.snackbar(
+          'Success',
+          model.message.isNotEmpty
+              ? model.message
+              : 'OTP verified successfully.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+
+        // Advance to Step 3 (Create MPIN)
+        currentStep.value = 2;
+      } else {
+        final errorMsg = ApiService.getErrorMessage(response);
+        debugPrint('Verify OTP Error: $errorMsg');
+        Get.snackbar(
+          'Verification Failed',
+          errorMsg,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red.shade800,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+      }
+    } catch (e) {
+      isVerifyingOtp.value = false;
+      debugPrint('Verify OTP Exception: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to verify OTP: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      );
+    }
   }
 
   // ==========================================
-  // Step 3: Create MPIN Actions & Validation
+  // Step 3: Create MPIN Actions & Validation (6-digit MPIN)
   // ==========================================
   final newMpin = ''.obs;
   final confirmMpin = ''.obs;
   final activeMpinField = 'new'.obs; // 'new' or 'confirm'
 
-  bool get has4Digits => newMpin.value.length == 4;
+  bool get has6Digits => newMpin.value.length == 6;
+  bool get has4Digits => has6Digits; // Alias for compatibility
 
   bool get hasNoSequence {
     final pin = newMpin.value;
     if (pin.length < 2) return true;
     const sequences = [
-      '0123', '1234', '2345', '3456', '4567', '5678', '6789',
-      '3210', '4321', '5432', '6543', '7654', '8765', '9876',
+      '012345',
+      '123456',
+      '234567',
+      '345678',
+      '456789',
+      '543210',
+      '654321',
+      '765432',
+      '876543',
+      '987654',
     ];
     for (final seq in sequences) {
       if (pin == seq) return false;
@@ -233,18 +495,15 @@ class RegistrationController extends GetxController
   bool get hasNoRepeats {
     final pin = newMpin.value;
     if (pin.length < 2) return true;
-    if (pin.length == 4 &&
-        pin[0] == pin[1] &&
-        pin[1] == pin[2] &&
-        pin[2] == pin[3]) {
+    if (pin.length == 6 && pin.split('').every((c) => c == pin[0])) {
       return false;
     }
     return true;
   }
 
-  bool get isMpinValid => has4Digits && hasNoSequence && hasNoRepeats;
+  bool get isMpinValid => has6Digits && hasNoSequence && hasNoRepeats;
   bool get isMpinConfirmed =>
-      confirmMpin.value.length == 4 && confirmMpin.value == newMpin.value;
+      confirmMpin.value.length == 6 && confirmMpin.value == newMpin.value;
   bool get canSetMpin => isMpinValid && isMpinConfirmed;
 
   void selectMpinField(String field) {
@@ -253,14 +512,14 @@ class RegistrationController extends GetxController
 
   void enterMpinDigit(String digit) {
     if (activeMpinField.value == 'new') {
-      if (newMpin.value.length < 4) {
+      if (newMpin.value.length < 6) {
         newMpin.value += digit;
-        if (newMpin.value.length == 4) {
+        if (newMpin.value.length == 6) {
           activeMpinField.value = 'confirm';
         }
       }
     } else {
-      if (confirmMpin.value.length < 4) {
+      if (confirmMpin.value.length < 6) {
         confirmMpin.value += digit;
       }
     }
@@ -269,8 +528,10 @@ class RegistrationController extends GetxController
   void deleteMpinDigit() {
     if (activeMpinField.value == 'confirm') {
       if (confirmMpin.value.isNotEmpty) {
-        confirmMpin.value =
-            confirmMpin.value.substring(0, confirmMpin.value.length - 1);
+        confirmMpin.value = confirmMpin.value.substring(
+          0,
+          confirmMpin.value.length - 1,
+        );
       } else {
         activeMpinField.value = 'new';
       }
@@ -281,9 +542,109 @@ class RegistrationController extends GetxController
     }
   }
 
-  void setMpin() {
-    if (!canSetMpin) return;
-    Get.offAll(() => const LoginWithMpinScreen());
+  /// Set MPIN API: calls POST /set-mpin with mpin and mpin_confirmation
+  Future<void> setMpin() async {
+    if (!canSetMpin || isSettingMpin.value) return;
+
+    try {
+      isSettingMpin.value = true;
+      final token = authToken.value.isNotEmpty
+          ? authToken.value
+          : authResponse.value?.data?.token;
+
+      final response = await ApiService.setMpin(
+        mpin: newMpin.value.trim(),
+        mpinConfirmation: confirmMpin.value.trim(),
+        token: token,
+      );
+
+      isSettingMpin.value = false;
+
+      final isSuccess =
+          response['success'] == true ||
+          response['status_code'] == 200 ||
+          response['status_code'] == 201;
+
+      if (isSuccess) {
+        // Reuse common AuthResponseModel to update user and mpin_set status
+        final newModel = AuthResponseModel.fromJson(response);
+        final existingData = authResponse.value?.data;
+
+        authResponse.value = AuthResponseModel(
+          success: newModel.success,
+          statusCode: newModel.statusCode,
+          message: newModel.message,
+          data: AuthData(
+            userId:
+                newModel.data?.userId ??
+                newModel.data?.user?.id ??
+                existingData?.userId,
+            token: existingData?.token,
+            tokenType: existingData?.tokenType,
+            phone: newModel.data?.user?.phone ?? existingData?.phone,
+            otp: existingData?.otp,
+            otpExpiresAt: existingData?.otpExpiresAt,
+            csrfToken: existingData?.csrfToken,
+            user: newModel.data?.user ?? existingData?.user,
+          ),
+          errors: newModel.errors,
+        );
+
+        debugPrint(
+          'MPIN Set Successfully. Current mpin_set status: ${authResponse.value?.data?.user?.mpinSet}',
+        );
+
+        Get.snackbar(
+          'Success',
+          newModel.message.isNotEmpty
+              ? newModel.message
+              : 'MPIN set successfully.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 2),
+        );
+
+        // Transition to LoginWithMpinScreen
+        final phone =
+            newModel.data?.user?.phone ??
+            existingData?.phone ??
+            mobileNumberController.text.trim();
+
+        // Save MPIN for biometric login if user enables it later
+        await BiometricService.instance.saveStoredMpin(
+          newMpin.value.trim(),
+          phone: phone,
+        );
+        await Future.delayed(const Duration(milliseconds: 500));
+        Get.offAll(() => LoginWithMpinScreen(phoneNumber: phone));
+      } else {
+        final errorMsg = ApiService.getErrorMessage(response);
+        debugPrint('Set MPIN Error: $errorMsg');
+        Get.snackbar(
+          'Failed',
+          errorMsg,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red.shade800,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 3),
+        );
+      }
+    } catch (e) {
+      isSettingMpin.value = false;
+      debugPrint('Set MPIN Exception: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to set MPIN: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      );
+    }
   }
 
   /// Format countdown seconds to MM:SS

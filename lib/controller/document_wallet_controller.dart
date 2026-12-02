@@ -1,90 +1,124 @@
 import 'dart:typed_data';
-import 'package:material_ui/material_ui.dart';
+
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../models/my_documents_response_model.dart';
 import '../models/wallet_document_model.dart';
+import '../services/api_service.dart';
 export '../models/wallet_document_model.dart';
 
 class DocumentWalletController extends GetxController {
-  final selectedCategory = 'All · 6'.obs;
+  final isLoading = false.obs;
+  final myDocumentsData = Rxn<MyDocumentsResponseData>();
+
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
 
-  final categories = ['All · 6', 'KYC', 'Income', 'Loan'];
+  // Section Filters: All, Applicant, Co-Applicant, Loan Application
+  final selectedSection = 'All'.obs;
+  final sectionFilters = <String>[
+    'All',
+    'Applicant',
+    'Co-Applicant',
+    'Loan Application',
+  ];
 
-  final documents = <WalletDocumentModel>[
-    WalletDocumentModel(
-      id: 'aadhaar',
-      title: 'Aadhaar card',
-      subtitle: 'Front + back · 12 Nov',
-      category: 'KYC',
-      badgeText: 'Verified',
-      icon: Icons.badge_outlined,
-      isFeatured: true,
-    ),
-    WalletDocumentModel(
-      id: 'pan',
-      title: 'PAN card',
-      subtitle: 'JPG · 840 KB',
-      category: 'KYC',
-      badgeText: 'Verified',
-      icon: Icons.credit_card_rounded,
-    ),
-    WalletDocumentModel(
-      id: 'salary_slips',
-      title: 'Salary slips',
-      subtitle: 'PDF · 1.2 MB',
-      category: 'Income',
-      badgeText: 'Added',
-      icon: Icons.description_outlined,
-    ),
-    WalletDocumentModel(
-      id: 'bank_statement',
-      title: 'Bank statement',
-      subtitle: 'PDF · 2.8 MB',
-      category: 'Income',
-      badgeText: 'Added',
-      icon: Icons.description_outlined,
-    ),
-    WalletDocumentModel(
-      id: 'form_16',
-      title: 'Form 16 / ITR',
-      subtitle: 'PDF · 960 KB',
-      category: 'Income',
-      badgeText: 'Added',
-      icon: Icons.description_outlined,
-    ),
-    WalletDocumentModel(
-      id: 'credit_report',
-      title: 'Credit report',
-      subtitle: 'CIBIL · Nov 2026',
-      category: 'Loan',
-      badgeText: 'Latest',
-      icon: Icons.bar_chart_rounded,
-    ),
-  ].obs;
+  final documents = <WalletDocumentModel>[].obs;
 
-  List<WalletDocumentModel> get filteredDocuments {
-    final cat = selectedCategory.value;
-    final query = searchQuery.value.trim().toLowerCase();
+  @override
+  void onInit() {
+    super.onInit();
+    fetchMyDocuments();
+  }
 
-    return documents.where((doc) {
-      final matchesCategory = cat.startsWith('All') || doc.category.toLowerCase() == cat.toLowerCase();
-      final matchesQuery = query.isEmpty ||
-          doc.title.toLowerCase().contains(query) ||
-          doc.subtitle.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
+  }
+
+  /// Fetch documents strictly from GET {{baseUrl}}/my-documents
+  Future<void> fetchMyDocuments() async {
+    isLoading.value = true;
+    try {
+      final res = await ApiService.getMyDocuments();
+      if (res['success'] == true || res['status_code'] == 200) {
+        final data = MyDocumentsResponseData.fromJson(res);
+        myDocumentsData.value = data;
+      } else {
+        debugPrint('Notice in fetchMyDocuments: ${res['message']}');
+        myDocumentsData.value = null;
+      }
+    } catch (e) {
+      debugPrint('Error in fetchMyDocuments: $e');
+      myDocumentsData.value = null;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Checks if applicant documents exist
+  bool get hasApplicantDocuments {
+    final doc = myDocumentsData.value?.document;
+    if (doc == null) return false;
+    return (doc.aadharCardNumber != null ||
+        doc.panCardNumber != null ||
+        doc.cibilScore != null ||
+        (myDocumentsData.value?.documentUrls?.aadhaar.isNotEmpty ?? false) ||
+        (myDocumentsData.value?.documentUrls?.pan.isNotEmpty ?? false));
+  }
+
+  /// Gets list of co-applicants who have documents or KYC details
+  List<MyDocumentsCoApplicant> get coApplicantsWithDocuments {
+    final list = myDocumentsData.value?.coApplicants ?? [];
+    return list.where((ca) {
+      final hasAadhaar =
+          (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
+          ca.aadhaarCardImageUrls.isNotEmpty;
+      final hasPan =
+          (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
+          (ca.panCardImageUrl != null && ca.panCardImageUrl!.isNotEmpty);
+      final hasDocs =
+          ca.documents != null &&
+          (ca.documents is List ? (ca.documents as List).isNotEmpty : true);
+      return hasAadhaar || hasPan || hasDocs;
     }).toList();
   }
 
-  void selectCategory(String cat) {
-    selectedCategory.value = cat;
+  /// Checks if co-applicant documents exist
+  bool get hasCoApplicantDocuments => coApplicantsWithDocuments.isNotEmpty;
+
+  /// Gets leads that have uploaded files in document_files
+  List<MyDocumentsLead> get leadsWithDocuments {
+    final leads = myDocumentsData.value?.leads ?? [];
+    return leads.where((l) => l.documentFiles.isNotEmpty).toList();
+  }
+
+  /// Checks if loan application documents exist
+  bool get hasLoanApplicationDocuments => leadsWithDocuments.isNotEmpty;
+
+  /// Check if entire document wallet is empty
+  bool get isEmptyWallet {
+    return !hasApplicantDocuments &&
+        !hasCoApplicantDocuments &&
+        !hasLoanApplicationDocuments;
+  }
+
+  /// Check verification status for a co-applicant via GET {{baseUrl}}/co-applicants/{id}/documents/verification-status
+  Future<Map<String, dynamic>> checkCoApplicantVerificationStatus(
+    dynamic coApplicantId,
+  ) async {
+    return ApiService.getCoApplicantDocumentVerificationStatus(
+      coApplicantId: coApplicantId,
+    );
   }
 
   void onSearchChanged(String val) {
     searchQuery.value = val;
   }
 
-  /// Updates or replaces the document image (front or back) for direct image rendering
+  /// Updates or replaces the document image (front or back) in memory
   void updateDocumentImage(String id, Uint8List bytes, {bool isFront = true}) {
     final index = documents.indexWhere((d) => d.id == id);
     if (index != -1) {

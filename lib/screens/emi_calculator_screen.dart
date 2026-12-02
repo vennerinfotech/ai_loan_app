@@ -1,19 +1,17 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/emi_calculator_controller.dart';
 import '../controller/dashboard_controller.dart';
-import 'loan_flow/apply_loan_flow_screen.dart';
 
 /// Screen for interactive Loan EMI calculation (Reference Image)
 class EmiCalculatorScreen extends StatelessWidget {
   final bool showBackButton;
 
-  const EmiCalculatorScreen({
-    super.key,
-    this.showBackButton = true,
-  });
+  const EmiCalculatorScreen({super.key, this.showBackButton = false});
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +45,6 @@ class EmiCalculatorScreen extends StatelessWidget {
 
                     // Total Payable Strip
                     _buildTotalPayableStrip(controller),
-
-                    const SizedBox(height: 24),
-
-                    // Bottom "Apply with these numbers →" Button
-                    _buildApplyButton(context, controller),
                   ],
                 ),
               ),
@@ -95,27 +88,27 @@ class EmiCalculatorScreen extends StatelessWidget {
                   color: AppColors.textDark,
                 ),
               ),
-            )
-          else
-            const SizedBox(width: 40),
+            ),
 
           // Title
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
                 'EMI calculator',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ),
           ),
 
           // Symmetrical spacer
-          const SizedBox(width: 40),
+          if (showBackButton) const SizedBox(width: 40),
         ],
       ),
     );
@@ -160,22 +153,26 @@ class EmiCalculatorScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Monthly EMI',
-                    style: TextStyle(
-                      color: AppColors.line,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.line,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    controller.formatCurrency(controller.monthlyEmi),
-                    style: const TextStyle(
-                      color: AppColors.amber,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
+                    controller.formatCurrency(controller.monthlyEmi.value),
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.amber,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -193,10 +190,12 @@ class EmiCalculatorScreen extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         'Principal ${controller.formatCurrency(controller.loanAmount.value)}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -215,11 +214,13 @@ class EmiCalculatorScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Interest ${controller.formatCurrency(controller.totalInterest)}',
-                        style: const TextStyle(
-                          color: AppColors.indigoTint,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                        'Interest ${controller.formatCurrency(controller.totalInterest.value)}',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.indigoTint,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -249,12 +250,18 @@ class EmiCalculatorScreen extends StatelessWidget {
           Obx(() {
             return _buildSliderItem(
               title: 'Loan amount',
-              valueString: controller.formatCurrency(controller.loanAmount.value),
+              valueString: controller.formatCurrency(
+                controller.loanAmount.value,
+              ),
               currentValue: controller.loanAmount.value,
-              minValue: controller.minLoanAmount,
-              maxValue: controller.maxLoanAmount,
-              minLabel: '₹50K',
-              maxLabel: '₹50L',
+              minValue: controller.minLoanAmount.value,
+              maxValue: controller.maxLoanAmount.value,
+              minLabel: controller.formatCurrency(
+                controller.minLoanAmount.value,
+              ),
+              maxLabel: controller.formatCurrency(
+                controller.maxLoanAmount.value,
+              ),
               onChanged: controller.updateLoanAmount,
             );
           }),
@@ -265,12 +272,15 @@ class EmiCalculatorScreen extends StatelessWidget {
           Obx(() {
             return _buildSliderItem(
               title: 'Interest rate (p.a.)',
-              valueString: '${controller.interestRate.value.toStringAsFixed(1)}%',
+              valueString:
+                  '${controller.interestRate.value.toStringAsFixed(1)}%',
               currentValue: controller.interestRate.value,
-              minValue: controller.minInterestRate,
-              maxValue: controller.maxInterestRate,
-              minLabel: '6%',
-              maxLabel: '24%',
+              minValue: controller.minInterestRate.value,
+              maxValue: controller.maxInterestRate.value,
+              minLabel:
+                  '${controller.minInterestRate.value.toStringAsFixed(0)}%',
+              maxLabel:
+                  '${controller.maxInterestRate.value.toStringAsFixed(0)}%',
               onChanged: controller.updateInterestRate,
             );
           }),
@@ -279,14 +289,23 @@ class EmiCalculatorScreen extends StatelessWidget {
 
           // 3. Tenure Slider
           Obx(() {
+            final yrs = controller.tenureYears.value;
+            final tenureStr = yrs < 1
+                ? '${(yrs * 12).round()} months'
+                : '${yrs.toStringAsFixed(yrs % 1 == 0 ? 0 : 1)} yrs';
+            final minLabel = controller.minTenure.value < 1
+                ? '${(controller.minTenure.value * 12).round()} mo'
+                : '${controller.minTenure.value.toInt()} yr';
+            final maxLabel = '${controller.maxTenure.value.toInt()} yrs';
+
             return _buildSliderItem(
               title: 'Tenure',
-              valueString: '${controller.tenureYears.value.toInt()} yrs',
+              valueString: tenureStr,
               currentValue: controller.tenureYears.value,
-              minValue: controller.minTenure,
-              maxValue: controller.maxTenure,
-              minLabel: '1 yr',
-              maxLabel: '30 yrs',
+              minValue: controller.minTenure.value,
+              maxValue: controller.maxTenure.value,
+              minLabel: minLabel,
+              maxLabel: maxLabel,
               onChanged: controller.updateTenure,
             );
           }),
@@ -315,19 +334,23 @@ class EmiCalculatorScreen extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Text(
               valueString,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
           ],
@@ -336,23 +359,37 @@ class EmiCalculatorScreen extends StatelessWidget {
         const SizedBox(height: 6),
 
         // Custom Slider
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 5,
-            trackShape: const _EmiSliderTrackShape(),
-            activeTrackColor: AppColors.indigoTint,
-            inactiveTrackColor: AppColors.inputFill,
-            thumbColor: AppColors.navy,
-            thumbShape: const _EmiSliderThumbShape(thumbRadius: 11),
-            overlayShape: SliderComponentShape.noOverlay,
-          ),
-          child: Slider(
-            value: currentValue.clamp(minValue, maxValue),
-            min: minValue,
-            max: maxValue,
-            onChanged: onChanged,
-          ),
-        ),
+        maxValue > minValue
+            ? SliderTheme(
+                data: SliderThemeData(
+                  trackHeight: 5,
+                  trackShape: const _EmiSliderTrackShape(),
+                  activeTrackColor: AppColors.indigoTint,
+                  inactiveTrackColor: AppColors.inputFill,
+                  thumbColor: AppColors.navy,
+                  thumbShape: const _EmiSliderThumbShape(thumbRadius: 11),
+                  overlayShape: SliderComponentShape.noOverlay,
+                ),
+                child: Slider(
+                  value: currentValue.clamp(minValue, maxValue),
+                  min: minValue,
+                  max: maxValue,
+                  onChanged: onChanged,
+                ),
+              )
+            : const SizedBox(
+                height: 30,
+                child: Center(
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                ),
+              ),
 
         const SizedBox(height: 4),
 
@@ -362,18 +399,22 @@ class EmiCalculatorScreen extends StatelessWidget {
           children: [
             Text(
               minLabel,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Text(
               maxLabel,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -394,68 +435,30 @@ class EmiCalculatorScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             'Total payable',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.muted,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Obx(() {
             return Text(
-              controller.formatCurrency(controller.totalPayable),
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
+              controller.formatCurrency(controller.totalPayable.value),
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.3,
+                ),
               ),
             );
           }),
         ],
-      ),
-    );
-  }
-
-  /// Bottom "Apply with these numbers →" Button
-  Widget _buildApplyButton(
-    BuildContext context,
-    EmiCalculatorController controller,
-  ) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        onPressed: () {
-          Get.to(() => const ApplyLoanFlowScreen(initialStep: 1));
-        },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.navy,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          elevation: 0,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Text(
-              'Apply with these numbers',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward_rounded,
-              color: AppColors.amber,
-              size: 16,
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -490,23 +493,11 @@ class _EmiDonutPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // Draw background full circle or interest arc
-    canvas.drawArc(
-      baseRect,
-      0,
-      2 * math.pi,
-      false,
-      interestPaint,
-    );
+    canvas.drawArc(baseRect, 0, 2 * math.pi, false, interestPaint);
 
     // Draw principal arc starting from top (-pi / 2)
     final sweepAngle = 2 * math.pi * principalRatio;
-    canvas.drawArc(
-      baseRect,
-      -math.pi / 2,
-      sweepAngle,
-      false,
-      principalPaint,
-    );
+    canvas.drawArc(baseRect, -math.pi / 2, sweepAngle, false, principalPaint);
   }
 
   @override

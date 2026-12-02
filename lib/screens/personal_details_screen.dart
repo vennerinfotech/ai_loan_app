@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/profile_controller.dart';
 import '../widgets/image_picker_bottom_sheet.dart';
+import '../widgets/custom_dropdown.dart';
 
 /// Screen displaying user personal details, with an edit action button in header.
-/// Fields are read-only by default and become editable only after tapping edit.
+/// Fields match update profile API body:
+/// { name, email, dob, gender, marital_status, address, address_type }
 class PersonalDetailsScreen extends StatefulWidget {
   final bool initiallyEditing;
 
-  const PersonalDetailsScreen({
-    super.key,
-    this.initiallyEditing = false,
-  });
+  const PersonalDetailsScreen({super.key, this.initiallyEditing = false});
 
   @override
   State<PersonalDetailsScreen> createState() => _PersonalDetailsScreenState();
@@ -20,12 +20,50 @@ class PersonalDetailsScreen extends StatefulWidget {
 
 class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   late final ProfileController profileController;
-  late final TextEditingController firstNameController;
-  late final TextEditingController lastNameController;
+  late final TextEditingController nameController;
   late final TextEditingController emailController;
+  late final TextEditingController dobController;
   late final TextEditingController addressController;
 
+  late String selectedGender;
+  late String selectedMaritalStatus;
+  late String selectedAddressType;
+
   late bool _isEditing;
+  final _formKey = GlobalKey<FormState>();
+  bool _submitted = false;
+
+  final genderOptions = const ['Male', 'Female', 'Other'];
+  final maritalStatusOptions = const [
+    'Married',
+    'Single',
+    'Divorced',
+    'Widowed',
+  ];
+  final addressTypeOptions = const [
+    'Owned',
+    'Rented',
+    'Parental',
+    'Company Provided',
+    'Other',
+  ];
+
+  bool get _hasGender =>
+      selectedGender.trim().isNotEmpty &&
+      selectedGender.trim() != '-' &&
+      selectedGender.trim().toLowerCase() != 'null';
+
+  bool get _hasMaritalStatus =>
+      selectedMaritalStatus.trim().isNotEmpty &&
+      selectedMaritalStatus.trim() != '-' &&
+      selectedMaritalStatus.trim().toLowerCase() != 'null';
+
+  bool get _hasAddressType =>
+      selectedAddressType.trim().isNotEmpty &&
+      selectedAddressType.trim() != '-' &&
+      selectedAddressType.trim().toLowerCase() != 'null';
+
+  Worker? _applicantWorker;
 
   @override
   void initState() {
@@ -35,60 +73,137 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
         ? Get.find<ProfileController>()
         : Get.put(ProfileController());
 
-    firstNameController =
-        TextEditingController(text: profileController.firstName.value);
-    lastNameController =
-        TextEditingController(text: profileController.lastName.value);
-    emailController =
-        TextEditingController(text: profileController.email.value);
-    addressController =
-        TextEditingController(text: profileController.address.value);
+    nameController = TextEditingController(text: profileController.name);
+    emailController = TextEditingController(text: profileController.email);
+    dobController = TextEditingController(text: profileController.dob);
+    addressController = TextEditingController(text: profileController.address);
+
+    selectedGender = profileController.gender;
+    selectedMaritalStatus = profileController.maritalStatus;
+    selectedAddressType = profileController.addressType;
 
     profileController.clearTempImage();
+    profileController.clearAllFieldErrors();
+
+    // Sync fields if user model updates while screen is open
+    _applicantWorker = ever(profileController.user, (_) {
+      if (mounted && !_isEditing) {
+        setState(() {
+          nameController.text = profileController.name;
+          emailController.text = profileController.email;
+          dobController.text = profileController.dob;
+          addressController.text = profileController.address;
+          selectedGender = profileController.gender;
+          selectedMaritalStatus = profileController.maritalStatus;
+          selectedAddressType = profileController.addressType;
+        });
+      }
+    });
+
+    if (profileController.user.value == null &&
+        !profileController.isLoading.value) {
+      profileController.fetchApplicantProfile();
+    }
   }
 
   @override
   void dispose() {
-    firstNameController.dispose();
-    lastNameController.dispose();
+    _applicantWorker?.dispose();
+    nameController.dispose();
     emailController.dispose();
+    dobController.dispose();
     addressController.dispose();
     super.dispose();
   }
 
-  void _saveChanges() {
-    profileController.saveProfile(
-      first: firstNameController.text.trim(),
-      last: lastNameController.text.trim(),
-      emailAddress: emailController.text.trim(),
-      addr: addressController.text.trim(),
+  Future<void> _saveChanges() async {
+    if (profileController.isSaving.value) return;
+
+    final trimmedName = nameController.text.trim();
+    final trimmedEmail = emailController.text.trim();
+    final trimmedDob = dobController.text.trim();
+    final trimmedAddress = addressController.text.trim();
+
+    final success = await profileController.updateProfileAndPhoto(
+      fullName: trimmedName,
+      emailAddress: trimmedEmail,
+      dateOfBirth: trimmedDob,
+      userGender: selectedGender,
+      userMaritalStatus: selectedMaritalStatus,
+      addr: trimmedAddress,
+      addrType: selectedAddressType,
     );
 
-    setState(() {
-      _isEditing = false;
-    });
-
-    Get.snackbar(
-      'Profile updated',
-      'Your personal details have been saved successfully',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: AppColors.navy,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
+    if (!mounted) return;
+    if (success) {
+      setState(() {
+        _isEditing = false;
+        _submitted = false;
+      });
+    } else {
+      setState(() {
+        _submitted = true;
+      });
+      _formKey.currentState?.validate();
+    }
   }
 
   void _cancelEditing() {
     setState(() {
-      firstNameController.text = profileController.firstName.value;
-      lastNameController.text = profileController.lastName.value;
-      emailController.text = profileController.email.value;
-      addressController.text = profileController.address.value;
+      nameController.text = profileController.name;
+      emailController.text = profileController.email;
+      dobController.text = profileController.dob;
+      selectedGender = profileController.gender;
+      selectedMaritalStatus = profileController.maritalStatus;
+      addressController.text = profileController.address;
+      selectedAddressType = profileController.addressType;
       profileController.clearTempImage();
+      profileController.clearAllFieldErrors();
+      _submitted = false;
+      _formKey.currentState?.reset();
       _isEditing = false;
     });
+  }
+
+  Future<void> _pickDateOfBirth(BuildContext context) async {
+    if (!_isEditing) return;
+
+    DateTime initialDate;
+    try {
+      initialDate = DateTime.parse(dobController.text.trim());
+    } catch (_) {
+      initialDate = DateTime.now();
+    }
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(1940),
+      lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.navy,
+              onPrimary: Colors.white,
+              onSurface: AppColors.textDark,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      final y = picked.year.toString().padLeft(4, '0');
+      final m = picked.month.toString().padLeft(2, '0');
+      final d = picked.day.toString().padLeft(2, '0');
+      setState(() {
+        dobController.text = '$y-$m-$d';
+      });
+      profileController.clearFieldError('dob');
+      _formKey.currentState?.validate();
+    }
   }
 
   @override
@@ -103,57 +218,65 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
             // Scrollable Cards Content
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top Avatar (with Camera Edit Badge when editing)
-                    _buildAvatarSection(context),
+              child: Form(
+                key: _formKey,
+                autovalidateMode: _submitted
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top Avatar (with Camera Edit Badge when editing)
+                      _buildAvatarSection(context),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    // Card 1: Personal Information (First Name & Last Name)
-                    _buildPersonalInfoCard(),
+                      // Card 1: Personal Information (Name, DOB, Gender, Marital Status)
+                      _buildPersonalInfoCard(context),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Card 2: Contact Information (Mobile Number & Email)
-                    _buildContactInfoCard(),
+                      // Card 2: Contact Information (Mobile Number & Email)
+                      _buildContactInfoCard(),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Card 3: Address Details
-                    _buildAddressDetailsCard(),
+                      // Card 3: Address Details (Address, Address Type)
+                      _buildAddressDetailsCard(),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // KYC Notice Note
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 15,
-                          color: AppColors.muted,
-                        ),
-                        SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Changing your name needs a fresh KYC check. Mobile number is linked to your account.',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              height: 1.4,
+                      // KYC Notice Note
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 15,
+                            color: AppColors.muted,
+                          ),
+                          SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Personal details are synced with your loan application profile and KYC records.',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.4,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
 
-                    const SizedBox(height: 12),
-                  ],
+                      const SizedBox(height: 12),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -177,6 +300,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           GestureDetector(
             onTap: () {
               profileController.clearTempImage();
+              profileController.clearAllFieldErrors();
               Get.back();
             },
             child: Container(
@@ -196,13 +320,15 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           ),
 
           // Title
-          const Text(
+          Text(
             'Personal details',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
+              ),
             ),
           ),
 
@@ -223,9 +349,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                 color: _isEditing ? AppColors.navy : Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: _isEditing
-                      ? AppColors.navy
-                      : AppColors.line,
+                  color: _isEditing ? AppColors.navy : AppColors.line,
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -266,7 +390,46 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
             child: Obx(() {
               final tempBytes = profileController.tempImageBytes.value;
               final savedBytes = profileController.profileImageBytes.value;
+              final networkPhoto = profileController.photoUrl;
               final bytesToUse = tempBytes ?? savedBytes;
+
+              Widget avatarContent;
+              if (bytesToUse != null) {
+                avatarContent = Image.memory(
+                  bytesToUse,
+                  fit: BoxFit.cover,
+                  width: 86,
+                  height: 86,
+                );
+              } else if (networkPhoto.isNotEmpty) {
+                avatarContent = Image.network(
+                  networkPhoto,
+                  fit: BoxFit.cover,
+                  width: 86,
+                  height: 86,
+                  errorBuilder: (context, error, stackTrace) => Text(
+                    profileController.initials,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                );
+              } else {
+                avatarContent = Text(
+                  profileController.initials,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                );
+              }
 
               return Container(
                 width: 86,
@@ -277,21 +440,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: bytesToUse != null
-                    ? Image.memory(
-                        bytesToUse,
-                        fit: BoxFit.cover,
-                        width: 86,
-                        height: 86,
-                      )
-                    : Text(
-                        profileController.initials,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
+                child: avatarContent,
               );
             }),
           ),
@@ -307,6 +456,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     context: context,
                     title: 'Change profile photo',
                     subtitle: 'Take a new selfie or choose from gallery',
+                    isProfile: true,
                   );
                   if (file != null) {
                     final bytes = await file.readAsBytes();
@@ -341,46 +491,130 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     );
   }
 
-  /// Card 1: Personal Information (First name & Last name)
-  Widget _buildPersonalInfoCard() {
+  /// Card 1: Personal Information (Single Full Name, Date of Birth, Gender, Marital Status)
+  Widget _buildPersonalInfoCard(BuildContext context) {
     return _buildSectionCard(
       icon: Icons.info_rounded,
       iconColor: AppColors.primaryPurple,
       title: 'Personal Information',
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFieldLabel('First name'),
-                  const SizedBox(height: 6),
-                  _PersonalInputField(
-                    controller: firstNameController,
-                    hintText: 'Aarav',
-                    readOnly: !_isEditing,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFieldLabel('Last name'),
-                  const SizedBox(height: 6),
-                  _PersonalInputField(
-                    controller: lastNameController,
-                    hintText: 'Mehta',
-                    readOnly: !_isEditing,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        // Single Full Name Field (API-driven validation)
+        _buildFieldLabel('Full Name'),
+        const SizedBox(height: 6),
+        _PersonalInputField(
+          controller: nameController,
+          hintText: 'Enter Full Name',
+          readOnly: !_isEditing,
+          onChanged: (_) => profileController.clearFieldError('name'),
+          validator: (_) => profileController.fieldErrors['name'],
         ),
+        const SizedBox(height: 14),
+
+        // Date of Birth Field (API-driven validation)
+        _buildFieldLabel('Date of Birth'),
+        const SizedBox(height: 6),
+        _PersonalInputField(
+          controller: dobController,
+          hintText: 'YYYY-MM-DD',
+          readOnly: !_isEditing,
+          onTap: _isEditing ? () => _pickDateOfBirth(context) : null,
+          suffixIcon: const Icon(
+            Icons.calendar_today_rounded,
+            size: 18,
+            color: AppColors.muted,
+          ),
+          validator: (_) => profileController.fieldErrors['dob'],
+        ),
+
+        // Gender & Marital Status Fields (API-driven validation)
+        if (_isEditing || _hasGender || _hasMaritalStatus) ...[
+          const SizedBox(height: 14),
+          _buildGenderAndMaritalStatusSection(),
+        ],
+      ],
+    );
+  }
+
+  /// Gender & Marital Status Section
+  Widget _buildGenderAndMaritalStatusSection() {
+    if (_isEditing) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildGenderField()),
+          const SizedBox(width: 12),
+          Expanded(child: _buildMaritalStatusField()),
+        ],
+      );
+    }
+
+    if (_hasGender && _hasMaritalStatus) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildGenderField()),
+          const SizedBox(width: 12),
+          Expanded(child: _buildMaritalStatusField()),
+        ],
+      );
+    }
+
+    if (_hasGender) {
+      return _buildGenderField();
+    }
+
+    if (_hasMaritalStatus) {
+      return _buildMaritalStatusField();
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildGenderField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel('Gender'),
+        const SizedBox(height: 6),
+        if (_isEditing)
+          CustomAppDropdown(
+            label: '',
+            value: selectedGender,
+            items: genderOptions,
+            onChanged: (val) {
+              setState(() => selectedGender = val);
+              profileController.clearFieldError('gender');
+            },
+            hintText: 'Select Gender',
+            validator: (_) => profileController.fieldErrors['gender'],
+          )
+        else
+          _buildReadOnlyDisplayBox(selectedGender),
+      ],
+    );
+  }
+
+  Widget _buildMaritalStatusField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel('Marital Status'),
+        const SizedBox(height: 6),
+        if (_isEditing)
+          CustomAppDropdown(
+            label: '',
+            value: selectedMaritalStatus,
+            items: maritalStatusOptions,
+            onChanged: (val) {
+              setState(() => selectedMaritalStatus = val);
+              profileController.clearFieldError('marital_status');
+            },
+            hintText: 'Select Status',
+            validator: (_) =>
+                profileController.fieldErrors['marital_status'],
+          )
+        else
+          _buildReadOnlyDisplayBox(selectedMaritalStatus),
       ],
     );
   }
@@ -406,16 +640,20 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                profileController.phone.value,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              Obx(
+                () => Text(
+                  profileController.phone,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
               Row(
-                children: const [
+                children: [
                   Icon(
                     Icons.lock_outline_rounded,
                     size: 14,
@@ -424,10 +662,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   SizedBox(width: 4),
                   Text(
                     'Locked',
-                    style: TextStyle(
-                      color: AppColors.primaryPurple,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.primaryPurple,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -436,34 +676,87 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           ),
         ),
         const SizedBox(height: 14),
+
+        // Email Address (API-driven validation)
         _buildFieldLabel('Email Address'),
         const SizedBox(height: 6),
         _PersonalInputField(
           controller: emailController,
-          hintText: 'aarav@example.com',
+          hintText: 'Enter email address',
           keyboardType: TextInputType.emailAddress,
           readOnly: !_isEditing,
+          onChanged: (_) => profileController.clearFieldError('email'),
+          validator: (_) => profileController.fieldErrors['email'],
         ),
       ],
     );
   }
 
-  /// Card 3: Address Details (Address)
+  /// Card 3: Address Details (Address, Address Type)
   Widget _buildAddressDetailsCard() {
     return _buildSectionCard(
       icon: Icons.location_on_rounded,
       iconColor: AppColors.primaryPurple,
       title: 'Address Details',
       children: [
+        // Address Text (API-driven validation)
         _buildFieldLabel('Address'),
         const SizedBox(height: 6),
         _PersonalInputField(
           controller: addressController,
-          hintText: '123, MG Road, Bengaluru 560001',
+          hintText: 'Enter complete address',
           maxLines: 2,
           readOnly: !_isEditing,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => profileController.clearFieldError('address'),
+          validator: (_) => profileController.fieldErrors['address'],
         ),
+        if (_isEditing || _hasAddressType) ...[
+          const SizedBox(height: 14),
+
+          // Address Type Dropdown (API-driven validation)
+          _buildFieldLabel('Address Type'),
+          const SizedBox(height: 6),
+          if (_isEditing)
+            CustomAppDropdown(
+              label: '',
+              value: selectedAddressType,
+              items: addressTypeOptions,
+              onChanged: (val) {
+                setState(() => selectedAddressType = val);
+                profileController.clearFieldError('address_type');
+              },
+              hintText: 'Select Address Type',
+              validator: (_) => profileController.fieldErrors['address_type'],
+            )
+          else
+            _buildReadOnlyDisplayBox(selectedAddressType),
+        ],
       ],
+    );
+  }
+
+  /// Read-only container displaying a selected value cleanly
+  Widget _buildReadOnlyDisplayBox(String text) {
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.line),
+      ),
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
     );
   }
 
@@ -494,19 +787,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
           // Header row with Icon + Title
           Row(
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: iconColor,
-              ),
+              Icon(icon, size: 20, color: iconColor),
               const SizedBox(width: 8),
               Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
             ],
@@ -525,10 +816,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   Widget _buildFieldLabel(String label) {
     return Text(
       label,
-      style: const TextStyle(
-        color: AppColors.textDark,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.textDark,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -538,92 +831,113 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
       color: AppColors.lightBackground,
-      child: Row(
-        children: [
-          // Cancel Button
-          Expanded(
-            flex: 4,
-            child: SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _cancelEditing,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.line,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'Cancel',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
+      child: Obx(() {
+        final isSaving = profileController.isSaving.value;
 
-          // Save changes Button
-          Expanded(
-            flex: 7,
-            child: SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _saveChanges,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.navy,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+        return Row(
+          children: [
+            // Cancel Button
+            Expanded(
+              flex: 4,
+              child: SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: isSaving ? null : _cancelEditing,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.line,
+                    disabledBackgroundColor: AppColors.line.withValues(
+                      alpha: 0.6,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
                   ),
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Text(
-                      'Save changes',
-                      style: TextStyle(
-                        color: Colors.white,
+                  child: Text(
+                    'Cancel',
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.textDark,
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SizedBox(width: 6),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 16,
-                      color: Colors.white,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(width: 12),
+
+            // Save changes Button
+            Expanded(
+              flex: 7,
+              child: SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: isSaving ? null : _saveChanges,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.navy,
+                    disabledBackgroundColor: AppColors.navy.withValues(
+                      alpha: 0.7,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: isSaving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          'Save changes',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 }
 
-/// Custom Focusable Input Field matching card style with readOnly support
+/// Dynamic focusable input field for personal details screen
 class _PersonalInputField extends StatefulWidget {
   final TextEditingController controller;
   final String hintText;
-  final TextInputType keyboardType;
-  final int maxLines;
   final bool readOnly;
+  final TextInputType keyboardType;
+  final TextInputAction textInputAction;
+  final int maxLines;
+  final Widget? suffixIcon;
+  final FormFieldValidator<String>? validator;
+  final VoidCallback? onTap;
+  final ValueChanged<String>? onChanged;
 
   const _PersonalInputField({
     required this.controller,
     required this.hintText,
-    this.keyboardType = TextInputType.text,
-    this.maxLines = 1,
     this.readOnly = false,
+    this.keyboardType = TextInputType.text,
+    this.textInputAction = TextInputAction.next,
+    this.maxLines = 1,
+    this.suffixIcon,
+    this.validator,
+    this.onTap,
+    this.onChanged,
   });
 
   @override
@@ -654,53 +968,103 @@ class _PersonalInputFieldState extends State<_PersonalInputField> {
 
   @override
   Widget build(BuildContext context) {
-    final isFieldFocused = !widget.readOnly && _isFocused;
+    final bool isFieldFocused = !widget.readOnly && _isFocused;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      decoration: BoxDecoration(
-        color: widget.readOnly
-            ? AppColors.canvas
-            : (isFieldFocused ? Colors.white : AppColors.canvas),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isFieldFocused
-              ? AppColors.primaryPurple
-              : AppColors.line,
-          width: isFieldFocused ? 1.5 : 1.0,
-        ),
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: widget.maxLines > 1 ? 10 : 0,
-      ),
-      child: TextField(
-        controller: widget.controller,
-        focusNode: widget.readOnly ? null : _focusNode,
-        readOnly: widget.readOnly,
-        keyboardType: widget.keyboardType,
-        maxLines: widget.maxLines,
-        style: TextStyle(
-          color: widget.readOnly
-              ? AppColors.textDark
-              : AppColors.textDark,
-          fontSize: 14,
-          fontWeight: widget.readOnly ? FontWeight.w600 : FontWeight.w700,
-        ),
-        decoration: InputDecoration(
-          hintText: widget.hintText,
-          hintStyle: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-          contentPadding: EdgeInsets.symmetric(
-            vertical: widget.maxLines > 1 ? 0 : 13,
-          ),
-          border: InputBorder.none,
-          isDense: true,
-        ),
-      ),
+    return FormField<String>(
+      initialValue: widget.controller.text,
+      validator: widget.readOnly ? null : widget.validator,
+      builder: (FormFieldState<String> fieldState) {
+        if (fieldState.value != widget.controller.text) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (fieldState.mounted &&
+                fieldState.value != widget.controller.text) {
+              fieldState.didChange(widget.controller.text);
+            }
+          });
+        }
+
+        final hasError = fieldState.hasError;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              decoration: BoxDecoration(
+                color: widget.readOnly ? AppColors.canvas : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: hasError
+                      ? AppColors.errorRed
+                      : isFieldFocused
+                      ? AppColors.indigo
+                      : AppColors.line,
+                  width: (hasError || isFieldFocused) ? 1.5 : 1.0,
+                ),
+              ),
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: widget.maxLines > 1 ? 10 : 0,
+              ),
+              child: TextField(
+                controller: widget.controller,
+                focusNode: (widget.readOnly && widget.onTap == null)
+                    ? null
+                    : _focusNode,
+                readOnly: widget.readOnly || widget.onTap != null,
+                onTap: widget.onTap,
+                onChanged: (val) {
+                  widget.onChanged?.call(val);
+                  fieldState.didChange(val);
+                },
+                keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
+                maxLines: widget.maxLines,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 14,
+                    fontWeight: widget.readOnly
+                        ? FontWeight.w600
+                        : FontWeight.w600,
+                  ),
+                ),
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
+                  hintStyle: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  suffixIcon: widget.suffixIcon,
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: widget.maxLines > 1 ? 0 : 13,
+                  ),
+                  border: InputBorder.none,
+                  isDense: true,
+                ),
+              ),
+            ),
+            if (hasError && fieldState.errorText != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6, left: 4),
+                child: Text(
+                  fieldState.errorText!,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.errorRed,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Data model representing a verified or uploaded document in the wallet,
@@ -57,7 +58,8 @@ class WalletDocumentModel {
       title: json['title']?.toString() ?? '',
       subtitle: json['subtitle']?.toString() ?? '',
       category: json['category']?.toString() ?? 'KYC',
-      badgeText: json['badge_text']?.toString() ??
+      badgeText:
+          json['badge_text']?.toString() ??
           json['badgeText']?.toString() ??
           'Verified',
       icon: _getIconForCategory(
@@ -65,17 +67,21 @@ class WalletDocumentModel {
         json['id']?.toString(),
       ),
       isFeatured: json['is_featured'] == true || json['isFeatured'] == true,
-      frontImageUrl: json['front_image_url']?.toString() ??
+      frontImageUrl:
+          json['front_image_url']?.toString() ??
           json['frontImageUrl']?.toString() ??
           json['image_url']?.toString() ??
           json['imageUrl']?.toString(),
-      backImageUrl: json['back_image_url']?.toString() ??
+      backImageUrl:
+          json['back_image_url']?.toString() ??
           json['backImageUrl']?.toString(),
       status: json['status']?.toString() ?? 'Verified via UIDAI',
-      uploadedDate: json['uploaded_date']?.toString() ??
+      uploadedDate:
+          json['uploaded_date']?.toString() ??
           json['uploadedDate']?.toString() ??
           '12 Nov 2026',
-      usedIn: json['used_in']?.toString() ??
+      usedIn:
+          json['used_in']?.toString() ??
           json['usedIn']?.toString() ??
           'Home loan • #FS-2611-0042',
     );

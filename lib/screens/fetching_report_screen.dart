@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:ai_loan_app/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import 'cibil_score_screen.dart';
+import '../controller/cibil_score_controller.dart';
 
 /// Loading phase progression for fetching CIBIL & CRIF report
 enum FetchingPhase {
@@ -39,8 +42,18 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
       duration: const Duration(seconds: 16),
     )..repeat();
 
-    // 2. Simulated multi-step API loading progression
-    // Phase 1 -> Phase 2: After 1.8 seconds, "Reading credit history" succeeds and "Building your score summary" starts
+    // 2. Register CibilScoreController and fetch report on this loading screen
+    final cibilController = Get.isRegistered<CibilScoreController>()
+        ? Get.find<CibilScoreController>()
+        : Get.put(CibilScoreController(), permanent: true);
+
+    _fetchReportAndProgress(cibilController);
+  }
+
+  Future<void> _fetchReportAndProgress(
+    CibilScoreController cibilController,
+  ) async {
+    // Phase 1 -> Phase 2: After 1.8 seconds, "Reading credit history" succeeds
     _phaseTimer1 = Timer(const Duration(milliseconds: 1800), () {
       if (mounted) {
         setState(() {
@@ -49,17 +62,21 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
       }
     });
 
-    // Phase 2 -> Phase 3: After 3.4 seconds, all 3 steps show success tick marks
-    _phaseTimer2 = Timer(const Duration(milliseconds: 3400), () {
-      if (mounted) {
-        setState(() {
-          _currentPhase = FetchingPhase.allComplete;
-        });
-      }
+    // Trigger CIBIL score API call here on loading screen
+    final apiFuture = cibilController.fetchCibilScore();
+    final minDelayFuture = Future.delayed(const Duration(milliseconds: 3200));
+
+    await Future.wait([apiFuture, minDelayFuture]);
+
+    if (!mounted) return;
+
+    // Phase 2 -> Phase 3: All complete (all 3 show success checkmarks)
+    setState(() {
+      _currentPhase = FetchingPhase.allComplete;
     });
 
-    // Phase 3 -> Navigate to CIBIL Score Screen after 4.2 seconds
-    _navigationTimer = Timer(const Duration(milliseconds: 4200), () {
+    // Phase 3 -> Navigate to CIBIL Score Screen after showing completion
+    _navigationTimer = Timer(const Duration(milliseconds: 900), () {
       if (mounted) {
         Get.off(() => const CibilScoreScreen());
       }
@@ -87,18 +104,23 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
               padding: const EdgeInsets.only(top: 14),
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Step 3 of 3 · Credit check',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 ),
@@ -126,22 +148,26 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
             const SizedBox(height: 10),
 
             // Heading & Subtitle
-            const Text(
+            Text(
               'Fetching your report',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Connecting to CIBIL & CRIF bureaus...',
-              style: TextStyle(
-                color: AppColors.indigoTint,
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.indigoTint,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
 
@@ -152,7 +178,10 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 20,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.navy.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(24),
@@ -193,8 +222,8 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
                       status: _currentPhase == FetchingPhase.readingHistory
                           ? _StepStatus.pending
                           : (_currentPhase == FetchingPhase.buildingSummary
-                              ? _StepStatus.loading
-                              : _StepStatus.completed),
+                                ? _StepStatus.loading
+                                : _StepStatus.completed),
                     ),
                   ],
                 ),
@@ -204,14 +233,16 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
             const Spacer(flex: 1),
 
             // Footer note
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 20),
               child: Text(
                 'Please keep the app open · View summary',
-                style: TextStyle(
-                  color: AppColors.indigoTint,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.indigoTint,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ),
             ),
@@ -232,10 +263,7 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
     );
   }
 
-  Widget _buildStepRow({
-    required String label,
-    required _StepStatus status,
-  }) {
+  Widget _buildStepRow({required String label, required _StepStatus status}) {
     return Row(
       children: [
         // Indicator: Completed (Check), Loading (Spinner), Pending (Empty circle)
@@ -246,14 +274,16 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
         Expanded(
           child: Text(
             label,
-            style: TextStyle(
-              color: status == _StepStatus.pending
-                  ? AppColors.indigoTint.withValues(alpha: 0.6)
-                  : Colors.white,
-              fontSize: 14.5,
-              fontWeight: status == _StepStatus.pending
-                  ? FontWeight.w500
-                  : FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: status == _StepStatus.pending
+                    ? AppColors.indigoTint.withValues(alpha: 0.6)
+                    : Colors.white,
+                fontSize: 14.5,
+                fontWeight: status == _StepStatus.pending
+                    ? FontWeight.w500
+                    : FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -272,11 +302,7 @@ class _FetchingReportScreenState extends State<FetchingReportScreen>
             shape: BoxShape.circle,
           ),
           child: const Center(
-            child: Icon(
-              Icons.check_rounded,
-              color: AppColors.navy,
-              size: 16,
-            ),
+            child: Icon(Icons.check_rounded, color: AppColors.navy, size: 16),
           ),
         );
 
@@ -501,10 +527,7 @@ class _FetchingCosmicOrbitPainter extends CustomPainter {
       while (currentDistance < metric.length) {
         final start = currentDistance;
         final end = math.min(start + dashWidth, metric.length);
-        dashedPath.addPath(
-          metric.extractPath(start, end),
-          Offset.zero,
-        );
+        dashedPath.addPath(metric.extractPath(start, end), Offset.zero);
         currentDistance += dashWidth + dashSpace;
       }
     }

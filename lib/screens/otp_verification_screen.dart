@@ -11,11 +11,13 @@ import '../theme/theme.dart';
 class OtpVerificationScreen extends StatelessWidget {
   final String phoneNumber;
   final OtpVerificationType type;
+  final String? initialOtp;
 
   const OtpVerificationScreen({
     super.key,
     required this.phoneNumber,
     this.type = OtpVerificationType.forgotMpin,
+    this.initialOtp,
   });
 
   @override
@@ -25,6 +27,7 @@ class OtpVerificationScreen extends StatelessWidget {
       OtpVerificationController(
         phoneNumber: phoneNumber,
         type: type,
+        initialOtp: initialOtp,
       ),
       tag: '${type.name}_$phoneNumber',
     );
@@ -74,14 +77,16 @@ class OtpVerificationScreen extends StatelessWidget {
                     const SizedBox(height: 8),
 
                     // Title
-                    const Text(
+                    Text(
                       'Enter the code',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                        letterSpacing: -0.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                          height: 1.15,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -93,20 +98,24 @@ class OtpVerificationScreen extends StatelessWidget {
                           child: Text.rich(
                             TextSpan(
                               children: [
-                                const TextSpan(
+                                TextSpan(
                                   text: 'We sent a 6-digit code to ',
-                                  style: TextStyle(
-                                    color: AppColors.textDarkSecondary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w400,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: AppColors.textDarkSecondary,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
                                 ),
                                 TextSpan(
                                   text: controller.maskedPhone,
-                                  style: const TextStyle(
-                                    color: AppColors.textDark,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: AppColors.textDark,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                                 const TextSpan(text: ' '),
@@ -116,12 +125,14 @@ class OtpVerificationScreen extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: () => Get.back(),
-                          child: const Text(
+                          child: Text(
                             'Edit',
-                            style: TextStyle(
-                              color: AppColors.linkText,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.linkText,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -168,18 +179,17 @@ class OtpVerificationScreen extends StatelessWidget {
     final defaultPinTheme = PinTheme(
       width: 48,
       height: 54,
-      textStyle: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       decoration: BoxDecoration(
         color: AppColors.otpEmptyBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.otpEmptyBorder,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.otpEmptyBorder, width: 1.2),
       ),
     );
 
@@ -188,27 +198,23 @@ class OtpVerificationScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.otpActiveBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.otpActiveBorder,
-          width: 2.0,
-        ),
+        border: Border.all(color: AppColors.otpActiveBorder, width: 2.0),
       ),
     );
 
     // Submitted / Filled Pin Theme
     final submittedPinTheme = defaultPinTheme.copyWith(
-      textStyle: const TextStyle(
-        color: AppColors.otpFilledText,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
+      textStyle: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.otpFilledText,
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       decoration: BoxDecoration(
         color: AppColors.otpFilledBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.otpFilledBackground,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.otpFilledBackground, width: 1.2),
       ),
     );
 
@@ -238,46 +244,65 @@ class OtpVerificationScreen extends StatelessWidget {
 
   /// Resend timer: clock icon + "Resend in 00:57" + "Resend code" link
   Widget _buildResendRow(OtpVerificationController controller) {
-    return Obx(() => Row(
-          children: [
-            const Icon(
-              Icons.access_time_rounded,
-              size: 16,
-              color: AppColors.resendTimerText,
-            ),
-            const SizedBox(width: 6),
-            const Text(
-              'Resend in ',
-              style: TextStyle(
+    return Obx(
+      () => Row(
+        children: [
+          const Icon(
+            Icons.access_time_rounded,
+            size: 16,
+            color: AppColors.resendTimerText,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Resend in ',
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
                 color: AppColors.resendTimerText,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
             ),
-            Text(
-              '00:${controller.resendCountdown.value.toString().padLeft(2, '0')}',
-              style: const TextStyle(
+          ),
+          Text(
+            '00:${controller.resendCountdown.value.toString().padLeft(2, '0')}',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
                 color: AppColors.textDark,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const Spacer(),
-            GestureDetector(
-              onTap: controller.canResend.value ? controller.resendCode : null,
-              child: Text(
-                'Resend code',
-                style: TextStyle(
-                  color: controller.canResend.value
-                      ? AppColors.resendLinkText
-                      : AppColors.resendTimerText.withValues(alpha: 0.5),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ));
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: (controller.canResend.value && !controller.isResending.value)
+                ? controller.resendCode
+                : null,
+            child: controller.isResending.value
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.resendLinkText,
+                    ),
+                  )
+                : Text(
+                    'Resend code',
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: controller.canResend.value
+                            ? AppColors.resendLinkText
+                            : AppColors.resendTimerText.withValues(alpha: 0.5),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Security notice container
@@ -291,7 +316,7 @@ class OtpVerificationScreen extends StatelessWidget {
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Padding(
             padding: EdgeInsets.only(top: 2.0),
             child: Icon(
@@ -304,11 +329,13 @@ class OtpVerificationScreen extends StatelessWidget {
           Expanded(
             child: Text(
               'Never share your verification code with anyone. Finsphere AI will never call to ask for it.',
-              style: TextStyle(
-                color: AppColors.securityText,
-                fontSize: 12.5,
-                height: 1.4,
-                fontWeight: FontWeight.w400,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.securityText,
+                  fontSize: 12.5,
+                  height: 1.4,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
           ),
@@ -319,12 +346,7 @@ class OtpVerificationScreen extends StatelessWidget {
 
   /// 3x4 Custom keypad matching Figma design
   Widget _buildNumberPad(OtpVerificationController controller) {
-    final keys = [
-      '1', '2', '3',
-      '4', '5', '6',
-      '7', '8', '9',
-      '', '0', '⌫',
-    ];
+    final keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 
     return GridView.builder(
       shrinkWrap: true,
@@ -361,10 +383,7 @@ class OtpVerificationScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: isBackspace
                   ? null
-                  : Border.all(
-                      color: AppColors.numPadKeyBorder,
-                      width: 1,
-                    ),
+                  : Border.all(color: AppColors.numPadKeyBorder, width: 1),
             ),
             alignment: Alignment.center,
             child: isBackspace
@@ -375,10 +394,12 @@ class OtpVerificationScreen extends StatelessWidget {
                   )
                 : Text(
                     key,
-                    style: const TextStyle(
-                      color: AppColors.numPadKeyText,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.numPadKeyText,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
           ),
@@ -417,13 +438,15 @@ class OtpVerificationScreen extends StatelessWidget {
                 )
               : Text(
                   'Verify & continue',
-                  style: TextStyle(
-                    color: allFilled
-                        ? AppColors.primaryButtonText
-                        : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.1,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: allFilled
+                          ? AppColors.primaryButtonText
+                          : AppColors.primaryButtonText.withValues(alpha: 0.7),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.1,
+                    ),
                   ),
                 ),
         ),

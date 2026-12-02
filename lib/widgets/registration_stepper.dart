@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/theme.dart';
 
 /// Clean top header widget for the registration flow.
@@ -75,10 +76,12 @@ class RegistrationStepper extends StatelessWidget {
             // Step counter (e.g. "1/3", "2/3", "3/3")
             Text(
               '${currentStep.value + 1}/$totalSteps',
-              style: const TextStyle(
-                color: AppColors.stepCounterText,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.stepCounterText,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

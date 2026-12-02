@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+
 import '../controller/login_with_mobile_controller.dart';
 import '../theme/theme.dart';
 
@@ -10,11 +12,19 @@ import '../theme/theme.dart';
 /// mobile number input, "Get OTP →" button, "Sign in with MPIN", and registration link.
 /// Pixel-perfect match to Figma reference design.
 class LoginWithMobileScreen extends StatelessWidget {
-  const LoginWithMobileScreen({super.key});
+  final String? initialPhone;
+
+  const LoginWithMobileScreen({super.key, this.initialPhone});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(LoginWithMobileController());
+    if (initialPhone != null &&
+        initialPhone!.isNotEmpty &&
+        controller.mobileNumber.value.isEmpty) {
+      controller.mobileNumber.value = initialPhone!;
+      controller.mobileController.text = initialPhone!;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -39,12 +49,14 @@ class LoginWithMobileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Mobile number',
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -55,14 +67,6 @@ class LoginWithMobileScreen extends StatelessWidget {
 
                           // "Get OTP →" Primary Button
                           _buildGetOtpButton(controller),
-                          const SizedBox(height: 24),
-
-                          // "OR" Divider
-                          _buildOrDivider(),
-                          const SizedBox(height: 20),
-
-                          // "Sign in with MPIN" Secondary Card Button
-                          _buildSignInWithMpinButton(controller),
                         ],
                       ),
                     ),
@@ -115,13 +119,15 @@ class LoginWithMobileScreen extends StatelessWidget {
                   children: [
                     _buildSaturnIcon(),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Finsphere AI',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   ],
@@ -130,36 +136,42 @@ class LoginWithMobileScreen extends StatelessWidget {
                 const Spacer(),
 
                 // Heading: "Welcome\nback."
-                const Text(
+                Text(
                   'Welcome',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 29,
-                    fontWeight: FontWeight.w800,
-                    height: 1.12,
-                    letterSpacing: -0.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      fontWeight: FontWeight.w600,
+                      height: 1.12,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Text(
                       'back',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 29,
-                        fontWeight: FontWeight.w800,
-                        height: 1.12,
-                        letterSpacing: -0.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 29,
+                          fontWeight: FontWeight.w600,
+                          height: 1.12,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     Text(
                       '.',
-                      style: TextStyle(
-                        color: AppColors.accentGold,
-                        fontSize: 29,
-                        fontWeight: FontWeight.w800,
-                        height: 1.12,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.accentGold,
+                          fontSize: 29,
+                          fontWeight: FontWeight.w600,
+                          height: 1.12,
+                        ),
                       ),
                     ),
                   ],
@@ -167,12 +179,14 @@ class LoginWithMobileScreen extends StatelessWidget {
                 const SizedBox(height: 6),
 
                 // Subtitle
-                const Text(
+                Text(
                   'Sign in to continue your application.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textSecondary2,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -206,7 +220,9 @@ class LoginWithMobileScreen extends StatelessWidget {
               width: 17,
               height: 7,
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.elliptical(8.5, 3.5)),
+                borderRadius: const BorderRadius.all(
+                  Radius.elliptical(8.5, 3.5),
+                ),
                 border: Border.all(
                   color: AppColors.saturnRingColor,
                   width: 1.6,
@@ -225,40 +241,51 @@ class LoginWithMobileScreen extends StatelessWidget {
       controller: controller.mobileController,
       onChanged: controller.onMobileChanged,
       keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       enableSuggestions: false,
       autocorrect: false,
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(10),
       ],
-      style: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
-        decoration: TextDecoration.none,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+          decoration: TextDecoration.none,
+        ),
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.inputBackground,
         hintText: '98765 43210',
-        hintStyle: const TextStyle(
-          color: AppColors.inputLabel,
-          fontSize: 15,
-          fontWeight: FontWeight.w400,
-          decoration: TextDecoration.none,
+        hintStyle: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.inputLabel,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            decoration: TextDecoration.none,
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         prefixIcon: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(width: 16),
-            const Text(
+            Text(
               '+91',
-              style: TextStyle(
-                color: AppColors.inputText,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.inputText,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Container(
@@ -305,9 +332,10 @@ class LoginWithMobileScreen extends StatelessWidget {
   Widget _buildGetOtpButton(LoginWithMobileController controller) {
     return Obx(() {
       final canSubmit = controller.canSubmit;
+      final isLoading = controller.isLoading.value;
 
       return InkWell(
-        onTap: canSubmit ? controller.getOtp : null,
+        onTap: (canSubmit && !isLoading) ? controller.getOtp : null,
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -319,102 +347,44 @@ class LoginWithMobileScreen extends StatelessWidget {
                 : AppColors.primaryButtonBackground.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Get OTP',
-                style: TextStyle(
-                  color: canSubmit
-                      ? AppColors.primaryButtonText
-                      : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.1,
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.2,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Get OTP',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: canSubmit
+                              ? AppColors.primaryButtonText
+                              : AppColors.primaryButtonText.withValues(
+                                  alpha: 0.7,
+                                ),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.accentGold,
+                      size: 18,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                color: AppColors.accentGold,
-                size: 18,
-              ),
-            ],
-          ),
         ),
       );
     });
-  }
-
-  /// "OR" Divider
-  Widget _buildOrDivider() {
-    return Row(
-      children: const [
-        Expanded(
-          child: Divider(
-            color: AppColors.numPadKeyBorder,
-            thickness: 1,
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14),
-          child: Text(
-            'OR',
-            style: TextStyle(
-              color: AppColors.inputLabel,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Divider(
-            color: AppColors.numPadKeyBorder,
-            thickness: 1,
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// "Sign in with MPIN" Card Button
-  Widget _buildSignInWithMpinButton(LoginWithMobileController controller) {
-    return InkWell(
-      onTap: controller.signInWithMpin,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        height: 54,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.inputBorder,
-            width: 1.2,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(
-              Icons.lock_outline_rounded,
-              color: AppColors.primaryPurple,
-              size: 20,
-            ),
-            SizedBox(width: 10),
-            Text(
-              'Sign in with MPIN',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   /// Bottom Footer Link: "New to Finsphere? Create an account"
@@ -422,22 +392,26 @@ class LoginWithMobileScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'New to Finsphere? ',
-          style: TextStyle(
-            color: AppColors.textDarkSecondary,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w400,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDarkSecondary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ),
         GestureDetector(
           onTap: controller.createAccount,
-          child: const Text(
+          child: Text(
             'Create an account',
-            style: TextStyle(
-              color: AppColors.linkText,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.linkText,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),

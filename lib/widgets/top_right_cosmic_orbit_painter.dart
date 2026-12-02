@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/theme.dart';
 
 /// Cosmic orbit rings & animated light beam tailored for the top-right corner,
@@ -9,7 +11,7 @@ class TopRightCosmicOrbitPainter extends CustomPainter {
   final Animation<double> animation;
 
   TopRightCosmicOrbitPainter({required this.animation})
-      : super(repaint: animation);
+    : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {

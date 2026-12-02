@@ -1,73 +1,49 @@
 import 'dart:math' as math;
+
+import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../theme/app_colors.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import '../../controller/apply_loan_controller.dart';
+
+import '../../controller/application_status_controller.dart';
+import '../../services/support_service.dart';
 import '../main_nav_screen.dart';
-
-enum ApplicationStepStatus { done, inProgress, pending }
-
-class ProgressStepItem {
-  final String title;
-  final String subtitle;
-  final ApplicationStepStatus status;
-
-  const ProgressStepItem({
-    required this.title,
-    required this.subtitle,
-    required this.status,
-  });
-}
 
 /// Screen: "Application status" (Matching attached reference design)
 /// Features:
-/// - Deep royal blue hero card with application ID pill (#FS-2611-0042)
-/// - Amount, loan type, and 6-segment progress bar (2 of 6 complete, "Now: credit report")
+/// - Deep royal blue hero card with application ID pill
+/// - Dynamic user loan amount, verification status segments, and active status step
 /// - Intersecting cosmic orbit curves in the top right corner of the card
-/// - "Your progress" vertical stepper with custom status indicators, lines, and pill tags
+/// - "Your progress" vertical stepper dynamically driven by GET /loan/status
+/// - Shimmer skeleton loader state while fetching application status
 /// - Bottom support chat button and "Continue application →" CTA
-class ApplicationStatusScreen extends StatelessWidget {
+class ApplicationStatusScreen extends StatefulWidget {
   const ApplicationStatusScreen({super.key});
 
-  final List<ProgressStepItem> steps = const [
-    ProgressStepItem(
-      title: 'Aadhaar verified',
-      subtitle: 'Identity confirmed',
-      status: ApplicationStepStatus.done,
-    ),
-    ProgressStepItem(
-      title: 'PAN verified',
-      subtitle: 'Tax ID matched',
-      status: ApplicationStepStatus.done,
-    ),
-    ProgressStepItem(
-      title: 'Credit report',
-      subtitle: 'Fetching your CIBIL report',
-      status: ApplicationStepStatus.inProgress,
-    ),
-    ProgressStepItem(
-      title: 'Loan plan',
-      subtitle: 'Amount, tenure & EMI',
-      status: ApplicationStepStatus.pending,
-    ),
-    ProgressStepItem(
-      title: 'Income documents',
-      subtitle: 'Salary slips, statements',
-      status: ApplicationStepStatus.pending,
-    ),
-    ProgressStepItem(
-      title: 'Final processing',
-      subtitle: 'Lender review & sanction',
-      status: ApplicationStepStatus.pending,
-    ),
-  ];
+  @override
+  State<ApplicationStatusScreen> createState() =>
+      _ApplicationStatusScreenState();
+}
+
+class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
+  late final ApplicationStatusController _statusController;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<ApplicationStatusController>()) {
+      _statusController = Get.find<ApplicationStatusController>();
+      _statusController.fetchLoanStatus();
+    } else {
+      _statusController = Get.put(ApplicationStatusController());
+      // onInit() in ApplicationStatusController already calls fetchLoanStatus() once
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.isRegistered<ApplyLoanController>()
-        ? Get.find<ApplyLoanController>()
-        : Get.put(ApplyLoanController());
-
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: SafeArea(
@@ -75,33 +51,53 @@ class ApplicationStatusScreen extends StatelessWidget {
           children: [
             // Scrollable Content (Top Hero Card + Stepper)
             Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top Hero Card (Loan Amount, Details, Segments, Cosmic Orbits)
-                    _buildTopHeroCard(controller),
-                    const SizedBox(height: 22),
+              child: Obx(() {
+                final isLoading =
+                    _statusController.isLoading.value &&
+                    _statusController.loanStatus.value == null;
 
-                    // "Your progress" Header
-                    const Text(
-                      'Your progress',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.3,
-                      ),
+                if (isLoading) {
+                  return _buildSkeletonLoader();
+                }
+
+                if (_statusController.loanStatus.value == null) {
+                  return _buildErrorState();
+                }
+
+                return RefreshIndicator(
+                  onRefresh: _statusController.fetchLoanStatus,
+                  color: AppColors.primaryPurple,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Top Hero Card (Loan Amount, Details, Segments, Cosmic Orbits)
+                        _buildTopHeroCard(_statusController),
+                        const SizedBox(height: 22),
+
+                        // "Your progress" Header
+                        Text(
+                          'Your progress',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Vertical Progress Stepper List
+                        _buildVerticalStepper(_statusController),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-
-                    // Vertical Progress Stepper List
-                    _buildVerticalStepper(),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }),
             ),
 
             // Bottom Actions: Support Icon + "Continue application →"
@@ -113,7 +109,21 @@ class ApplicationStatusScreen extends StatelessWidget {
   }
 
   /// Top Deep Royal Blue Hero Card with cosmic orbits in the top-right corner
-  Widget _buildTopHeroCard(ApplyLoanController controller) {
+  Widget _buildTopHeroCard(ApplicationStatusController statusController) {
+    final user = statusController.loanStatus.value?.user;
+    final userId = user?.id;
+    final idText = userId != null ? '#FS-$userId' : '';
+
+    final name = statusController.userName;
+    final phone = statusController.userPhone;
+    final subtitle = name.isNotEmpty ? name : phone;
+
+    final amount = statusController.formattedLoanAmount;
+
+    final completed = statusController.completedStepsCount;
+    final total = statusController.dynamicSteps.length;
+    final label = statusController.activeStepLabel;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -132,9 +142,7 @@ class ApplicationStatusScreen extends StatelessWidget {
         children: [
           // Background Cosmic Orbit Curve Painter (Matching reference image)
           const Positioned.fill(
-            child: CustomPaint(
-              painter: _ApplicationStatusOrbitPainter(),
-            ),
+            child: CustomPaint(painter: _ApplicationStatusOrbitPainter()),
           ),
 
           Padding(
@@ -142,7 +150,7 @@ class ApplicationStatusScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Row: Back button & Application ID badge (#FS-2611-0042)
+                // Top Row: Back button & Application ID badge
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -164,86 +172,101 @@ class ApplicationStatusScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          width: 1.0,
+                    if (idText.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: Text(
+                          idText,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
                         ),
                       ),
-                      child: const Text(
-                        '#FS-2611-0042',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 18),
-
-                // Loan Type · Tenure Subtitle
-                Obx(
-                  () => Text(
-                    '${controller.selectedLoanType.value} · ${controller.selectedTenureYears.value} years',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 4),
+                  const SizedBox(height: 4),
+                ] else ...[
+                  const SizedBox(height: 18),
+                ],
 
                 // Large Amount Display
-                Obx(
-                  () => Text(
-                    controller.formatIndianCurrency(controller.loanAmount.value),
-                    style: const TextStyle(
+                Text(
+                  amount,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 30,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.6,
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                if (total > 0) ...[
+                  const SizedBox(height: 18),
 
-                // 6-Segment Horizontal Progress Bar
-                _buildSegmentedProgressBar(activeSegments: 2, totalSegments: 6),
-                const SizedBox(height: 8),
+                  // Horizontal Progress Bar
+                  _buildSegmentedProgressBar(
+                    activeSegments: completed,
+                    totalSegments: total,
+                  ),
+                  const SizedBox(height: 8),
 
-                // Sub-row: "2 of 6 complete" & "Now: credit report"
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '2 of 6 complete',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
+                  // Sub-row: "X of Y complete" & "Now: ..."
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '$completed of $total complete',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Now: credit report',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
+                      if (label.isNotEmpty)
+                        Text(
+                          label,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -252,7 +275,196 @@ class ApplicationStatusScreen extends StatelessWidget {
     );
   }
 
-  /// 6-Segment Progress Bar (2 active amber, 4 inactive deep navy)
+  /// Pure neutral grey Skeletonizer loader matching application status layout
+  Widget _buildSkeletonLoader() {
+    return Skeletonizer(
+      enabled: true,
+      effect: const ShimmerEffect(
+        baseColor: Color(0xFFE5E7EB),
+        highlightColor: Color(0xFFF3F4F6),
+      ),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top Hero Card Skeleton
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Bone.square(
+                        size: 38,
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                      Bone(
+                        width: 100,
+                        height: 26,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  const Bone.text(words: 2, fontSize: 13),
+                  const SizedBox(height: 8),
+                  const Bone.text(words: 1, fontSize: 30),
+                  const SizedBox(height: 18),
+                  const Bone(width: double.infinity, height: 5),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Bone.text(words: 3, fontSize: 11),
+                      Bone.text(words: 2, fontSize: 11),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            // "Your progress" Header skeleton
+            const Bone.text(words: 2, fontSize: 18),
+            const SizedBox(height: 16),
+
+            // Vertical Progress Stepper Skeleton (4 steps)
+            ...List.generate(4, (index) {
+              final isLast = index == 3;
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      children: [
+                        const Bone.circle(size: 28),
+                        if (!isLast)
+                          Expanded(
+                            child: Container(
+                              width: 2.0,
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              color: const Color(0xFFE5E7EB),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: isLast ? 0 : 22),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: const [
+                                Bone.text(words: 2, fontSize: 14),
+                                SizedBox(height: 4),
+                                Bone.text(words: 3, fontSize: 12),
+                              ],
+                            ),
+                            const Bone(
+                              width: 60,
+                              height: 22,
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Clean Error / Retry State if fetch fails
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: const BoxDecoration(
+                color: AppColors.indigoTint,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.cloud_off_rounded,
+                color: AppColors.navy,
+                size: 30,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Unable to load status',
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Please check your connection and try again.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(color: AppColors.muted, fontSize: 13),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _statusController.fetchLoanStatus,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.navy,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+              ),
+              child: Text(
+                'Retry',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 6-Segment Progress Bar
   Widget _buildSegmentedProgressBar({
     required int activeSegments,
     required int totalSegments,
@@ -280,7 +492,8 @@ class ApplicationStatusScreen extends StatelessWidget {
   }
 
   /// Vertical Progress Stepper
-  Widget _buildVerticalStepper() {
+  Widget _buildVerticalStepper(ApplicationStatusController controller) {
+    final steps = controller.dynamicSteps;
     return Column(
       children: List.generate(steps.length, (index) {
         final step = steps[index];
@@ -331,23 +544,29 @@ class ApplicationStatusScreen extends StatelessWidget {
                       children: [
                         Text(
                           step.title,
-                          style: TextStyle(
-                            color: step.status == ApplicationStepStatus.pending
-                                ? AppColors.muted
-                                : AppColors.textDark,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color:
+                                  step.status == ApplicationStepStatus.pending
+                                  ? AppColors.muted
+                                  : AppColors.textDark,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           step.subtitle,
-                          style: TextStyle(
-                            color: step.status == ApplicationStepStatus.pending
-                                ? AppColors.muted
-                                : AppColors.muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color:
+                                  step.status == ApplicationStepStatus.pending
+                                  ? AppColors.muted
+                                  : AppColors.muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
                       ],
@@ -366,75 +585,39 @@ class ApplicationStatusScreen extends StatelessWidget {
     );
   }
 
-  /// Step Circle Indicator
+  /// Step Circle Indicator: Amber check if done, empty circle if pending
   Widget _buildStepIndicator(ApplicationStepStatus status) {
-    switch (status) {
-      case ApplicationStepStatus.done:
-        return Container(
-          width: 28,
-          height: 28,
-          decoration: const BoxDecoration(
-            color: AppColors.amber,
-            shape: BoxShape.circle,
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.check_rounded,
-              color: AppColors.navy,
-              size: 16,
-            ),
-          ),
-        );
-      case ApplicationStepStatus.inProgress:
-        return Container(
-          width: 28,
-          height: 28,
-          decoration: const BoxDecoration(
-            color: AppColors.indigo,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        );
-      case ApplicationStepStatus.pending:
-        return Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColors.line,
-              width: 1.5,
-            ),
-          ),
-        );
+    if (status == ApplicationStepStatus.done) {
+      return Container(
+        width: 28,
+        height: 28,
+        decoration: const BoxDecoration(
+          color: AppColors.amber,
+          shape: BoxShape.circle,
+        ),
+        child: const Center(
+          child: Icon(Icons.check_rounded, color: AppColors.navy, size: 16),
+        ),
+      );
     }
+
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.line, width: 1.5),
+      ),
+    );
   }
 
-  /// Status Pill Badge
+  /// Status Pill Badge: "Done" (green) if true, "Pending" (grey) if false
   Widget _buildStatusPillBadge(ApplicationStepStatus status) {
-    String text = 'Pending';
-    Color bgColor = AppColors.canvas;
-    Color textColor = AppColors.muted;
-
-    if (status == ApplicationStepStatus.done) {
-      text = 'Done';
-      bgColor = AppColors.successGreenBg;
-      textColor = AppColors.successGreen;
-    } else if (status == ApplicationStepStatus.inProgress) {
-      text = 'In progress';
-      bgColor = AppColors.indigoTint;
-      textColor = AppColors.indigo;
-    }
+    final isDone = status == ApplicationStepStatus.done;
+    final text = isDone ? 'Done' : 'Pending';
+    final bgColor = isDone ? AppColors.successGreenBg : const Color(0xFFF1F5F9);
+    final textColor = isDone ? AppColors.successGreen : AppColors.muted;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -444,10 +627,12 @@ class ApplicationStatusScreen extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: textColor,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -461,27 +646,14 @@ class ApplicationStatusScreen extends StatelessWidget {
         children: [
           // Left: Support Chat Button
           GestureDetector(
-            onTap: () {
-              Get.snackbar(
-                'Finsphere Support',
-                'Connecting to your loan advisor...',
-                snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: AppColors.navy,
-                colorText: Colors.white,
-                margin: const EdgeInsets.all(16),
-                duration: const Duration(seconds: 2),
-              );
-            },
+            onTap: () => SupportService.openWhatsApp(),
             child: Container(
               width: 52,
               height: 52,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.line,
-                  width: 1.2,
-                ),
+                border: Border.all(color: AppColors.line, width: 1.2),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
@@ -516,15 +688,17 @@ class ApplicationStatusScreen extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Continue application',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     SizedBox(width: 8),
@@ -574,11 +748,7 @@ class _ApplicationStatusOrbitPainter extends CustomPainter {
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(-25 * math.pi / 180);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 290,
-        height: 78,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 290, height: 78),
       orbitPaint..color = AppColors.indigo.withValues(alpha: 0.32),
     );
     canvas.restore();

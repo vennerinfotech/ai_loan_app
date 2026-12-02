@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/pan_kyc_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -48,14 +49,16 @@ class PanNotVerifiedBody extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Main Heading
-                const Text(
+                Text(
                   'We couldn\'t verify your PAN',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -67,21 +70,27 @@ class PanNotVerifiedBody extends StatelessWidget {
                     () => RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13.5,
-                          height: 1.45,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13.5,
+                            height: 1.45,
+                          ),
                         ),
                         children: [
                           const TextSpan(text: 'The name on PAN '),
                           TextSpan(
                             text: controller.panNumber.value,
-                            style: const TextStyle(
-                              color: AppColors.textDark,
-                              fontWeight: FontWeight.w800,
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          const TextSpan(text: ' didn\'t match the Income Tax records.'),
+                          const TextSpan(
+                            text: ' didn\'t match the Income Tax records.',
+                          ),
                         ],
                       ),
                     ),
@@ -110,10 +119,7 @@ class PanNotVerifiedBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.panErrorCircleBg,
         borderRadius: BorderRadius.circular(34),
-        border: Border.all(
-          color: AppColors.panErrorCircleBorder,
-          width: 1.5,
-        ),
+        border: Border.all(color: AppColors.panErrorCircleBorder, width: 1.5),
       ),
       child: const Center(
         child: Icon(
@@ -145,12 +151,14 @@ class PanNotVerifiedBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Common fixes',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w800,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -183,11 +191,13 @@ class PanNotVerifiedBody extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-              height: 1.35,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDark,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                height: 1.35,
+              ),
             ),
           ),
         ),
@@ -214,12 +224,14 @@ class PanNotVerifiedBody extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
+              child: Text(
                 'Try again',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -240,7 +252,7 @@ class PanNotVerifiedBody extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -251,10 +263,12 @@ class PanNotVerifiedBody extends StatelessWidget {
                   SizedBox(width: 8),
                   Text(
                     'Upload PAN card',
-                    style: TextStyle(
-                      color: AppColors.primaryPurple,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.primaryPurple,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

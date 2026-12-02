@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import 'kyc_help_bottom_sheet.dart';
 
@@ -70,11 +71,13 @@ class KycHeaderWithStepper extends StatelessWidget {
               // Title
               Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
 
@@ -185,10 +188,12 @@ class KycHeaderWithStepper extends StatelessWidget {
               child: Center(
                 child: Text(
                   '$stepNumber',
-                  style: const TextStyle(
-                    color: AppColors.kycStepperActiveBadgeText,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.kycStepperActiveBadgeText,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -196,10 +201,12 @@ class KycHeaderWithStepper extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.kycStepperActivePillText,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.kycStepperActivePillText,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -208,12 +215,16 @@ class KycHeaderWithStepper extends StatelessWidget {
     }
 
     if (isDone) {
-      // Completed pill: Light lime green with yellow checkmark badge (as seen in PAN reference images)
+      // Completed pill: Light lime green with light border & checkmark badge
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: AppColors.kycSuccessGreenBg,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.successGreen.withValues(alpha: 0.35),
+            width: 1.0,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -226,16 +237,22 @@ class KycHeaderWithStepper extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: const Center(
-                child: Icon(Icons.check_rounded, color: AppColors.navy, size: 12),
+                child: Icon(
+                  Icons.check_rounded,
+                  color: AppColors.navy,
+                  size: 12,
+                ),
               ),
             ),
             const SizedBox(width: 6),
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -267,10 +284,12 @@ class KycHeaderWithStepper extends StatelessWidget {
             child: Center(
               child: Text(
                 '$stepNumber',
-                style: const TextStyle(
-                  color: AppColors.kycStepperInactiveBadgeText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.kycStepperInactiveBadgeText,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -278,10 +297,12 @@ class KycHeaderWithStepper extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.kycStepperInactivePillText,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.kycStepperInactivePillText,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

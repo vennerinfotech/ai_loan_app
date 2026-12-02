@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/aadhaar_kyc_controller.dart';
 import '../widgets/kyc_stepper.dart';
@@ -48,30 +49,34 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Heading (increased size & bold weight)
-                const Text(
+                Text(
                   'Aadhaar isn\'t linked\nto a mobile number',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
-                    height: 1.22,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.5,
+                      height: 1.22,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
 
                 // Subtitle (clearer & balanced size)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14),
                   child: Text(
                     'No problem — upload a photo of your Aadhaar card instead and we\'ll verify it manually.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      height: 1.45,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        height: 1.45,
+                      ),
                     ),
                   ),
                 ),
@@ -161,10 +166,12 @@ class AadhaarNotLinkedBody extends StatelessWidget {
           child: Center(
             child: Text(
               '$number',
-              style: const TextStyle(
-                color: AppColors.amber,
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.amber,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -173,10 +180,12 @@ class AadhaarNotLinkedBody extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -185,7 +194,10 @@ class AadhaarNotLinkedBody extends StatelessWidget {
   }
 
   /// Bottom buttons
-  Widget _buildBottomSection(BuildContext context, AadhaarKycController controller) {
+  Widget _buildBottomSection(
+    BuildContext context,
+    AadhaarKycController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 10, 22, 20),
       child: Column(
@@ -195,7 +207,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
             width: double.infinity,
             height: 52,
             child: ElevatedButton(
-              onPressed: () => controller.uploadAadhaarManually(context: context),
+              onPressed: controller.navigateToManualUpload,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButtonBackground,
                 shape: RoundedRectangleBorder(
@@ -203,7 +215,7 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -214,10 +226,12 @@ class AadhaarNotLinkedBody extends StatelessWidget {
                   SizedBox(width: 10),
                   Text(
                     'Upload Aadhaar instead',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -229,12 +243,14 @@ class AadhaarNotLinkedBody extends StatelessWidget {
           // "Do it later" button
           GestureDetector(
             onTap: () => Get.back(),
-            child: const Text(
+            child: Text(
               'Do it later',
-              style: TextStyle(
-                color: AppColors.primaryPurple,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.primaryPurple,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),

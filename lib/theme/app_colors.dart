@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+export 'package:google_fonts/google_fonts.dart';
 
 /// Central theme colors definition for Finsphere AI.
 /// All color codes across the entire application are defined here.
@@ -97,6 +98,10 @@ class AppColors {
   static const Color textMuted = muted;
   static const Color textPrimary = Colors.white;
   static const Color textSecondary = muted;
+
+  /// Light grey secondary text color for dark cards / secondary subtitles
+  static const Color textSecondary2 = Color(0xFFBAC2D6);
+  static const Color secondaryTextColor2 = textSecondary2;
   static const Color headingHighlight = indigo;
 
   // Borders & Cards
@@ -219,6 +224,7 @@ class AppColors {
   // MPIN Screens
   static const Color mpinDarkBackgroundTop = gradientTop;
   static const Color mpinDarkBackgroundBottom = gradientBottom;
+  static const Color mpinCardSubtitle = textSecondary2;
   static const Color mpinFieldBackground = navy;
   static const Color mpinFieldBorder = indigo;
   static const Color mpinDotFilled = amber;

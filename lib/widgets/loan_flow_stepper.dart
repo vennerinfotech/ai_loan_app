@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 
 /// Header stepper matching the exact reference image:
@@ -34,10 +35,7 @@ class LoanFlowHeaderWithStepper extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: AppColors.line,
-                  width: 1.2,
-                ),
+                border: Border.all(color: AppColors.line, width: 1.2),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -66,9 +64,7 @@ class LoanFlowHeaderWithStepper extends StatelessWidget {
                 height: 5,
                 margin: const EdgeInsets.symmetric(horizontal: 2.5),
                 decoration: BoxDecoration(
-                  color: isActive
-                      ? AppColors.indigo
-                      : AppColors.line,
+                  color: isActive ? AppColors.indigo : AppColors.line,
                   borderRadius: BorderRadius.circular(3),
                 ),
               );
@@ -78,10 +74,12 @@ class LoanFlowHeaderWithStepper extends StatelessWidget {
           // Right: "X/4" text (e.g. 1/4, 2/4, 3/4, 4/4)
           Text(
             '$activeStep/$totalSteps',
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w800,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

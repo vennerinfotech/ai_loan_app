@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../models/active_application_model.dart';
 import '../controller/active_applications_controller.dart';
-import 'loan_flow/application_status_screen.dart';
+import '../widgets/loan_application_detail_bottom_sheet.dart';
 import 'loan_flow/choose_loan_type_screen.dart';
 
 /// Screen displaying the list of all active loan applications with progress and status tracking,
@@ -24,6 +25,9 @@ class ActiveApplicationsScreen extends StatelessWidget {
             // Top Bar
             _buildTopBar(context, controller),
 
+            // Search Bar
+            _buildSearchBar(controller),
+
             // Filter Tabs Row (Left Aligned)
             _buildFilterTabs(controller),
 
@@ -32,7 +36,8 @@ class ActiveApplicationsScreen extends StatelessWidget {
             // Applications List (Reactive)
             Expanded(
               child: Obx(() {
-                if (controller.isLoading.value) {
+                if (controller.isLoading.value &&
+                    controller.applications.isEmpty) {
                   return const Center(
                     child: CircularProgressIndicator(
                       color: AppColors.primaryPurple,
@@ -42,19 +47,45 @@ class ActiveApplicationsScreen extends StatelessWidget {
 
                 final filtered = controller.filteredApplications;
 
-                if (filtered.isEmpty) {
-                  return _buildEmptyState();
+                if (filtered.isEmpty && !controller.isLoading.value) {
+                  return _buildEmptyState(
+                    isSearching: controller.searchQuery.value.trim().isNotEmpty,
+                  );
                 }
+
+                final hasLoadingMore = controller.isLoadingMore.value;
 
                 return RefreshIndicator(
                   onRefresh: controller.refreshApplications,
                   color: AppColors.primaryPurple,
                   child: ListView.separated(
+                    controller: controller.scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemCount: filtered.length + (hasLoadingMore ? 1 : 0),
+                    separatorBuilder: (_, index) {
+                      if (index >= filtered.length - 1) {
+                        return const SizedBox.shrink();
+                      }
+                      return const SizedBox(height: 14);
+                    },
                     itemBuilder: (context, index) {
-                      return _buildApplicationCard(filtered[index]);
+                      if (index < filtered.length) {
+                        return _buildApplicationCard(context, filtered[index]);
+                      }
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: AppColors.primaryPurple,
+                            ),
+                          ),
+                        ),
+                      );
                     },
                   ),
                 );
@@ -70,7 +101,10 @@ class ActiveApplicationsScreen extends StatelessWidget {
   }
 
   /// Top Bar with squircle back button and centered title
-  Widget _buildTopBar(BuildContext context, ActiveApplicationsController controller) {
+  Widget _buildTopBar(
+    BuildContext context,
+    ActiveApplicationsController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
@@ -96,13 +130,15 @@ class ActiveApplicationsScreen extends StatelessWidget {
           ),
 
           // Title
-          const Text(
+          Text(
             'Active applications',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
+              ),
             ),
           ),
 
@@ -116,15 +152,93 @@ class ActiveApplicationsScreen extends StatelessWidget {
               ),
               child: Text(
                 '${controller.totalCount} active',
-                style: const TextStyle(
-                  color: AppColors.primaryPurple,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.primaryPurple,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Search Bar placed above filter tabs
+  Widget _buildSearchBar(ActiveApplicationsController controller) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: TextFormField(
+        controller: controller.searchController,
+        onChanged: controller.onSearchChanged,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        style: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Colors.white,
+          hintText: 'Search by applicant name, phone, email...',
+          hintStyle: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.primaryPurple,
+            size: 20,
+          ),
+          suffixIcon: Obx(() {
+            if (controller.searchQuery.value.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return GestureDetector(
+              onTap: controller.clearSearch,
+              child: const Icon(
+                Icons.close_rounded,
+                color: AppColors.muted,
+                size: 18,
+              ),
+            );
+          }),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 12,
+            horizontal: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(
+              color: AppColors.dashboardCardBorder,
+              width: 1.1,
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(
+              color: AppColors.dashboardCardBorder,
+              width: 1.1,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(
+              color: AppColors.primaryPurple,
+              width: 1.3,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -152,21 +266,20 @@ class ActiveApplicationsScreen extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => controller.setFilter(index),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected ? AppColors.navy : Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected
-                            ? AppColors.navy
-                            : AppColors.line,
+                        color: isSelected ? AppColors.navy : AppColors.line,
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: AppColors.navy
-                                    .withValues(alpha: 0.18),
+                                color: AppColors.navy.withValues(alpha: 0.18),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -175,12 +288,14 @@ class ActiveApplicationsScreen extends StatelessWidget {
                     ),
                     child: Text(
                       filters[index],
-                      style: TextStyle(
-                        color:
-                            isSelected ? Colors.white : AppColors.muted,
-                        fontSize: 12.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: isSelected ? Colors.white : AppColors.muted,
+                          fontSize: 12.5,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -194,17 +309,16 @@ class ActiveApplicationsScreen extends StatelessWidget {
   }
 
   /// Application Card matching Finsphere AI theme
-  Widget _buildApplicationCard(ActiveApplicationModel app) {
+  Widget _buildApplicationCard(
+    BuildContext context,
+    ActiveApplicationModel app,
+  ) {
     final iconData = _getLoanIcon(app.loanType);
     final iconBg = _getLoanIconBg(app.loanType);
     final iconColor = _getLoanIconColor(app.loanType);
 
     return GestureDetector(
-      onTap: () => Get.to(
-        () => const ApplicationStatusScreen(),
-        transition: Transition.noTransition,
-        duration: Duration.zero,
-      ),
+      onTap: () => LoanApplicationDetailBottomSheet.show(context, app),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -234,11 +348,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Icon(
-                      iconData,
-                      color: iconColor,
-                      size: 21,
-                    ),
+                    child: Icon(iconData, color: iconColor, size: 21),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -250,19 +360,23 @@ class ActiveApplicationsScreen extends StatelessWidget {
                     children: [
                       Text(
                         app.title,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         app.id,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -289,21 +403,25 @@ class ActiveApplicationsScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Loan amount',
-                        style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         app.amount,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -311,21 +429,25 @@ class ActiveApplicationsScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Tenure',
-                        style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         app.tenure,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -333,21 +455,25 @@ class ActiveApplicationsScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text(
+                      Text(
                         'Est. EMI',
-                        style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         app.emi,
-                        style: const TextStyle(
-                          color: AppColors.primaryPurple,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.primaryPurple,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -382,20 +508,24 @@ class ActiveApplicationsScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     app.currentStep,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Text(
                   app.progressPercent,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -405,35 +535,59 @@ class ActiveApplicationsScreen extends StatelessWidget {
             const Divider(height: 1, color: AppColors.canvas),
             const SizedBox(height: 10),
 
-            // Bottom Track Link
+            // Bottom Action Row: Applied Date + [View detail] + [Track status]
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Applied on ${app.appliedDate}',
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Row(
-                  children: const [
-                    Text(
-                      'Track status',
-                      style: TextStyle(
-                        color: AppColors.primaryPurple,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    'Applied on ${app.appliedDate}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 11,
-                      color: AppColors.primaryPurple,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // View detail button (opens bottom sheet)
+                GestureDetector(
+                  onTap: () =>
+                      LoanApplicationDetailBottomSheet.show(context, app),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
                     ),
-                  ],
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryPurple.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.visibility_outlined,
+                          size: 13,
+                          color: AppColors.primaryPurple,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'View detail',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: AppColors.primaryPurple,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -475,41 +629,49 @@ class ActiveApplicationsScreen extends StatelessWidget {
       ),
       child: Text(
         type.label,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: textColor,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
   }
 
-  /// Empty state when no applications match filter
-  Widget _buildEmptyState() {
+  /// Empty state when no applications match filter or search
+  Widget _buildEmptyState({bool isSearching = false}) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
+        children: [
           Icon(
-            Icons.assignment_outlined,
+            isSearching ? Icons.search_off_rounded : Icons.assignment_outlined,
             size: 48,
             color: AppColors.line,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
-            'No applications found',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+            isSearching ? 'No matching applications' : 'No applications found',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.textDark,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            'Try selecting another filter above',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 12.5,
+            isSearching
+                ? 'Try searching with another applicant name, phone or email'
+                : 'Try selecting another filter above',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+              ),
             ),
           ),
         ],
@@ -547,7 +709,7 @@ class ActiveApplicationsScreen extends StatelessWidget {
             alignment: Alignment.center,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Icon(
                   Icons.add_circle_outline_rounded,
                   size: 18,
@@ -556,11 +718,13 @@ class ActiveApplicationsScreen extends StatelessWidget {
                 SizedBox(width: 8),
                 Text(
                   'Apply for a new loan',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
               ],

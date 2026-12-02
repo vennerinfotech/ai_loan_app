@@ -1,86 +1,144 @@
-import 'dart:typed_data';
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/document_wallet_controller.dart';
-import '../controller/profile_controller.dart';
-import '../widgets/image_picker_bottom_sheet.dart';
+import '../models/document_detail_model.dart';
+import 'photo_gallery_screen.dart';
 
-/// Screen displaying a single document in light mode.
-/// Built to directly render document images fetched from an API or device memory,
-/// with interactive zoom, front/back toggle, and template fallbacks.
+/// Screen displaying a single document in clean light mode.
+/// Pure presentation: renders directly from the document model passed from the wallet.
+/// Completely offline-capable with zero extra API calls.
 class DocumentViewScreen extends StatefulWidget {
+  final DocumentDetailModel? detail;
   final WalletDocumentModel? document;
 
-  const DocumentViewScreen({
-    super.key,
-    this.document,
-  });
+  const DocumentViewScreen({super.key, this.detail, this.document});
 
   @override
   State<DocumentViewScreen> createState() => _DocumentViewScreenState();
 }
 
 class _DocumentViewScreenState extends State<DocumentViewScreen> {
-  // 0: Front, 1: Back
-  int _selectedSideIndex = 0;
+  int _selectedImageIndex = 0;
+  bool _isNumberHidden = true;
+  bool _isDownloading = false;
+  bool _isSharing = false;
 
-  late WalletDocumentModel doc;
-  late final ProfileController profileController;
+  late DocumentDetailModel documentDetail;
+  late String docType;
 
   @override
   void initState() {
     super.initState();
-    doc = widget.document ??
-        WalletDocumentModel(
-          id: 'aadhaar',
-          title: 'Aadhaar card',
-          subtitle: 'Front + back · 12 Nov',
-          category: 'KYC',
-          badgeText: 'Verified',
-          icon: Icons.badge_outlined,
-          isFeatured: true,
+    if (widget.detail != null) {
+      documentDetail = widget.detail!;
+      docType = widget.detail!.type?.toLowerCase() ?? 'document';
+    } else if (widget.document != null) {
+      final d = widget.document!;
+      final List<DocumentDetailImageItem> images = [];
+      if (d.frontImageUrl != null && d.frontImageUrl!.isNotEmpty) {
+        final isPdf = d.frontImageUrl!.toLowerCase().contains('.pdf');
+        images.add(
+          DocumentDetailImageItem(
+            side: 'front',
+            url: d.frontImageUrl,
+            isImage: !isPdf,
+          ),
         );
+      }
+      if (d.backImageUrl != null && d.backImageUrl!.isNotEmpty) {
+        final isPdf = d.backImageUrl!.toLowerCase().contains('.pdf');
+        images.add(
+          DocumentDetailImageItem(
+            side: 'back',
+            url: d.backImageUrl,
+            isImage: !isPdf,
+          ),
+        );
+      }
+      documentDetail = DocumentDetailModel(
+        type: d.id,
+        title: d.title,
+        status: d.status,
+        imageUrls: images,
+        createdAt: d.uploadedDate,
+      );
+      docType = d.id.toLowerCase();
+    } else {
+      documentDetail = DocumentDetailModel(
+        title: 'Document',
+        status: 'Uploaded',
+      );
+      docType = 'document';
+    }
+  }
 
-    profileController = Get.isRegistered<ProfileController>()
-        ? Get.find<ProfileController>()
-        : Get.put(ProfileController());
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '—';
+    try {
+      final dt = DateTime.parse(dateStr);
+      return DateFormat('dd MMM yyyy, hh:mm a').format(dt.toLocal());
+    } catch (_) {
+      return dateStr;
+    }
+  }
+
+  String _maskNumber(String? number) {
+    if (number == null || number.isEmpty) return '—';
+    if (docType.contains('aadhaar') && number.length >= 4) {
+      final last4 = number.substring(number.length - 4);
+      return 'XXXX  XXXX  $last4';
+    }
+    if (docType.contains('pan') && number.length >= 4) {
+      final first2 = number.substring(0, 2);
+      final last2 = number.substring(number.length - 2);
+      return '${first2}XXXXXX$last2';
+    }
+    if (number.length > 4) {
+      return '****${number.substring(number.length - 4)}';
+    }
+    return number;
+  }
+
+  String _getSideTitle(DocumentDetailImageItem item, int index) {
+    final side = item.side?.toLowerCase();
+    if (side == 'front') return 'Front Side';
+    if (side == 'back') return 'Back Side';
+    if (side == 'single') return 'Single Side';
+    if (side == 'combined') return 'Combined';
+    return item.side?.capitalizeFirst ?? 'Page ${index + 1}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final title =
+        documentDetail.title ??
+        (docType.contains('aadhaar')
+            ? 'Aadhaar Card'
+            : docType.contains('pan')
+            ? 'PAN Card'
+            : docType.capitalizeFirst ?? 'Document');
+
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(
         child: Column(
           children: [
             // Top Bar
-            _buildTopBar(context),
+            _buildTopBar(context, title),
 
-            // Scrollable Document Content
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: Column(
-                  children: [
-                    // Front / Back Toggle Pills
-                    _buildSideToggle(),
-
-                    const SizedBox(height: 18),
-
-                    // Main Document Card Preview (Direct Image or Template)
-                    _buildDocumentPreviewCard(),
-
-                    const SizedBox(height: 20),
-
-                    // Metadata Card (Status, Uploaded, Used in)
-                    _buildMetadataCard(),
-
-                    const SizedBox(height: 16),
-                  ],
-                ),
-              ),
-            ),
+            // Main Document Content (rendered instantly from model)
+            Expanded(child: _buildDocumentContent()),
 
             // Bottom Actions (Download, Share, Replace)
             _buildBottomActionButtons(context),
@@ -90,8 +148,8 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
     );
   }
 
-  /// Top Bar with squircle back button, title, and more options menu
-  Widget _buildTopBar(BuildContext context) {
+  /// Top Bar with squircle back button and title
+  Widget _buildTopBar(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
@@ -116,73 +174,63 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             ),
           ),
 
-          // Title
-          Text(
-            doc.title,
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+          // Title (wrapped in Expanded with ellipsis to prevent overflow)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
             ),
           ),
 
-          // More Options Button
-          PopupMenuButton<String>(
-            onSelected: (val) {
-              if (val == 'replace') {
-                _handleReplace(context);
-              } else if (val == 'download') {
-                _handleDownload();
-              }
-            },
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            icon: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: const Icon(
-                Icons.more_vert_rounded,
-                size: 20,
-                color: AppColors.textDark,
-              ),
-            ),
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'download',
-                child: Row(
-                  children: [
-                    Icon(Icons.download_rounded, size: 18, color: AppColors.muted),
-                    SizedBox(width: 10),
-                    Text('Download PDF', style: TextStyle(fontSize: 13.5)),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'replace',
-                child: Row(
-                  children: [
-                    Icon(Icons.sync_rounded, size: 18, color: AppColors.muted),
-                    SizedBox(width: 10),
-                    Text('Replace document', style: TextStyle(fontSize: 13.5)),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          // Right Spacer to balance the back button
+          const SizedBox(width: 40),
         ],
       ),
     );
   }
 
-  /// Front / Back Toggle Pills
-  Widget _buildSideToggle() {
+  /// Main document content: toggle (if multiple), zoomable preview, and metadata from model
+  Widget _buildDocumentContent() {
+    final images = documentDetail.imageUrls;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Dynamic Side Toggle Pills (only if more than 1 image)
+          if (images.length > 1) ...[
+            _buildSideToggle(images),
+            const SizedBox(height: 16),
+          ],
+
+          // Document Preview Card
+          _buildPreviewCard(images),
+
+          const SizedBox(height: 20),
+
+          // Document Details Section
+          _buildDetailsCard(documentDetail),
+        ],
+      ),
+    );
+  }
+
+  /// Side toggle pills dynamically created from model image list
+  Widget _buildSideToggle(List<DocumentDetailImageItem> images) {
     return Center(
       child: Container(
         padding: const EdgeInsets.all(4),
@@ -190,503 +238,337 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
           color: AppColors.line,
           borderRadius: BorderRadius.circular(24),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Front Pill
-            GestureDetector(
-              onTap: () => setState(() => _selectedSideIndex = 0),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 7),
-                decoration: BoxDecoration(
-                  color: _selectedSideIndex == 0
-                      ? AppColors.navy
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: _selectedSideIndex == 0
-                      ? [
-                          BoxShadow(
-                            color: AppColors.navy.withValues(alpha: 0.25),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  'Front',
-                  style: TextStyle(
-                    color: _selectedSideIndex == 0
-                        ? Colors.white
-                        : AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(images.length, (index) {
+              final isSelected = _selectedImageIndex == index;
+              final label = _getSideTitle(images[index], index);
+
+              return GestureDetector(
+                onTap: () => setState(() => _selectedImageIndex = index),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 7,
                   ),
-                ),
-              ),
-            ),
-
-            // Back Pill
-            GestureDetector(
-              onTap: () => setState(() => _selectedSideIndex = 1),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 7),
-                decoration: BoxDecoration(
-                  color: _selectedSideIndex == 1
-                      ? AppColors.navy
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: _selectedSideIndex == 1
-                      ? [
-                          BoxShadow(
-                            color: AppColors.navy.withValues(alpha: 0.25),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  'Back',
-                  style: TextStyle(
-                    color: _selectedSideIndex == 1
-                        ? Colors.white
-                        : AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Main Document Card Preview in clean light mode.
-  /// If a direct document image URL or memory byte array is present (e.g. from backend API),
-  /// it renders the direct document image with pinch-to-zoom support.
-  /// Otherwise, it falls back to the template layout.
-  Widget _buildDocumentPreviewCard() {
-    final bool isFront = _selectedSideIndex == 0;
-    final Uint8List? imageBytes = isFront ? doc.frontImageBytes : doc.backImageBytes;
-    final String? imageUrl = isFront ? doc.frontImageUrl : doc.backImageUrl;
-    final bool hasDirectImage =
-        imageBytes != null || (imageUrl != null && imageUrl.isNotEmpty);
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: hasDirectImage
-          ? _buildDirectDocumentImageView(imageBytes, imageUrl, isFront)
-          : Padding(
-              padding: const EdgeInsets.all(20),
-              child: isFront ? _buildCardFrontContent() : _buildCardBackContent(),
-            ),
-    );
-  }
-
-  /// Directly displays the document image (from API URL or memory bytes)
-  Widget _buildDirectDocumentImageView(
-    Uint8List? bytes,
-    String? url,
-    bool isFront,
-  ) {
-    Widget imageWidget;
-
-    if (bytes != null) {
-      imageWidget = Image.memory(
-        bytes,
-        fit: BoxFit.contain,
-        width: double.infinity,
-      );
-    } else if (url != null && url.startsWith('http')) {
-      imageWidget = Image.network(
-        url,
-        fit: BoxFit.contain,
-        width: double.infinity,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Container(
-            height: 220,
-            alignment: Alignment.center,
-            child: CircularProgressIndicator(
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded /
-                      loadingProgress.expectedTotalBytes!
-                  : null,
-              color: AppColors.primaryPurple,
-            ),
-          );
-        },
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            height: 220,
-            color: AppColors.canvas,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(
-                    Icons.broken_image_rounded,
-                    size: 40,
-                    color: AppColors.muted,
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Failed to load document image',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    } else if (url != null && url.startsWith('assets/')) {
-      imageWidget = Image.asset(
-        url,
-        fit: BoxFit.contain,
-        width: double.infinity,
-      );
-    } else {
-      imageWidget = const SizedBox.shrink();
-    }
-
-    return Stack(
-      children: [
-        // Interactive pinch & zoomable direct document image
-        Container(
-          constraints: const BoxConstraints(minHeight: 200, maxHeight: 260),
-          color: AppColors.canvas,
-          width: double.infinity,
-          alignment: Alignment.center,
-          child: InteractiveViewer(
-            clipBehavior: Clip.none,
-            maxScale: 3.5,
-            child: imageWidget,
-          ),
-        ),
-
-        // Side badge overlay (FRONT / BACK with zoom hint)
-        Positioned(
-          top: 12,
-          right: 12,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.zoom_in_rounded,
-                  size: 14,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  isFront ? 'FRONT' : 'BACK',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Front Side of the Document Card (Template Fallback)
-  Widget _buildCardFrontContent() {
-    final userName = profileController.fullName.isNotEmpty
-        ? profileController.fullName
-        : 'Aarav Mehta';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header Row: Government of India + Emblem badge
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 24,
-                  height: 24,
                   decoration: BoxDecoration(
-                    color: AppColors.warningAmberBg,
-                    borderRadius: BorderRadius.circular(6),
+                    color: isSelected ? AppColors.navy : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: AppColors.navy.withValues(alpha: 0.25),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
                   ),
-                  child: const Center(
-                    child: Text(
-                      '🇮🇳',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Government of India',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ],
-            ),
-
-            // Subtle official chip
-            Container(
-              width: 28,
-              height: 18,
-              decoration: BoxDecoration(
-                color: AppColors.line,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 20),
-
-        // User Photo + Name, DOB, Gender + MASKED Badge
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Photo Container
-            Container(
-              width: 78,
-              height: 88,
-              decoration: BoxDecoration(
-                color: AppColors.line,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: Obx(() {
-                final imageBytes = profileController.profileImageBytes.value;
-                if (imageBytes != null) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(11),
-                    child: Image.memory(
-                      imageBytes,
-                      fit: BoxFit.cover,
-                    ),
-                  );
-                }
-                return const Center(
-                  child: Icon(
-                    Icons.person_rounded,
-                    size: 42,
-                    color: AppColors.muted,
-                  ),
-                );
-              }),
-            ),
-
-            const SizedBox(width: 14),
-
-            // User Info Column
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    userName,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'DOB: 15/08/1993',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  const Text(
-                    'Male',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // MASKED Pill Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-              decoration: BoxDecoration(
-                color: AppColors.textDark,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'MASKED',
-                style: TextStyle(
-                  color: AppColors.amber,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 24),
-
-        // Masked Aadhaar Number
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.canvas,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.line),
-            ),
-            child: const Text(
-              'XXXX  XXXX  1234',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 19,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 3,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Back Side of the Document Card (Address & QR code Template Fallback)
-  Widget _buildCardBackContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header
-        const Text(
-          'Unique Identification Authority of India',
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Address Section
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Address:',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Obx(
-                    () => Text(
-                      profileController.address.value.isNotEmpty
-                          ? profileController.address.value
-                          : '123, MG Road, Bengaluru, Karnataka 560001',
-                      style: const TextStyle(
-                        color: AppColors.muted,
+                  child: Text(
+                    label,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.muted,
                         fontSize: 12.5,
-                        height: 1.45,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 14),
-
-            // QR Code Placeholder
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: const Icon(
-                Icons.qr_code_2_rounded,
-                size: 52,
-                color: AppColors.textDark,
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 20),
-
-        // Helpline note
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.canvas,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Center(
-            child: Text(
-              'www.uidai.gov.in  •  Help: 1947',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+                ),
+              );
+            }),
           ),
         ),
-      ],
+      ),
     );
   }
 
-  /// Metadata Card in light mode (Status, Uploaded, Used in)
-  Widget _buildMetadataCard() {
+  /// Whether the given item represents a PDF (not a raster image)
+  bool _isPdfItem(DocumentDetailImageItem? item) {
+    if (item == null) return false;
+    if (!item.isImage) return true;
+    final ext = item.extension?.toLowerCase() ?? '';
+    if (ext == 'pdf') return true;
+    final name = item.name?.toLowerCase() ?? '';
+    if (name.endsWith('.pdf')) return true;
+    final url = item.url?.toLowerCase() ?? '';
+    if (url.contains('.pdf')) return true;
+    return false;
+  }
+
+  /// Document image preview card - tapping opens full photo gallery view
+  Widget _buildPreviewCard(List<DocumentDetailImageItem> images) {
+    DocumentDetailImageItem? currentItem;
+    if (images.isNotEmpty && _selectedImageIndex < images.length) {
+      currentItem = images[_selectedImageIndex];
+    }
+
+    final imageUrl = currentItem?.url;
+    final isPdf = _isPdfItem(currentItem);
+
+    final allImageUrls = images
+        .map((e) => e.url ?? '')
+        .where((u) => u.isNotEmpty)
+        .toList();
+
+    if (allImageUrls.isEmpty && imageUrl != null && imageUrl.isNotEmpty) {
+      allImageUrls.add(imageUrl);
+    }
+
+    // Determine top right chip label (FRONT, BACK, VIEW, PDF, etc.)
+    final String chipLabel;
+    if (isPdf) {
+      chipLabel = 'PDF';
+    } else if (currentItem?.side != null && currentItem!.side!.isNotEmpty) {
+      final s = currentItem.side!.toUpperCase();
+      chipLabel = s == 'SINGLE' ? 'VIEW' : s;
+    } else if (images.length > 1) {
+      chipLabel = _selectedImageIndex == 0 ? 'FRONT' : 'BACK';
+    } else {
+      chipLabel = 'VIEW';
+    }
+
+    const double cardRadius = 18.0;
+
+    return GestureDetector(
+      onTap: () {
+        // Don't open photo gallery for PDFs
+        if (!isPdf && allImageUrls.isNotEmpty) {
+          final galleryUrls = <String>[];
+          int adjustedIndex = 0;
+          for (int i = 0; i < images.length; i++) {
+            if (!_isPdfItem(images[i]) &&
+                images[i].url != null &&
+                images[i].url!.isNotEmpty) {
+              if (i == _selectedImageIndex) adjustedIndex = galleryUrls.length;
+              galleryUrls.add(images[i].url!);
+            }
+          }
+          if (galleryUrls.isNotEmpty) {
+            Get.to(
+              () => PhotoGalleryScreen(
+                imagePaths: galleryUrls,
+                initialIndex: adjustedIndex,
+              ),
+            );
+          }
+        }
+      },
+      child: Container(
+        width: double.infinity,
+        height: 190,
+        decoration: BoxDecoration(
+          color: AppColors.canvas,
+          borderRadius: BorderRadius.circular(cardRadius),
+          border: Border.all(color: AppColors.line, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(cardRadius - 1.5),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // PDF Placeholder
+              if (isPdf)
+                Container(
+                  color: AppColors.canvas,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFEBEE),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.picture_as_pdf_rounded,
+                            size: 32,
+                            color: Color(0xFFE53935),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        currentItem?.name ?? 'PDF Document',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'PDF document uploaded',
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              // Document Image (Cached)
+              else if (imageUrl != null && imageUrl.isNotEmpty)
+                CachedNetworkImage(
+                  imageUrl: imageUrl,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  progressIndicatorBuilder: (context, url, downloadProgress) {
+                    return Container(
+                      color: AppColors.canvas,
+                      alignment: Alignment.center,
+                      child: CircularProgressIndicator(
+                        value: downloadProgress.progress,
+                        color: AppColors.navy,
+                      ),
+                    );
+                  },
+                  errorWidget: (context, url, error) {
+                    return Container(
+                      color: AppColors.canvas,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.broken_image_rounded,
+                              size: 40,
+                              color: AppColors.muted,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Unable to load document image',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                )
+              else
+                Container(
+                  color: AppColors.canvas,
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.description_outlined,
+                        size: 44,
+                        color: AppColors.muted,
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'No document preview available',
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Top Right Corner Label Chip
+              if (imageUrl != null && imageUrl.isNotEmpty)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isPdf
+                              ? Icons.picture_as_pdf_rounded
+                              : Icons.fullscreen_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          chipLabel,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Dynamic document details card directly rendered from model
+  Widget _buildDetailsCard(DocumentDetailModel detail) {
+    final number = detail.number;
+    final status = detail.status ?? 'Uploaded';
+    final createdAt = _formatDate(detail.createdAt);
+    final updatedAt = _formatDate(detail.updatedAt);
+
+    // Pick badge color based on status
+    final lowerStatus = status.toLowerCase();
+    final Color statusBg;
+    final Color statusTextColor;
+    if (lowerStatus == 'accepted' || lowerStatus == 'verified') {
+      statusBg = AppColors.successGreenBg;
+      statusTextColor = AppColors.successGreen;
+    } else if (lowerStatus == 'rejected') {
+      statusBg = const Color(0xFFFEE2E2);
+      statusTextColor = const Color(0xFFDC2626);
+    } else {
+      statusBg = const Color(0xFFFEF3C7);
+      statusTextColor = const Color(0xFFD97706);
+    }
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -701,54 +583,133 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: Status
+          Text(
+            'Document Information',
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Document Number Row
+          if (number != null && number.isNotEmpty) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Document Number',
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _isNumberHidden ? _maskNumber(number) : number,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () =>
+                            setState(() => _isNumberHidden = !_isNumberHidden),
+                        child: Icon(
+                          _isNumberHidden
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 18,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: number));
+                          Get.snackbar(
+                            'Copied',
+                            'Document number copied to clipboard',
+                            snackPosition: SnackPosition.TOP,
+                            backgroundColor: AppColors.navy,
+                            colorText: Colors.white,
+                            duration: const Duration(seconds: 2),
+                            margin: const EdgeInsets.all(16),
+                            borderRadius: 12,
+                          );
+                        },
+                        child: const Icon(
+                          Icons.copy_rounded,
+                          size: 16,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.canvas),
+            const SizedBox(height: 12),
+          ],
+
+          // Status Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Status',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              Text(
-                doc.status,
-                style: const TextStyle(
-                  color: AppColors.warningAmber,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
                 ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.canvas),
-          const SizedBox(height: 12),
-
-          // Row 2: Uploaded
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Uploaded',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-              ),
-              Text(
-                doc.uploadedDate,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                child: Text(
+                  status.capitalizeFirst ?? status,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: statusTextColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -758,34 +719,69 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
           const Divider(height: 1, color: AppColors.canvas),
           const SizedBox(height: 12),
 
-          // Row 3: Used in
+          // Uploaded Date Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Used in',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+              Text(
+                'Uploaded Date',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Text(
-                doc.usedIn,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                createdAt,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
+
+          if (updatedAt != '—' && updatedAt != createdAt) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.canvas),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Last Updated',
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  updatedAt,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
-  /// Bottom Actions: Download, Share, Replace
+  /// Bottom Actions: Download & Share
   Widget _buildBottomActionButtons(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
@@ -798,28 +794,20 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.file_download_outlined,
-                label: 'Download',
-                onTap: _handleDownload,
+                label: _isDownloading ? 'Saving...' : 'Download',
+                isLoading: _isDownloading,
+                onTap: _isDownloading ? () {} : _handleDownload,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
 
             // Share Button
             Expanded(
               child: _buildActionButton(
                 icon: Icons.share_outlined,
-                label: 'Share',
-                onTap: _handleShare,
-              ),
-            ),
-            const SizedBox(width: 10),
-
-            // Replace Button
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.upload_file_outlined,
-                label: 'Replace',
-                onTap: () => _handleReplace(context),
+                label: _isSharing ? 'Sharing...' : 'Share',
+                isLoading: _isSharing,
+                onTap: _isSharing ? () {} : _handleShare,
               ),
             ),
           ],
@@ -833,11 +821,12 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    bool isLoading = false,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 56,
+        height: 54,
         decoration: BoxDecoration(
           color: AppColors.navy,
           borderRadius: BorderRadius.circular(14),
@@ -852,18 +841,26 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 20,
-              color: AppColors.amber,
-            ),
+            if (isLoading)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.amber,
+                ),
+              )
+            else
+              Icon(icon, size: 20, color: AppColors.amber),
             const SizedBox(height: 3),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -872,58 +869,19 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
     );
   }
 
-  void _handleDownload() {
-    Get.snackbar(
-      'Download started',
-      'Downloading ${doc.title} PDF to your device...',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: AppColors.navy,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
-  }
+  Future<void> _handleDownload() async {
+    final title = documentDetail.title ?? docType.toUpperCase();
+    final images = documentDetail.imageUrls;
+    DocumentDetailImageItem? currentItem;
+    if (images.isNotEmpty && _selectedImageIndex < images.length) {
+      currentItem = images[_selectedImageIndex];
+    }
+    final currentUrl = currentItem?.url;
 
-  void _handleShare() {
-    Get.snackbar(
-      'Share document',
-      'Preparing secure share link for ${doc.title}...',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: AppColors.navy,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
-  }
-
-  Future<void> _handleReplace(BuildContext context) async {
-    final file = await ImagePickerBottomSheet.show(
-      context: context,
-      title: 'Replace document',
-      subtitle:
-          'Upload a clear ${_selectedSideIndex == 0 ? "front" : "back"} copy of ${doc.title}',
-    );
-    if (file != null) {
-      final bytes = await file.readAsBytes();
-      final isFront = _selectedSideIndex == 0;
-
-      setState(() {
-        doc = doc.copyWith(
-          frontImageBytes: isFront ? bytes : doc.frontImageBytes,
-          backImageBytes: !isFront ? bytes : doc.backImageBytes,
-        );
-      });
-
-      if (Get.isRegistered<DocumentWalletController>()) {
-        Get.find<DocumentWalletController>()
-            .updateDocumentImage(doc.id, bytes, isFront: isFront);
-      }
-
+    if (currentUrl == null || currentUrl.isEmpty) {
       Get.snackbar(
-        'Document updated',
-        '${isFront ? "Front" : "Back"} image for ${doc.title} has been updated.',
+        'Unavailable',
+        'No downloadable file found for $title.',
         snackPosition: SnackPosition.TOP,
         backgroundColor: AppColors.navy,
         colorText: Colors.white,
@@ -931,6 +889,201 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
         margin: const EdgeInsets.all(16),
         borderRadius: 12,
       );
+      return;
+    }
+
+    setState(() => _isDownloading = true);
+
+    try {
+      final response = await http.get(Uri.parse(currentUrl));
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        throw Exception('Server returned ${response.statusCode}');
+      }
+
+      final contentType = response.headers['content-type']?.toLowerCase() ?? '';
+      final isPdf =
+          _isPdfItem(currentItem) || contentType.contains('application/pdf');
+
+      String ext;
+      if (isPdf) {
+        ext = 'pdf';
+      } else if (currentItem?.extension != null &&
+          currentItem!.extension!.isNotEmpty) {
+        ext = currentItem.extension!.toLowerCase().replaceAll('.', '');
+      } else if (contentType.contains('png')) {
+        ext = 'png';
+      } else if (contentType.contains('webp')) {
+        ext = 'webp';
+      } else {
+        ext = 'jpg';
+      }
+
+      final safeDocType = docType.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final sidePart = (currentItem?.side ?? 'doc').replaceAll(
+        RegExp(r'[^a-zA-Z0-9_-]'),
+        '_',
+      );
+      final fileName =
+          '${safeDocType}_${sidePart}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+      File? savedFile;
+      if (Platform.isAndroid) {
+        try {
+          final downloadDir = Directory('/storage/emulated/0/Download');
+          if (await downloadDir.exists()) {
+            final candidate = File('${downloadDir.path}/$fileName');
+            await candidate.writeAsBytes(response.bodyBytes, flush: true);
+            savedFile = candidate;
+          }
+        } catch (_) {
+          // Fallback to app documents directory if public Download is restricted
+        }
+      }
+
+      if (savedFile == null) {
+        final appDir = await getApplicationDocumentsDirectory();
+        savedFile = File('${appDir.path}/$fileName');
+        await savedFile.writeAsBytes(response.bodyBytes, flush: true);
+      }
+
+      if (!mounted) return;
+
+      if (isPdf) {
+        final openResult = await OpenFilex.open(
+          savedFile.path,
+          type: 'application/pdf',
+        );
+        if (openResult.type != ResultType.done) {
+          Get.snackbar(
+            'PDF Downloaded',
+            'Saved to ${savedFile.path}. Could not auto-open (${openResult.message}).',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: AppColors.navy,
+            colorText: Colors.white,
+            duration: const Duration(seconds: 3),
+            margin: const EdgeInsets.all(16),
+            borderRadius: 12,
+          );
+        }
+      } else {
+        Get.snackbar(
+          'Image Downloaded',
+          '$title saved to ${savedFile.path}',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      Get.snackbar(
+        'Download Failed',
+        'Unable to download $title: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isDownloading = false);
+      }
+    }
+  }
+
+  Future<void> _handleShare() async {
+    final title = documentDetail.title ?? docType.toUpperCase();
+    final images = documentDetail.imageUrls;
+    DocumentDetailImageItem? currentItem;
+    if (images.isNotEmpty && _selectedImageIndex < images.length) {
+      currentItem = images[_selectedImageIndex];
+    }
+    final currentUrl = currentItem?.url;
+
+    if (currentUrl == null || currentUrl.isEmpty) {
+      Get.snackbar(
+        'Unavailable',
+        'No file available to share for $title.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.navy,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 2),
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+      return;
+    }
+
+    setState(() => _isSharing = true);
+
+    final box = context.findRenderObject() as RenderBox?;
+    final shareOrigin = box != null
+        ? box.localToGlobal(Offset.zero) & box.size
+        : const Rect.fromLTWH(0, 0, 100, 100);
+
+    try {
+      final response = await http.get(Uri.parse(currentUrl));
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        throw Exception('Server returned ${response.statusCode}');
+      }
+
+      final contentType = response.headers['content-type']?.toLowerCase() ?? '';
+      final isPdf =
+          _isPdfItem(currentItem) || contentType.contains('application/pdf');
+
+      String ext;
+      if (isPdf) {
+        ext = 'pdf';
+      } else if (currentItem?.extension != null &&
+          currentItem!.extension!.isNotEmpty) {
+        ext = currentItem.extension!.toLowerCase().replaceAll('.', '');
+      } else if (contentType.contains('png')) {
+        ext = 'png';
+      } else if (contentType.contains('webp')) {
+        ext = 'webp';
+      } else {
+        ext = 'jpg';
+      }
+
+      final safeDocType = docType.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final sidePart = (currentItem?.side ?? 'doc').replaceAll(
+        RegExp(r'[^a-zA-Z0-9_-]'),
+        '_',
+      );
+      final tempDir = await getTemporaryDirectory();
+      final tempFile = File('${tempDir.path}/${safeDocType}_$sidePart.$ext');
+      await tempFile.writeAsBytes(response.bodyBytes, flush: true);
+
+      if (!mounted) return;
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(tempFile.path)],
+          text: title,
+          sharePositionOrigin: shareOrigin,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Get.snackbar(
+        'Share Failed',
+        'Unable to share $title: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSharing = false);
+      }
     }
   }
 }

@@ -10,11 +10,7 @@ class RegistrationStep {
     this.isCompleted = false,
   });
 
-  RegistrationStep copyWith({
-    int? index,
-    String? title,
-    bool? isCompleted,
-  }) {
+  RegistrationStep copyWith({int? index, String? title, bool? isCompleted}) {
     return RegistrationStep(
       index: index ?? this.index,
       title: title ?? this.title,

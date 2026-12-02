@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import 'aadhaar_kyc_controller.dart';
 import 'pan_kyc_controller.dart';
 
@@ -7,6 +8,7 @@ enum KycSubStep {
   // Step 1: Aadhaar
   aadhaarInput,
   aadhaarOtp,
+  aadhaarUpload,
   aadhaarNotLinked,
   aadhaarReview,
 
@@ -50,6 +52,7 @@ class KycFlowController extends GetxController {
     switch (currentSubStep.value) {
       case KycSubStep.aadhaarInput:
       case KycSubStep.aadhaarOtp:
+      case KycSubStep.aadhaarUpload:
       case KycSubStep.aadhaarNotLinked:
       case KycSubStep.aadhaarReview:
         return 1;

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/kyc_flow_controller.dart';
 import '../widgets/kyc_stepper.dart';
 
 import 'aadhaar_verification_screen.dart';
 import 'aadhaar_otp_screen.dart';
+import 'upload_aadhaar_screen.dart';
 import 'aadhaar_not_linked_screen.dart';
 import 'review_aadhaar_details_screen.dart';
 import 'enter_pan_screen.dart';
@@ -21,10 +23,7 @@ import 'credit_check_screen.dart';
 class KycFlowScreen extends StatelessWidget {
   final KycSubStep initialStep;
 
-  const KycFlowScreen({
-    super.key,
-    this.initialStep = KycSubStep.aadhaarInput,
-  });
+  const KycFlowScreen({super.key, this.initialStep = KycSubStep.aadhaarInput});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +49,8 @@ class KycFlowScreen extends StatelessWidget {
             children: [
               // 1. TOP HEADER SECTION (Back, Title, Help, Stepper) - Hidden on KYC success screen
               Obx(() {
-                if (controller.currentSubStep.value == KycSubStep.nextStepPlaceholder) {
+                if (controller.currentSubStep.value ==
+                    KycSubStep.nextStepPlaceholder) {
                   return const SizedBox.shrink();
                 }
                 return Column(
@@ -75,6 +75,8 @@ class KycFlowScreen extends StatelessWidget {
                       return const AadhaarVerificationBody();
                     case KycSubStep.aadhaarOtp:
                       return const AadhaarOtpBody();
+                    case KycSubStep.aadhaarUpload:
+                      return const UploadAadhaarBody();
                     case KycSubStep.aadhaarNotLinked:
                       return const AadhaarNotLinkedBody();
                     case KycSubStep.aadhaarReview:

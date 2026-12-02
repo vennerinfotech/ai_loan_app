@@ -1,6 +1,17 @@
-import 'dart:math' as math;
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../models/employment_type_model.dart';
+import '../models/emi_calculation_model.dart';
+import '../models/loan_types_model.dart';
+import '../models/store_loan_amount_model.dart';
+import '../models/lead_store_model.dart';
+import '../screens/loan_flow/applicant_details_screen.dart';
+import '../screens/main_nav_screen.dart';
+import '../services/api_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/image_picker_bottom_sheet.dart';
 
@@ -45,15 +56,19 @@ class LoanDocItem {
     String fileSize = '',
     bool isUploading = false,
     double uploadProgress = 0.0,
-  })  : isAdded = isAdded.obs,
-        fileName = fileName.obs,
-        fileSize = fileSize.obs,
-        isUploading = isUploading.obs,
-        uploadProgress = uploadProgress.obs;
+  }) : isAdded = isAdded.obs,
+       fileName = fileName.obs,
+       fileSize = fileSize.obs,
+       isUploading = isUploading.obs,
+       uploadProgress = uploadProgress.obs;
 }
 
 /// GetX controller managing the 4-step Apply Loan Flow
 class ApplyLoanController extends GetxController {
+  /// Form key and autovalidate trigger for Upload Documents / Salaried Business Proof form
+  final GlobalKey<FormState> uploadDocsFormKey = GlobalKey<FormState>();
+  final RxBool autoValidateUploadDocs = false.obs;
+
   // Step Coordination (Sticky Header Flow matching Aadhaar verification flow)
   final currentStep = 1.obs; // 1 = Type, 2 = Plan, 3 = Work, 4 = Docs
   final List<int> stepHistory = [1];
@@ -62,6 +77,11 @@ class ApplyLoanController extends GetxController {
     if (currentStep.value != step) {
       stepHistory.add(step);
       currentStep.value = step;
+      if (step == 3) {
+        if (apiEmploymentTypes.isEmpty) {
+          fetchEmploymentTypes();
+        }
+      }
     }
   }
 
@@ -70,7 +90,7 @@ class ApplyLoanController extends GetxController {
       stepHistory.removeLast();
       currentStep.value = stepHistory.last;
     } else {
-      Get.back();
+      Get.offAll(() => const MainNavScreen());
     }
   }
 
@@ -80,9 +100,86 @@ class ApplyLoanController extends GetxController {
     stepHistory.add(1);
   }
 
-  // Step 1: Loan Type
-  final selectedLoanType = 'Home loan'.obs;
+  @override
+  void onInit() {
+    super.onInit();
+    // Only call GET /loan/types on Step 1 as requested
+    fetchLoanTypes();
+  }
+
+  @override
+  void onClose() {
+    _emiDebounceTimer?.cancel();
+    super.onClose();
+  }
+
+  // Step 1: Loan Type (GET /loan/types)
+  // By default, no option is selected
+  final selectedLoanType = ''.obs;
   final isOtherLoansExpanded = false.obs;
+  final isLoadingLoanTypes = false.obs;
+
+  /// Holds the data payload from GET /loan/types (storing only data, not status/messages)
+  final loanTypesData = Rxn<LoanTypesData>();
+
+  /// Primary 6 loan types from API if available
+  List<LoanTypeItem> get apiPrimaryLoanTypes {
+    if (loanTypesData.value != null &&
+        loanTypesData.value!.loanTypes.isNotEmpty) {
+      final all = loanTypesData.value!.loanTypes;
+      return all.length > 6 ? all.sublist(0, 6) : all;
+    }
+    return [];
+  }
+
+  /// Remaining loan types shown under "Other loans" section
+  List<LoanTypeItem> get apiOtherLoanTypes {
+    if (loanTypesData.value != null &&
+        loanTypesData.value!.loanTypes.length > 6) {
+      return loanTypesData.value!.loanTypes.sublist(6);
+    }
+    return [];
+  }
+
+  Future<void> fetchLoanTypes() async {
+    isLoadingLoanTypes.value = true;
+    try {
+      final res = await ApiService.getLoanTypes();
+      if (res['success'] == true && res['data'] != null && res['data'] is Map) {
+        final model = LoanTypesData.fromJson(
+          Map<String, dynamic>.from(res['data']),
+        );
+        loanTypesData.value = model;
+
+        if (model.amountLimits?.min != null) {
+          minLoanAmount.value = model.amountLimits!.min!.toDouble();
+        }
+        if (model.amountLimits?.max != null) {
+          maxLoanAmount.value = model.amountLimits!.max!.toDouble();
+        }
+        if (model.tenureLimits?.min != null) {
+          minTenureMonths.value = model.tenureLimits!.min!.toDouble();
+        }
+        if (model.tenureLimits?.max != null) {
+          maxTenureMonths.value = model.tenureLimits!.max!.toDouble();
+        }
+        if (model.tenureLimits?.defaultTenure != null) {
+          tenureMonths.value = model.tenureLimits!.defaultTenure!.toDouble();
+          if (selectedTenureYears.value == 0) {
+            selectedTenureYears.value =
+                (model.tenureLimits!.defaultTenure! ~/ 12);
+          }
+        }
+        if (model.amountPresets.isNotEmpty && loanAmount.value == 0) {
+          loanAmount.value = model.amountPresets.first.toDouble();
+        }
+      }
+    } catch (e) {
+      debugPrint('Exception in fetchLoanTypes: $e');
+    } finally {
+      isLoadingLoanTypes.value = false;
+    }
+  }
 
   final loanTypes = const [
     LoanTypeOption(
@@ -148,71 +245,104 @@ class ApplyLoanController extends GetxController {
     selectedLoanType.value = type;
   }
 
-  IconData getIconForLoanType(String title) {
-    switch (title.toLowerCase()) {
+  IconData getIconForLoanType(String titleOrIcon) {
+    final lower = titleOrIcon.toLowerCase().trim();
+    switch (lower) {
+      case 'home':
       case 'home loan':
         return Icons.home_rounded;
+      case 'building-columns':
+      case 'property':
       case 'mortgage loan':
         return Icons.account_balance_rounded;
+      case 'business-time':
+      case 'business':
       case 'business loan':
         return Icons.work_outline_rounded;
+      case 'user':
+      case 'personal':
       case 'personal loan':
         return Icons.person_outline_rounded;
+      case 'car':
+      case 'vehicle loan':
       case 'car loan':
         return Icons.directions_car_rounded;
+      case 'credit-card':
+      case 'card':
       case 'cc / od loan':
       case 'cc- od loan':
+      case 'cc- od':
+      case 'cc / od':
         return Icons.credit_card_rounded;
+      case 'graduation-cap':
+      case 'education':
       case 'education loan':
         return Icons.school_rounded;
+      case 'cogs':
+      case 'machinery':
       case 'machinery loan':
         return Icons.precision_manufacturing_rounded;
+      case 'arrow-up-right-dots':
+      case 'bt_topup':
       case 'bt + top-up loan':
       case 'bt+top-up loan':
         return Icons.trending_up_rounded;
+      case 'seedling':
+      case 'agri':
       case 'agri loan':
         return Icons.eco_rounded;
+      case 'pen-nib':
+      case 'other loan':
+        return Icons.edit_note_rounded;
       default:
         return Icons.monetization_on_rounded;
     }
   }
 
-  // Step 2: Loan Amount and Tenure
-  final loanAmount = 450000.0.obs;
-  final selectedTenureYears = 15.obs;
-  final annualInterestRate = 9.5.obs;
+  // Step 2: Loan Amount and Dynamic EMI (POST /emi-calculate & GET /dashboard)
+  final loanAmount = 0.0.obs;
+  final minLoanAmount = 0.0.obs;
+  final maxLoanAmount = 0.0.obs;
+  final stepLoanAmount = 0.0.obs;
+  final minTenureMonths = 6.0.obs;
+  final maxTenureMonths = 360.0.obs;
+  final tenureMonths = 240.0.obs;
+  final selectedTenureYears = 0.obs;
+  final annualInterestRate = 0.0.obs;
+  final apiInterestRate = 0.0.obs;
+  final monthlyEmi = 0.obs;
+  final totalInterest = 0.obs;
+  final totalPayable = 0.obs;
+  final isCalculatingEmi = false.obs;
+  final isEmiLoaded = false.obs;
+  final emiCalculationData = Rxn<EmiCalculationData>();
+  final principalPercent = 86.7.obs;
+  final interestPercent = 13.3.obs;
+  Timer? _emiDebounceTimer;
 
   final tenureOptions = const [5, 10, 15, 20];
-  final quickAmountPresets = const [100000.0, 300000.0, 450000.0, 1000000.0, 2500000.0];
+  final quickAmountPresets = const [
+    100000.0,
+    300000.0,
+    450000.0,
+    1000000.0,
+    2500000.0,
+  ];
 
   void setLoanAmount(double amount) {
-    loanAmount.value = amount.clamp(50000.0, 5000000.0);
+    loanAmount.value = amount;
   }
 
   void setTenureYears(int years) {
     selectedTenureYears.value = years;
+    tenureMonths.value = (years * 12).toDouble();
   }
 
-  /// Accurate Indian EMI calculation: P * r * (1+r)^n / ((1+r)^n - 1)
-  int get estimatedMonthlyEmi {
-    final p = loanAmount.value;
-    final r = (annualInterestRate.value / 12) / 100;
-    final n = selectedTenureYears.value * 12;
+  /// Monthly EMI
+  int get estimatedMonthlyEmi => monthlyEmi.value;
 
-    if (r == 0) return (p / n).round();
-    final factor = math.pow(1 + r, n).toDouble();
-    final emi = p * r * factor / (factor - 1);
-    return emi.round();
-  }
-
-  /// Total Interest Payable = (EMI * n) - P
-  int get totalInterestPayable {
-    final emi = estimatedMonthlyEmi;
-    final n = selectedTenureYears.value * 12;
-    final totalPayment = emi * n;
-    final interest = totalPayment - loanAmount.value.round();
-    return math.max(0, interest);
-  }
+  /// Total Interest Payable (strictly dynamic from API response, no static dummy math)
+  int get totalInterestPayable => totalInterest.value;
 
   /// Formatted currency string in Indian Numbering System (e.g. ₹4,50,000)
   String formatIndianCurrency(num amount) {
@@ -235,9 +365,71 @@ class ApplyLoanController extends GetxController {
     return '₹${buffer.toString()}';
   }
 
-  // Step 3: Employment Type
+  // Step 3: Employment Type (Dynamic API Integration)
   final selectedEmploymentType = 'Salaried'.obs;
+  final isLoadingEmploymentTypes = false.obs;
+  final isSelectingEmploymentType = false.obs;
 
+  final apiEmploymentTypes = <EmploymentTypeItem>[].obs;
+  final employmentTypesData = Rxn<EmploymentTypesData>();
+  final selectionData = Rxn<EmploymentTypeSelectionData>();
+  final storeLoanAmountData = Rxn<StoreLoanAmountData>();
+  final isVehicleLoan = false.obs;
+  final hasPropertyDocuments = false.obs;
+  final dynamicEmploymentDetailFields = <DetailFieldItem>[].obs;
+  final dynamicSalaryModes = <SalaryModeItem>[].obs;
+  final dynamicFormSections = <FormSectionItem>[].obs;
+  final dynamicDocuments = <LoanDocumentItem>[].obs;
+  final uploadedDocXFiles = <String, List<XFile>>{}.obs;
+  final isSubmittingLead = false.obs;
+  final leadStoreData = Rxn<LeadStoreData>();
+
+  // Selected salary mode (for salaried)
+  final selectedSalaryMode = ''.obs;
+
+  // Dynamic detail fields resolved directly from the API response for the selected employment type
+  EmploymentTypeItem? get currentSelectedEmploymentTypeItem {
+    final sel = selectedEmploymentType.value.toLowerCase().trim();
+    return apiEmploymentTypes.firstWhereOrNull(
+      (e) =>
+          (e.label ?? '').toLowerCase().trim() == sel ||
+          (e.key ?? '').toLowerCase().trim() == sel,
+    );
+  }
+
+  List<DetailFieldItem> get activeDetailFields {
+    return currentSelectedEmploymentTypeItem?.detailFields ?? [];
+  }
+
+  List<SalaryModeItem> get activeSalaryModes {
+    return currentSelectedEmploymentTypeItem?.salaryModes ?? [];
+  }
+
+  // Dynamic field controllers mapped strictly by field name from API
+  final detailFieldControllers = <String, TextEditingController>{};
+  final detailDropdownValues = <String, RxString>{};
+
+  TextEditingController getControllerForField(String name) {
+    if (!detailFieldControllers.containsKey(name)) {
+      detailFieldControllers[name] = TextEditingController();
+    }
+    return detailFieldControllers[name]!;
+  }
+
+  RxString getDropdownValueForField(String name, String defaultValue) {
+    if (!detailDropdownValues.containsKey(name)) {
+      detailDropdownValues[name] = defaultValue.obs;
+    }
+    return detailDropdownValues[name]!;
+  }
+
+  // Dynamic Document Upload states
+  final uploadedDocFileNames = <String, String>{}.obs; // doc.key -> fileName
+  final uploadedDocFileSizes = <String, String>{}.obs; // doc.key -> fileSize
+  final uploadingDocKeys = <String, bool>{}.obs; // doc.key -> isUploading
+  final selectedDocCheckboxes = <String, bool>{}.obs; // doc.key -> isChecked
+
+  // Fallback static list used only if API is loading
   final employmentTypes = const [
     EmploymentTypeOption(
       title: 'Salaried',
@@ -263,6 +455,353 @@ class ApplyLoanController extends GetxController {
 
   void selectEmploymentType(String type) {
     selectedEmploymentType.value = type;
+  }
+
+  /// Calls GET {{baseUrl}}/loan/employment-types
+  Future<void> fetchEmploymentTypes() async {
+    isLoadingEmploymentTypes.value = true;
+    try {
+      final res = await ApiService.getEmploymentTypes();
+      if (res['status_code'] == 200 || res['success'] == true) {
+        final model = EmploymentTypesResponseModel.fromJson(res);
+        if (model.data != null) {
+          employmentTypesData.value = model.data;
+          apiEmploymentTypes.assignAll(model.data!.employmentTypes);
+          if (apiEmploymentTypes.isNotEmpty) {
+            // Keep existing selection if valid or pick first
+            final exists = apiEmploymentTypes.any(
+              (e) =>
+                  (e.label ?? e.key ?? '').toLowerCase() ==
+                  selectedEmploymentType.value.toLowerCase(),
+            );
+            if (!exists) {
+              selectedEmploymentType.value =
+                  apiEmploymentTypes.first.label ?? 'Salaried';
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error in fetchEmploymentTypes: $e');
+    } finally {
+      isLoadingEmploymentTypes.value = false;
+    }
+  }
+
+  /// Calls POST {{baseUrl}}/loan/store-amount
+  Future<bool> submitEmploymentTypeSelection() async {
+    isSelectingEmploymentType.value = true;
+    try {
+      final res = await ApiService.storeLoanAmount(
+        amount: loanAmount.value.toInt(),
+        loanType: selectedLoanType.value,
+        employmentType: selectedEmploymentType.value,
+        tenureMonths: tenureMonths.value > 0
+            ? tenureMonths.value.toInt()
+            : (selectedTenureYears.value > 0
+                  ? selectedTenureYears.value * 12
+                  : 240),
+        businessEntity:
+            selectedEmploymentType.value.toLowerCase().contains('self')
+            ? getDropdownValueForField(
+                'business_entity',
+                'Proprietorship',
+              ).value
+            : '',
+      );
+
+      if (res['status_code'] == 200 || res['success'] == true) {
+        final model = StoreLoanAmountResponseModel.fromJson(res);
+        if (model.data != null) {
+          storeLoanAmountData.value = model.data;
+          if (model.data!.isVehicleLoan != null) {
+            isVehicleLoan.value = model.data!.isVehicleLoan!;
+          }
+          if (model.data!.hasPropertyDocuments != null) {
+            hasPropertyDocuments.value = model.data!.hasPropertyDocuments!;
+          }
+          if (model.data!.employmentDetailFields.isNotEmpty) {
+            dynamicEmploymentDetailFields.assignAll(
+              model.data!.employmentDetailFields,
+            );
+          }
+          if (model.data!.salaryModes.isNotEmpty) {
+            dynamicSalaryModes.assignAll(model.data!.salaryModes);
+          }
+          if (model.data!.formSections.isNotEmpty) {
+            dynamicFormSections.assignAll(model.data!.formSections);
+          }
+
+          dynamicDocuments.assignAll(model.data!.documents);
+
+          // Initialize checkboxes: default to checked for all documents
+          for (final doc in model.data!.documents) {
+            final key = doc.key ?? '';
+            if (key.isNotEmpty) {
+              selectedDocCheckboxes[key] = true;
+              if (doc.uploaded == true) {
+                uploadedDocFileNames[key] =
+                    '${doc.label ?? 'Document'} (Uploaded)';
+              }
+            }
+          }
+
+          // Advance to Step 4 (Upload Documents / Proof screen)
+          goToStep(4);
+          return true;
+        }
+      } else {
+        final msg = ApiService.getErrorMessage(res);
+        Get.snackbar(
+          'Notice',
+          msg,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+        );
+      }
+      return false;
+    } catch (e) {
+      debugPrint('Error in submitEmploymentTypeSelection: $e');
+      // Advance to step 4 even if network issue occurs
+      goToStep(4);
+      return false;
+    } finally {
+      isSelectingEmploymentType.value = false;
+    }
+  }
+
+  /// Upload dynamic document item
+  Future<void> pickAndUploadDynamicDoc(
+    LoanDocumentItem doc, {
+    BuildContext? context,
+  }) async {
+    final key = doc.key ?? '';
+    final file = await ImagePickerBottomSheet.show(
+      context: context,
+      title: 'Upload ${doc.label ?? 'Document'}',
+      subtitle: 'Take a clear photo or select from your gallery',
+    );
+
+    if (file == null) return;
+
+    final length = await file.length();
+    final sizeStr = length > 1024 * 1024
+        ? '${(length / (1024 * 1024)).toStringAsFixed(1)} MB'
+        : '${(length / 1024).toStringAsFixed(0)} KB';
+
+    uploadingDocKeys[key] = true;
+    await Future.delayed(const Duration(milliseconds: 300));
+    uploadingDocKeys[key] = false;
+
+    if (doc.allowMultiple == true) {
+      final list = List<XFile>.from(uploadedDocXFiles[key] ?? []);
+      list.add(file);
+      uploadedDocXFiles[key] = list;
+      uploadedDocFileNames[key] = '${list.length} file(s) attached';
+    } else {
+      uploadedDocXFiles[key] = [file];
+      uploadedDocFileNames[key] = file.name;
+    }
+
+    uploadedDocFileSizes[key] = sizeStr;
+    selectedDocCheckboxes[key] = true;
+
+    Get.snackbar(
+      'Document Uploaded',
+      '${doc.label ?? 'Document'} attached successfully.',
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: AppColors.navy,
+      colorText: Colors.white,
+      margin: const EdgeInsets.all(16),
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  /// Remove dynamic document
+  void removeDynamicDoc(LoanDocumentItem doc) {
+    final key = doc.key ?? '';
+    uploadedDocXFiles.remove(key);
+    uploadedDocFileNames.remove(key);
+    uploadedDocFileSizes.remove(key);
+    uploadingDocKeys.remove(key);
+  }
+
+  /// Collect all dynamic form fields into Map for POST /leads/store
+  Map<String, String> collectAllFormFields() {
+    final map = <String, String>{};
+
+    // 1. Employment detail fields
+    for (final field in activeDetailFields) {
+      final name = field.name ?? '';
+      if (name.isNotEmpty) {
+        final type = field.type?.toLowerCase() ?? 'text';
+        if (type == 'select') {
+          map[name] = getDropdownValueForField(
+            name,
+            field.options.isNotEmpty ? field.options.first : '',
+          ).value;
+        } else {
+          map[name] = getControllerForField(name).text.trim();
+        }
+      }
+    }
+
+    // 2. Selected salary mode required fields
+    final selectedModeKey = selectedSalaryMode.value.isNotEmpty
+        ? selectedSalaryMode.value
+        : (activeSalaryModes.isNotEmpty
+              ? (activeSalaryModes.first.key ?? '')
+              : '');
+    final currentMode = activeSalaryModes.firstWhereOrNull(
+      (m) => m.key == selectedModeKey,
+    );
+    if (currentMode != null) {
+      for (final req in currentMode.requires) {
+        map[req] = getControllerForField(req).text.trim();
+      }
+    }
+
+    // 3. Form sections (Reference Details)
+    for (final section in dynamicFormSections) {
+      for (final field in section.fields) {
+        final name = field.name ?? '';
+        if (name.isNotEmpty) {
+          final type = field.type?.toLowerCase() ?? 'text';
+          if (type == 'select') {
+            map[name] = getDropdownValueForField(
+              name,
+              field.options.isNotEmpty ? field.options.first : '',
+            ).value;
+          } else {
+            map[name] = getControllerForField(name).text.trim();
+          }
+        }
+      }
+    }
+
+    return map;
+  }
+
+  /// Form Validation before submitting to POST /leads/store
+  bool validateEmploymentAndDocuments() {
+    autoValidateUploadDocs.value = true;
+
+    // 1. Run FormState validation across all dynamic fields in UploadDocumentsScreen
+    if (uploadDocsFormKey.currentState != null) {
+      final isValid = uploadDocsFormKey.currentState!.validate();
+      if (!isValid) {
+        return false;
+      }
+    }
+
+    // 2. Fallback programmatic check for required fields without snackbars
+    for (final field in activeDetailFields) {
+      if (field.required == true) {
+        final name = field.name ?? '';
+        final type = field.type?.toLowerCase() ?? 'text';
+
+        if (type == 'select') {
+          final val = getDropdownValueForField(name, '').value.trim();
+          if (val.isEmpty) {
+            return false;
+          }
+        } else {
+          final val = getControllerForField(name).text.trim();
+          if (val.isEmpty) {
+            return false;
+          }
+          if (type == 'number') {
+            final numVal = num.tryParse(val);
+            if (numVal == null || numVal <= 0) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+
+    // 3. Validate salary mode required fields without snackbars
+    final selectedModeKey = selectedSalaryMode.value.isNotEmpty
+        ? selectedSalaryMode.value
+        : (activeSalaryModes.isNotEmpty
+              ? (activeSalaryModes.first.key ?? '')
+              : '');
+    final currentMode = activeSalaryModes.firstWhereOrNull(
+      (m) => m.key == selectedModeKey,
+    );
+    if (currentMode != null) {
+      for (final req in currentMode.requires) {
+        final val = getControllerForField(req).text.trim();
+        if (val.isEmpty) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  /// Calls POST {{baseUrl}}/leads/store on tap "Save & Continue"
+  Future<bool> submitLoanApplication() async {
+    if (!validateEmploymentAndDocuments()) {
+      return false;
+    }
+
+    isSubmittingLead.value = true;
+    try {
+      final res = await ApiService.submitLoanLead(
+        fields: collectAllFormFields(),
+        documents: dynamicDocuments,
+        uploadedFiles: uploadedDocXFiles,
+      );
+
+      if (res['status_code'] == 200 ||
+          res['status_code'] == 201 ||
+          res['success'] == true) {
+        final model = LeadStoreResponseModel.fromJson(res);
+        if (model.data != null) {
+          leadStoreData.value = model.data;
+        }
+        Get.snackbar(
+          'Application Submitted',
+          res['message']?.toString() ?? 'Application submitted successfully!',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.successGreen,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 2),
+        );
+        // Advance to Applicant Details screen
+        Get.to(() => const ApplicantDetailsScreen());
+        return true;
+      } else {
+        final msg = ApiService.getErrorMessage(res);
+        Get.snackbar(
+          'Notice',
+          msg,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+        );
+        return false;
+      }
+    } catch (e) {
+      debugPrint('Exception in submitLoanApplication: $e');
+      Get.snackbar(
+        'Notice',
+        'Failed to submit application. Please verify details.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.navy,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+      );
+      return false;
+    } finally {
+      isSubmittingLead.value = false;
+    }
   }
 
   // ========================================================
@@ -347,7 +886,10 @@ class ApplyLoanController extends GetxController {
 
   /// Opens ImagePickerBottomSheet to take photo or choose from gallery,
   /// then updates document name, size, and shows upload progress animation.
-  Future<void> pickAndUploadDocument(LoanDocItem doc, {BuildContext? context}) async {
+  Future<void> pickAndUploadDocument(
+    LoanDocItem doc, {
+    BuildContext? context,
+  }) async {
     final file = await ImagePickerBottomSheet.show(
       context: context,
       title: 'Upload ${doc.title}',
@@ -374,7 +916,7 @@ class ApplyLoanController extends GetxController {
     Get.snackbar(
       'Document Uploaded',
       '${doc.title} uploaded successfully.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: AppColors.navy,
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),

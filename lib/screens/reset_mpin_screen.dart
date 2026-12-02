@@ -8,11 +8,20 @@ import '../theme/theme.dart';
 /// Navigated to after successful OTP verification in the Forgot MPIN flow.
 /// Clean light theme with validation chips, numeric pad, and "Set MPIN" button.
 class ResetMpinScreen extends StatelessWidget {
-  const ResetMpinScreen({super.key});
+  final String? phoneNumber;
+  final String? otp;
+
+  const ResetMpinScreen({super.key, this.phoneNumber, this.otp});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ResetMpinController());
+    if (phoneNumber != null && phoneNumber!.isNotEmpty) {
+      controller.setPhoneNumber(phoneNumber!);
+    }
+    if (otp != null && otp!.isNotEmpty) {
+      controller.setOtp(otp!);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -79,25 +88,29 @@ class ResetMpinScreen extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // Title
-                    const Text(
+                    Text(
                       'Set New MPIN',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                        letterSpacing: -0.5,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                          height: 1.15,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
 
                     // Subtitle
-                    const Text(
-                      'A 4-digit PIN for quick, secure sign-ins.',
-                      style: TextStyle(
-                        color: AppColors.textDarkSecondary,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w400,
+                    Text(
+                      'A 6-digit PIN for quick, secure sign-ins.',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.textDarkSecondary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -136,6 +149,7 @@ class ResetMpinScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 children: [
+                  const SizedBox(height: 12),
                   _buildLightKeypad(controller),
                   const SizedBox(height: 16),
                   _buildSetMpinButton(controller),
@@ -179,22 +193,24 @@ class ResetMpinScreen extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const Spacer(),
-            // 4 Indicator dots (14px diameter)
+            // 6 Indicator dots (13px diameter)
             Row(
               mainAxisSize: MainAxisSize.min,
-              children: List.generate(4, (index) {
+              children: List.generate(6, (index) {
                 final isFilled = index < pin.length;
                 return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 5),
-                  width: 14,
-                  height: 14,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: 13,
+                  height: 13,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isFilled
@@ -220,7 +236,7 @@ class ResetMpinScreen extends StatelessWidget {
   Widget _buildValidationRules(ResetMpinController controller) {
     return Obx(() {
       final pin = controller.newMpin.value;
-      final hasLength = controller.has4Digits;
+      final hasLength = controller.has6Digits;
       final noSeq = controller.hasNoSequence && pin.length >= 2;
       final noRep = controller.hasNoRepeats && pin.length >= 2;
 
@@ -230,13 +246,13 @@ class ResetMpinScreen extends StatelessWidget {
           Row(
             children: [
               _buildRuleChip(
-                label: '4 digits',
+                label: '6 digits',
                 isValid: hasLength,
                 isCheckmark: true,
               ),
               const SizedBox(width: 8),
               _buildRuleChip(
-                label: 'No sequence (1234)',
+                label: 'No sequence (123456)',
                 isValid: noSeq,
                 isCheckmark: true,
               ),
@@ -244,7 +260,7 @@ class ResetMpinScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _buildRuleChip(
-            label: 'No repeats (1111)',
+            label: 'No repeats (111111)',
             isValid: noRep,
             isCheckmark: false,
           ),
@@ -275,12 +291,14 @@ class ResetMpinScreen extends StatelessWidget {
       ),
       child: Text(
         '$prefix$label',
-        style: TextStyle(
-          color: isValid
-              ? AppColors.primaryPurple
-              : AppColors.textDarkSecondary,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: isValid
+                ? AppColors.primaryPurple
+                : AppColors.textDarkSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -336,10 +354,12 @@ class ResetMpinScreen extends StatelessWidget {
                   )
                 : Text(
                     key,
-                    style: const TextStyle(
-                      color: AppColors.numPadKeyText,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.numPadKeyText,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
           ),
@@ -378,13 +398,15 @@ class ResetMpinScreen extends StatelessWidget {
                 )
               : Text(
                   'Set MPIN',
-                  style: TextStyle(
-                    color: enabled
-                        ? AppColors.primaryButtonText
-                        : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: enabled
+                          ? AppColors.primaryButtonText
+                          : AppColors.primaryButtonText.withValues(alpha: 0.7),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
         ),

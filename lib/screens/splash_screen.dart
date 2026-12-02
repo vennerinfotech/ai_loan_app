@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../controller/splash_controller.dart';
 import '../theme/theme.dart';
 
@@ -38,9 +40,7 @@ class SplashScreen extends StatelessWidget {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.splashGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.splashGradient),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: controller.navigateToOnboarding,
@@ -121,12 +121,14 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Text(
+          Text(
             'Your financial partner',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -207,22 +209,26 @@ class SplashScreen extends StatelessWidget {
           TextSpan(
             children: [
               const TextSpan(text: 'Finsphere'),
-              const TextSpan(
+              TextSpan(
                 text: '.',
-                style: TextStyle(
-                  color: AppColors.accentGold,
-                  fontWeight: FontWeight.w900,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.accentGold,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const TextSpan(text: 'AI'),
             ],
           ),
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: titleFontSize,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: titleFontSize,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.6,
+            ),
           ),
         ),
 
@@ -234,10 +240,12 @@ class SplashScreen extends StatelessWidget {
           child: Text(
             'Keep smiling — quick loans for every need.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: subtitleFontSize,
-              fontWeight: FontWeight.w400,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textSecondary2,
+                fontSize: subtitleFontSize,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ),
@@ -265,14 +273,16 @@ class SplashScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'SECURING YOUR SESSION',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.splashStatusText,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.8,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.splashStatusText,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.8,
+            ),
           ),
         ),
       ],

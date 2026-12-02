@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import '../../theme/app_colors.dart';
 import 'package:get/get.dart';
+
+import '../../theme/app_colors.dart';
 import '../../controller/apply_loan_controller.dart';
-import 'applicant_details_screen.dart';
+import '../../models/employment_type_model.dart';
+import '../../widgets/custom_dropdown.dart';
 import 'apply_loan_flow_screen.dart';
 
-/// Screen 4 of Apply Loan Flow: "Upload documents" (Step 4 of 4)
-/// Dynamically adapts to all 4 employment types:
-/// - Salaried: Circular progress ring, uploaded files with trash icon, uploading progress card, Employee ID upload, alert notice, "Save draft" + "Submit application →"
-/// - Self-employed / Business: Business proof header, horizontal progress bar, 9 proof items with "✓ Added" / "Upload" button, "Back" + "Save & continue →"
-/// - Freelancer: Freelancer proof header, horizontal progress bar, 6 proof items, "Back" + "Save & continue →"
-/// - Pensioner: Pensioner proof header, horizontal progress bar, 6 proof items, "Back" + "Save & continue →"
+/// Screen 4 of Apply Loan Flow: "Upload documents / Employment & Proof" (Step 4 of 4)
+/// 1. Section 1: Employment Details (Header outside container, dynamic input fields card inside)
+/// 2. Section 2: Required Document Proofs (Header outside, cards styled like demo UI with leading icon, title, subtitle & solid upload button)
+/// 3. Bottom: Save & Continue button
 class UploadDocumentsScreen extends StatelessWidget {
   const UploadDocumentsScreen({super.key});
 
@@ -30,411 +30,637 @@ class UploadDocumentsBody extends StatelessWidget {
 
     return Column(
       children: [
-        // Dynamic Scrollable Documents Content
+        // Dynamic Scrollable Content
         Expanded(
-          child: Obx(() {
-            final empType = controller.selectedEmploymentType.value.toLowerCase();
-            final isSalaried = empType.contains('salaried') && !empType.contains('self');
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Obx(() {
+              final empType = controller.selectedEmploymentType.value;
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header Section (Circular for Salaried, Icon + Title for others)
-                  if (isSalaried)
-                    _buildSalariedHeader(controller)
-                  else
-                    _buildOtherEmploymentHeader(controller),
-
-                  const SizedBox(height: 16),
-
-                  // Document List (Unified for all employment types with live progress & delete icon)
-                  _buildDocList(controller, controller.activeDocs, context),
-
-                  const SizedBox(height: 14),
-
-                  // Warning Alert Note (Displayed for Salaried as per reference design)
-                  if (isSalaried) ...[
-                    _buildAlertNotice(),
+              return Form(
+                key: controller.uploadDocsFormKey,
+                autovalidateMode: controller.autoValidateUploadDocs.value
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title matching flow (e.g. "Salaried Business Proof" or "Employment Proof")
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '$empType Business Proof',
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => controller.handleBack(),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppColors.muted,
+                            size: 22,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 14),
+
+                    // ==========================================
+                    // Section 1: Employment Details (Header outside container)
+                    // ==========================================
+                    _buildEmploymentDetailsSection(controller),
+
+                    // ==========================================
+                    // Section 2: Required Document Proofs (Header outside, cards matching demo UI)
+                    // ==========================================
+                    _buildRequiredDocumentProofsSection(controller, context),
+                    const SizedBox(height: 16),
                   ],
-                ],
-              ),
-            );
-          }),
+                ),
+              );
+            }),
+          ),
         ),
 
-        // Bottom Action Buttons
+        // Bottom CTA Buttons (Save & Continue)
         _buildBottomButtons(context, controller),
       ],
     );
   }
 
   // ==========================================
-  // Header Implementations
+  // Section 1: Employment Details (Header OUTSIDE container)
   // ==========================================
+  Widget _buildEmploymentDetailsSection(ApplyLoanController controller) {
+    final fields = controller.activeDetailFields;
+    final salaryModes = controller.activeSalaryModes;
 
-  /// Salaried Header with Circular Progress ring + Title + Subtitle
-  Widget _buildSalariedHeader(ApplyLoanController controller) {
-    return Obx(() {
-      final addedCount = controller.activeAddedCount;
-      final totalCount = controller.salariedDocs.length;
-      final progress = totalCount > 0 ? (addedCount / totalCount).clamp(0.0, 1.0) : 0.0;
-
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Circular Progress Indicator Ring with "2/4"
-          SizedBox(
-            width: 54,
-            height: 54,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 5.5,
-                    backgroundColor: AppColors.line,
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.indigo),
-                    strokeCap: StrokeCap.round,
-                  ),
-                ),
-                Text(
-                  '$addedCount/$totalCount',
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-
-          // Title & Subtitle
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Salaried documents',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'PDF, JPG or PNG · up to 5 MB each',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    });
-  }
-
-  /// Self-employed / Freelancer / Pensioner Header
-  Widget _buildOtherEmploymentHeader(ApplyLoanController controller) {
-    final type = controller.selectedEmploymentType.value.toLowerCase();
-    String title = 'Business proof';
-    String subtitle = 'Self-employed / business owner';
-    IconData icon = Icons.storefront_rounded;
-
-    if (type.contains('freelancer')) {
-      title = 'Freelancer proof';
-      subtitle = 'Project-based work for multiple clients';
-      icon = Icons.laptop_mac_rounded;
-    } else if (type.contains('pension')) {
-      title = 'Pensioner proof';
-      subtitle = 'Receiving retirement or pension benefits';
-      icon = Icons.north_rounded;
+    // If API returned no detail fields for this employment type, hide section
+    if (fields.isEmpty && salaryModes.isEmpty) {
+      return const SizedBox.shrink();
     }
 
-    return Obx(() {
-      final addedCount = controller.activeAddedCount;
-      final totalCount = controller.activeDocs.length;
-      final progress = totalCount > 0 ? addedCount / totalCount : 0.0;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Top Row: Navy icon container + Title & Subtitle
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.navy,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Center(
-                  child: Icon(
-                    icon,
-                    color: AppColors.amber,
-                    size: 24,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Horizontal Progress Bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              backgroundColor: AppColors.line,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.indigo),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Counts & File info row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$addedCount of $totalCount added',
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Text(
-                'PDF, JPG, PNG · max 5 MB',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-    });
-  }
-
-  // ==========================================
-  // Document Card Lists
-  // ==========================================
-
-  /// Unified Document Cards List for all employment types (Salaried, Self-employed, Freelancer, Pensioner)
-  /// Features:
-  /// - Pending state: Document icon, title, subtitle, and solid navy "Upload" button
-  /// - Uploading state: Royal purple border, live upload progress bar inside card with percentage & cancel '✕'
-  /// - Added state: Green checkmark icon, file name & size, and trash can delete icon to remove document
-  Widget _buildDocList(ApplyLoanController controller, List<LoanDocItem> docs, BuildContext context) {
     return Column(
-      children: docs.map((doc) {
-        return Obx(() {
-          final isAdded = doc.isAdded.value;
-          final isUploading = doc.isUploading.value;
-
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isUploading
-                    ? AppColors.indigo
-                    : AppColors.line,
-                width: isUploading ? 1.4 : 1.2,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header OUTSIDE container
+        Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: AppColors.indigoTint,
+                borderRadius: BorderRadius.circular(8),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+              child: const Center(
+                child: Icon(
+                  Icons.business_center_rounded,
+                  color: AppColors.navy,
+                  size: 16,
                 ),
-              ],
+              ),
             ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  child: Row(
-                    children: [
-                      // Leading Icon
-                      _buildDocLeadingIcon(doc),
-                      const SizedBox(width: 14),
-
-                      // Text: Title + Subtitle/filename/progress
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              doc.title,
-                              style: const TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            if (isUploading)
-                              const Text(
-                                'Uploading...',
-                                style: TextStyle(
-                                  color: AppColors.indigo,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              )
-                            else if (isAdded)
-                              Text(
-                                '${doc.fileName.value} · ${doc.fileSize.value}',
-                                style: const TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              )
-                            else
-                              Text(
-                                doc.subtitle.isNotEmpty
-                                    ? doc.subtitle
-                                    : 'Upload document',
-                                style: const TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-
-                      // Trailing Action: Trash icon if added, '✕' if uploading, 'Upload' button if pending
-                      if (isAdded)
-                        GestureDetector(
-                          onTap: () => controller.removeDocument(doc),
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
-                            child: Icon(
-                              Icons.delete_outline_rounded,
-                              color: AppColors.muted,
-                              size: 20,
-                            ),
-                          ),
-                        )
-                      else if (isUploading)
-                        GestureDetector(
-                          onTap: () => controller.removeDocument(doc),
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
-                            child: Icon(
-                              Icons.close_rounded,
-                              color: AppColors.muted,
-                              size: 20,
-                            ),
-                          ),
-                        )
-                      else
-                        GestureDetector(
-                          onTap: () => controller.pickAndUploadDocument(doc, context: context),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: AppColors.navy,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.upload_rounded,
-                                  color: Colors.white,
-                                  size: 14,
-                                ),
-                                SizedBox(width: 5),
-                                Text(
-                                  'Upload',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+            const SizedBox(width: 8),
+            Text(
+              'Employment Details',
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
                 ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
 
-                // Smooth linear progress bar widget inside the card during upload
-                if (isUploading)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: const LinearProgressIndicator(
-                        minHeight: 4,
-                        backgroundColor: AppColors.line,
-                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.indigo),
+        // Container holding all detail fields
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.line, width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Render ONLY the fields returned in detail_fields for the selected employment type
+              ...() {
+                int lastTextIdx = -1;
+                for (int i = 0; i < fields.length; i++) {
+                  final fType = fields[i].type?.toLowerCase() ?? 'text';
+                  if (!(fType == 'select' && fields[i].options.isNotEmpty)) {
+                    lastTextIdx = i;
+                  }
+                }
+
+                return fields.asMap().entries.map((entry) {
+                  final idx = entry.key;
+                  final field = entry.value;
+                  final name = field.name ?? '';
+                  final label = field.label ?? name;
+                  final isReq = field.required == true;
+                  final type = field.type?.toLowerCase() ?? 'text';
+
+                  if (type == 'select' && field.options.isNotEmpty) {
+                    final dropVal = controller.getDropdownValueForField(
+                      name,
+                      field.options.first,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Obx(
+                        () => CustomAppDropdown(
+                          label: label,
+                          isRequired: isReq,
+                          value: dropVal.value,
+                          items: field.options,
+                          validator: isReq
+                              ? (val) {
+                                  if (val == null || val.trim().isEmpty) {
+                                    return 'Please select $label';
+                                  }
+                                  return null;
+                                }
+                              : null,
+                          onChanged: (val) {
+                            dropVal.value = val;
+                          },
+                        ),
                       ),
+                    );
+                  }
+
+                  final textCtrl = controller.getControllerForField(name);
+                  final isNum = type == 'number';
+                  final isLastDetailText = idx == lastTextIdx;
+
+                  if (isLastDetailText && salaryModes.isNotEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Obx(() {
+                        final currentModeKey =
+                            controller.selectedSalaryMode.value.isNotEmpty
+                            ? controller.selectedSalaryMode.value
+                            : (salaryModes.first.key ?? '');
+                        final currentMode = salaryModes.firstWhereOrNull(
+                          (m) => m.key == currentModeKey,
+                        );
+                        final hasExtraFields =
+                            currentMode != null &&
+                            currentMode.requires.isNotEmpty;
+
+                        return _buildTextField(
+                          label: label,
+                          isRequired: isReq,
+                          hintText: 'Enter $label',
+                          controller: textCtrl,
+                          keyboardType: isNum
+                              ? TextInputType.number
+                              : TextInputType.text,
+                          textInputAction: hasExtraFields
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                        );
+                      }),
+                    );
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _buildTextField(
+                      label: label,
+                      isRequired: isReq,
+                      hintText: 'Enter $label',
+                      controller: textCtrl,
+                      keyboardType: isNum
+                          ? TextInputType.number
+                          : TextInputType.text,
+                      textInputAction: isLastDetailText
+                          ? TextInputAction.done
+                          : TextInputAction.next,
                     ),
-                  ),
+                  );
+                });
+              }(),
+
+              // Dynamic Salary Modes from API
+              if (salaryModes.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                _buildSalaryModesField(controller, salaryModes),
               ],
-            ),
-          );
-        });
-      }).toList(),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+      ],
     );
   }
 
-  Widget _buildDocLeadingIcon(LoanDocItem doc) {
-    final isAdded = doc.isAdded.value;
-    final isUploading = doc.isUploading.value;
+  Widget _buildSalaryModesField(
+    ApplyLoanController controller,
+    List<SalaryModeItem> salaryModes,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Salary Mode',
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDark,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Obx(() {
+          final currentMode = controller.selectedSalaryMode.value.isNotEmpty
+              ? controller.selectedSalaryMode.value
+              : (salaryModes.first.key ?? '');
 
-    if (isAdded) {
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: salaryModes.map((mode) {
+              final key = mode.key ?? '';
+              final label = mode.label ?? key;
+              final isSel = currentMode == key;
+
+              return GestureDetector(
+                onTap: () => controller.selectedSalaryMode.value = key,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSel ? AppColors.navy : AppColors.canvas,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isSel ? AppColors.navy : AppColors.line,
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: isSel ? Colors.white : AppColors.textDark,
+                        fontSize: 12.5,
+                        fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        }),
+
+        // If current selected salary mode requires extra fields (e.g. cash_salary_amount, bank_salary_amount)
+        Obx(() {
+          final currentModeKey = controller.selectedSalaryMode.value.isNotEmpty
+              ? controller.selectedSalaryMode.value
+              : (salaryModes.first.key ?? '');
+          final currentMode = salaryModes.firstWhereOrNull(
+            (m) => m.key == currentModeKey,
+          );
+          if (currentMode != null && currentMode.requires.isNotEmpty) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                ...currentMode.requires.asMap().entries.map((entry) {
+                  final idx = entry.key;
+                  final req = entry.value;
+                  final isLast = idx == currentMode.requires.length - 1;
+                  final label = req == 'cash_salary_amount'
+                      ? 'Cash Salary Amount'
+                      : (req == 'bank_salary_amount'
+                            ? 'Bank Salary Amount'
+                            : req.replaceAll('_', ' ').capitalizeFirst ?? req);
+                  final textCtrl = controller.getControllerForField(req);
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _buildTextField(
+                      label: label,
+                      isRequired: true,
+                      hintText: 'Enter $label',
+                      controller: textCtrl,
+                      keyboardType: TextInputType.number,
+                      textInputAction: isLast
+                          ? TextInputAction.done
+                          : TextInputAction.next,
+                    ),
+                  );
+                }),
+              ],
+            );
+          }
+          return const SizedBox.shrink();
+        }),
+      ],
+    );
+  }
+
+  // ==========================================
+  // Section 2: Required Document Proofs (Strictly from POST /loan/store-amount)
+  // ==========================================
+  Widget _buildRequiredDocumentProofsSection(
+    ApplyLoanController controller,
+    BuildContext context,
+  ) {
+    // Documents loaded dynamically directly from POST /loan/store-amount API without static filtering
+    final dynamicDocs = controller.dynamicDocuments;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header OUTSIDE container
+        Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: AppColors.indigoTint,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.description_rounded,
+                  color: AppColors.navy,
+                  size: 16,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Required Document Proofs',
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Only render documents from POST /loan/store-amount API
+        if (dynamicDocs.isNotEmpty)
+          ...dynamicDocs.map(
+            (doc) => _buildDemoStyleDynamicDocCard(controller, doc, context),
+          )
+        else
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Center(
+              child: Text(
+                'No additional document proofs required for this loan selection.',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Individual Document Card matching the demo UI:
+  /// Leading icon (40x40 squircle), title, subtitle/filename, and compact solid "Upload" button / delete icon
+  Widget _buildDemoStyleDynamicDocCard(
+    ApplyLoanController controller,
+    LoanDocumentItem doc,
+    BuildContext context,
+  ) {
+    final key = doc.key ?? '';
+    final label = doc.label ?? key;
+
+    return Obx(() {
+      final fileName = controller.uploadedDocFileNames[key];
+      final fileSize = controller.uploadedDocFileSizes[key];
+      final isUploaded =
+          doc.uploaded == true || (fileName != null && fileName.isNotEmpty);
+      final isUploading = controller.uploadingDocKeys[key] == true;
+
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isUploading
+                ? AppColors.indigo
+                : (isUploaded
+                      ? AppColors.indigo.withValues(alpha: 0.35)
+                      : AppColors.line),
+            width: isUploading ? 1.4 : 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(
+                children: [
+                  // Leading Icon (soft purple squircle, or green checkmark when uploaded)
+                  _buildDocLeadingIcon(label, isUploaded, isUploading),
+                  const SizedBox(width: 14),
+
+                  // Text: Title + Subtitle / File info / Uploading
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        if (isUploading)
+                          Text(
+                            'Uploading...',
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: AppColors.indigo,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          )
+                        else if (isUploaded)
+                          Text(
+                            fileName != null && fileName.isNotEmpty
+                                ? '$fileName${fileSize != null ? ' · $fileSize' : ''}'
+                                : 'Uploaded ✓',
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        else
+                          Text(
+                            doc.acceptedFormats.isNotEmpty
+                                ? '${doc.acceptedFormats.join(', ')} · max ${doc.maxSizeMb ?? 5} MB'
+                                : 'PDF, JPG or PNG · max ${doc.maxSizeMb ?? 5} MB',
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // Trailing Action: Solid "Upload" button or delete icon
+                  if (isUploaded)
+                    GestureDetector(
+                      onTap: () => controller.removeDynamicDoc(doc),
+                      child: Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: AppColors.canvas,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.line),
+                        ),
+                        child: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.muted,
+                          size: 19,
+                        ),
+                      ),
+                    )
+                  else if (isUploading)
+                    const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppColors.indigo,
+                      ),
+                    )
+                  else
+                    GestureDetector(
+                      onTap: () => controller.pickAndUploadDynamicDoc(
+                        doc,
+                        context: context,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.navy,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.upload_rounded,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                            SizedBox(width: 5),
+                            Text(
+                              'Upload',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Smooth linear progress bar widget inside the card during upload
+            if (isUploading)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: const LinearProgressIndicator(
+                    minHeight: 4,
+                    backgroundColor: AppColors.indigoTint,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.indigo),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+
+  /// 40x40 Leading Icon container for document cards
+  Widget _buildDocLeadingIcon(String label, bool isUploaded, bool isUploading) {
+    if (isUploaded) {
       return Container(
         width: 40,
         height: 40,
@@ -459,24 +685,30 @@ class UploadDocumentsBody extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: const Center(
-          child: Icon(
-            Icons.upload_rounded,
-            color: AppColors.indigo,
-            size: 20,
-          ),
+          child: Icon(Icons.upload_rounded, color: AppColors.indigo, size: 20),
         ),
       );
     } else {
       IconData icon = Icons.description_outlined;
-      final title = doc.title.toLowerCase();
-      if (title.contains('id')) {
+      final lower = label.toLowerCase();
+      if (lower.contains('id') || lower.contains('card')) {
         icon = Icons.badge_outlined;
-      } else if (title.contains('statement')) {
+      } else if (lower.contains('statement') || lower.contains('bank')) {
         icon = Icons.account_balance_outlined;
-      } else if (title.contains('licence') || title.contains('license') || title.contains('certificate')) {
-        icon = Icons.verified_outlined;
-      } else if (title.contains('invoice') || title.contains('slip') || title.contains('payment') || title.contains('order')) {
+      } else if (lower.contains('slip') || lower.contains('salary')) {
         icon = Icons.receipt_long_outlined;
+      } else if (lower.contains('tax') ||
+          lower.contains('itr') ||
+          lower.contains('form')) {
+        icon = Icons.request_quote_outlined;
+      } else if (lower.contains('gst') ||
+          lower.contains('licence') ||
+          lower.contains('license') ||
+          lower.contains('registration') ||
+          lower.contains('certificate') ||
+          lower.contains('udyam') ||
+          lower.contains('moa')) {
+        icon = Icons.verified_outlined;
       }
 
       return Container(
@@ -486,153 +718,195 @@ class UploadDocumentsBody extends StatelessWidget {
           color: AppColors.indigoTint,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Center(
-          child: Icon(
-            icon,
-            color: AppColors.indigo,
-            size: 20,
-          ),
-        ),
+        child: Center(child: Icon(icon, color: AppColors.indigo, size: 20)),
       );
     }
   }
 
-  /// Warning Alert Box: "Make sure all four corners are visible..."
-  Widget _buildAlertNotice() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.warningAmberBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.warningAmberBg, width: 1.0),
-      ),
-      child: const Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.error_outline_rounded,
-            color: AppColors.warningAmber,
-            size: 18,
+  // ==========================================
+  // Form Field Helper Widgets
+  // ==========================================
+  Widget _buildTextField({
+    required String label,
+    required String hintText,
+    required TextEditingController controller,
+    bool isRequired = false,
+    TextInputType keyboardType = TextInputType.text,
+    TextInputAction textInputAction = TextInputAction.next,
+    String? Function(String?)? validator,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (isRequired)
+              Text(
+                ' *',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.errorRed,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          validator:
+              validator ??
+              (val) {
+                final text = val?.trim() ?? '';
+                if (isRequired && text.isEmpty) {
+                  return 'Please enter $label';
+                }
+                if (keyboardType == TextInputType.number && text.isNotEmpty) {
+                  final numVal = num.tryParse(text);
+                  if (numVal == null || numVal <= 0) {
+                    return 'Please enter a valid amount';
+                  }
+                }
+                if (keyboardType == TextInputType.phone && text.isNotEmpty) {
+                  if (!RegExp(r'^[0-9]{10}$').hasMatch(text)) {
+                    return '$label must be 10 digits';
+                  }
+                }
+                return null;
+              },
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Make sure all four corners are visible and text is readable — blurry photos slow down approval.',
-              style: TextStyle(
-                color: AppColors.warningAmber,
-                fontSize: 12,
-                height: 1.35,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.line, width: 1.0),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.line, width: 1.0),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.indigo, width: 1.5),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: AppColors.errorRed,
+                width: 1.2,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: AppColors.errorRed,
+                width: 1.5,
+              ),
+            ),
+            errorStyle: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: AppColors.errorRed,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w500,
               ),
             ),
+            isDense: true,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // ==========================================
   // Bottom Action Buttons
   // ==========================================
-
-  Widget _buildBottomButtons(BuildContext context, ApplyLoanController controller) {
+  Widget _buildBottomButtons(
+    BuildContext context,
+    ApplyLoanController controller,
+  ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-      child: Obx(() {
-        final empType = controller.selectedEmploymentType.value.toLowerCase();
-        final isSalaried = empType.contains('salaried') && !empType.contains('self');
-
-        final leftLabel = isSalaried ? 'Save draft' : 'Back';
-        final rightLabel = isSalaried ? 'Submit application' : 'Save & continue';
-
-        return Row(
-          children: [
-            // Left Button: "Save draft" or "Back"
-            Expanded(
-              flex: 4,
-              child: SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (isSalaried) {
-                      Get.snackbar(
-                        'Draft Saved',
-                        'Your uploaded documents have been saved as draft.',
-                        snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: AppColors.navy,
-                        colorText: Colors.white,
-                        margin: const EdgeInsets.all(16),
-                        duration: const Duration(seconds: 2),
-                      );
-                    } else {
-                      controller.handleBack();
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.inputFill,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: AppColors.line, width: 1.2),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    leftLabel,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: Obx(
+          () => ElevatedButton(
+            onPressed: controller.isSubmittingLead.value
+                ? null
+                : () => controller.submitLoanApplication(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.navy,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
+              elevation: 0,
             ),
-            const SizedBox(width: 12),
-
-            // Right Button: "Submit application →" or "Save & continue →"
-            Expanded(
-              flex: 6,
-              child: SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Get.to(() => const ApplicantDetailsScreen());
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.navy,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+            child: controller.isSubmittingLead.value
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Colors.white,
                     ),
-                    elevation: 0,
-                  ),
-                  child: Row(
+                  )
+                : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        rightLabel,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
+                        'Save & Continue',
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(
+                      SizedBox(width: 8),
+                      Icon(
                         Icons.arrow_forward_rounded,
                         color: AppColors.amber,
-                        size: 16,
+                        size: 18,
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-          ],
-        );
-      }),
+          ),
+        ),
+      ),
     );
   }
-
-
 }

@@ -1,10 +1,14 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
 import '../controller/aadhaar_kyc_controller.dart';
 import '../controller/pan_kyc_controller.dart';
 import '../controller/kyc_flow_controller.dart';
+import '../services/api_service.dart';
+import '../services/session_manager.dart';
 import 'credit_check_screen.dart';
 import 'loan_flow/choose_loan_type_screen.dart';
 
@@ -17,36 +21,81 @@ class KycSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.lightBackground,
-      body: SafeArea(
-        child: KycSuccessBody(),
-      ),
+      body: SafeArea(child: KycSuccessBody()),
     );
   }
 }
 
 /// Body content of "KYC success" (used within step flow)
-class KycSuccessBody extends StatelessWidget {
+class KycSuccessBody extends StatefulWidget {
   const KycSuccessBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final aadhaarController = Get.isRegistered<AadhaarKycController>()
+  State<KycSuccessBody> createState() => _KycSuccessBodyState();
+}
+
+class _KycSuccessBodyState extends State<KycSuccessBody> {
+  late final AadhaarKycController _aadhaarController;
+  late final PanKycController _panController;
+
+  @override
+  void initState() {
+    super.initState();
+    _aadhaarController = Get.isRegistered<AadhaarKycController>()
         ? Get.find<AadhaarKycController>()
         : Get.put(AadhaarKycController());
 
-    final panController = Get.isRegistered<PanKycController>()
+    _panController = Get.isRegistered<PanKycController>()
         ? Get.find<PanKycController>()
         : Get.put(PanKycController());
 
-    // Masked PAN display: ABCDE••••F
-    String maskedPan = 'ABCDE••••F';
-    final pan = panController.panNumber.value.trim().toUpperCase();
-    if (pan.length == 10) {
-      maskedPan = '${pan.substring(0, 5)}••••${pan.substring(9)}';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadKycDetails();
+    });
+  }
+
+  Future<void> _loadKycDetails() async {
+    // 1. Get user ID directly from previous PAN upload or saved session
+    final userId =
+        _panController.uploadedPanData.value?.userId ??
+        int.tryParse(await SessionManager.getUserId());
+    if (userId == null) return;
+
+    // 2. Fetch applicant details for this user ID
+    final data = await ApiService.getApplicantDetailModel(userId: userId);
+    if (data == null) return;
+
+    // 3. Populate Name & Date of Birth
+    final name = (data.kyc?.aadhaar?.nameOnCard ?? data.applicant?.name ?? '')
+        .trim();
+    if (name.isNotEmpty) {
+      _aadhaarController.userName.value = name;
     }
 
+    final dob = (data.applicant?.dateOfBirth ?? '').trim();
+    if (dob.isNotEmpty) {
+      _aadhaarController.dob.value = dob;
+    }
+
+    // 4. Format and populate Aadhaar Number
+    final rawAadhaar =
+        (data.kyc?.aadhaar?.number ?? data.applicant?.aadhaarCardNumber ?? '')
+            .trim();
+    final digits = rawAadhaar.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 12) {
+      _aadhaarController.maskedAadhaarDisplay.value =
+          'XXXX XXXX ${digits.substring(8)}';
+    } else if (rawAadhaar.isNotEmpty) {
+      _aadhaarController.maskedAadhaarDisplay.value = rawAadhaar;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final aadhaarController = _aadhaarController;
+    final panController = _panController;
+
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Column(
         children: [
@@ -55,18 +104,29 @@ class KycSuccessBody extends StatelessWidget {
           const SizedBox(height: 16),
 
           // 2. Summary Details Card (Full name, DOB, Aadhaar, PAN)
-          _buildSummaryDetailsCard(
-            name: aadhaarController.userName.value.isNotEmpty
-                ? aadhaarController.userName.value
-                : 'Aarav Mehta',
-            dob: aadhaarController.dob.value.isNotEmpty
-                ? aadhaarController.dob.value
-                : '15 Aug 1993',
-            aadhaar: aadhaarController.maskedAadhaarDisplay.value.isNotEmpty
-                ? aadhaarController.maskedAadhaarDisplay.value
-                : 'XXXX XXXX 1234',
-            pan: maskedPan,
-          ),
+          Obx(() {
+            final rawName = aadhaarController.userName.value.trim();
+            final name = rawName.isNotEmpty ? rawName : 'N/A';
+
+            final rawDob = aadhaarController.dob.value.trim();
+            final dob = rawDob.isNotEmpty ? rawDob : 'N/A';
+
+            final rawAadhaar = aadhaarController.maskedAadhaarDisplay.value
+                .trim();
+            final aadhaar = rawAadhaar.isNotEmpty ? rawAadhaar : 'N/A';
+
+            final rawPan = panController.panNumber.value.trim().toUpperCase();
+            final pan = rawPan.length == 10
+                ? '${rawPan.substring(0, 5)}••••${rawPan.substring(9)}'
+                : (rawPan.isNotEmpty ? rawPan : 'N/A');
+
+            return _buildSummaryDetailsCard(
+              name: name,
+              dob: dob,
+              aadhaar: aadhaar,
+              pan: pan,
+            );
+          }),
           const SizedBox(height: 14),
 
           // 3. Privacy & Encryption Note
@@ -130,18 +190,22 @@ class KycSuccessBody extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -149,15 +213,19 @@ class KycSuccessBody extends StatelessWidget {
   }
 
   Widget _buildPanRow({required String pan}) {
+    final isVerified = pan != 'N/A';
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
+        Text(
           'PAN',
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         Row(
@@ -165,29 +233,35 @@ class KycSuccessBody extends StatelessWidget {
           children: [
             Text(
               pan,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppColors.successGreenBg,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: const Text(
-                'Verified',
-                style: TextStyle(
-                  color: AppColors.successGreen,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
                 ),
               ),
             ),
+            if (isVerified) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.successGreenBg,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'Verified',
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.successGreen,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ],
@@ -196,24 +270,22 @@ class KycSuccessBody extends StatelessWidget {
 
   /// Privacy & Encryption note with shield icon
   Widget _buildPrivacyNote() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.shield_outlined,
-            color: AppColors.primaryPurple,
-            size: 16,
-          ),
+          Icon(Icons.shield_outlined, color: AppColors.primaryPurple, size: 16),
           SizedBox(width: 8),
           Expanded(
             child: Text(
               'Your data is encrypted and used only for this loan application, as per RBI KYC norms.',
-              style: TextStyle(
-                color: AppColors.muted,
-                fontSize: 11,
-                height: 1.35,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  height: 1.35,
+                ),
               ),
             ),
           ),
@@ -232,7 +304,7 @@ class KycSuccessBody extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              Get.to(() => const ChooseLoanTypeScreen());
+              Get.offAll(() => const ChooseLoanTypeScreen());
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryButtonBackground,
@@ -241,15 +313,17 @@ class KycSuccessBody extends StatelessWidget {
               ),
               elevation: 0,
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   'Choose loan type',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 SizedBox(width: 8),
@@ -281,64 +355,19 @@ class KycSuccessBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.line, width: 1.2),
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.speed_rounded,
-                  color: AppColors.navy,
-                  size: 18,
-                ),
+                Icon(Icons.speed_rounded, color: AppColors.navy, size: 18),
                 SizedBox(width: 8),
                 Text(
                   'Check my credit score',
-                  style: TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // 3. Download Receipt Button
-        GestureDetector(
-          onTap: () {
-            Get.snackbar(
-              'Download Receipt',
-              'KYC acknowledgement receipt saved to downloads.',
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: AppColors.navy,
-              colorText: Colors.white,
-              margin: const EdgeInsets.all(16),
-              duration: const Duration(seconds: 2),
-            );
-          },
-          child: Container(
-            width: double.infinity,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.download_rounded,
-                  color: AppColors.muted,
-                  size: 16,
-                ),
-                SizedBox(width: 6),
-                Text(
-                  'Download receipt',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -355,7 +384,8 @@ class _AnimatedGoldenHeroCard extends StatefulWidget {
   const _AnimatedGoldenHeroCard();
 
   @override
-  State<_AnimatedGoldenHeroCard> createState() => _AnimatedGoldenHeroCardState();
+  State<_AnimatedGoldenHeroCard> createState() =>
+      _AnimatedGoldenHeroCardState();
 }
 
 class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
@@ -403,9 +433,7 @@ class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
             animation: _controller,
             builder: (context, _) {
               return CustomPaint(
-                painter: _SuccessCardCosmicPainter(
-                  progress: _controller.value,
-                ),
+                painter: _SuccessCardCosmicPainter(progress: _controller.value),
               );
             },
           ),
@@ -457,14 +485,16 @@ class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
                       ),
                       const SizedBox(width: 8),
 
-                      const Text(
+                      Text(
                         "You're verified!",
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.navy,
-                          fontSize: 27,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: AppColors.navy,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.5,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -483,13 +513,15 @@ class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
                   const SizedBox(height: 7),
 
                   // Subtitle: "Aadhaar & PAN matched successfully"
-                  const Text(
+                  Text(
                     'Aadhaar & PAN matched successfully',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.navy,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.navy,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -516,14 +548,18 @@ class _SuccessCardCosmicPainter extends CustomPainter {
 
     // 1. Inner solid guide circle in warm amber with subtle breathing glow
     final innerOrbitPaint = Paint()
-      ..color = AppColors.goldenOrbitInner.withValues(alpha: 0.48 + 0.08 * pulse)
+      ..color = AppColors.goldenOrbitInner.withValues(
+        alpha: 0.48 + 0.08 * pulse,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1;
     canvas.drawCircle(center, 78, innerOrbitPaint);
 
     // 2. Middle solid guide circle in warm amber
     final middleOrbitPaint = Paint()
-      ..color = AppColors.goldenOrbitMiddle.withValues(alpha: 0.36 + 0.06 * pulse)
+      ..color = AppColors.goldenOrbitMiddle.withValues(
+        alpha: 0.36 + 0.06 * pulse,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1;
     canvas.drawCircle(center, 114, middleOrbitPaint);
@@ -619,7 +655,10 @@ class _SuccessCardCosmicPainter extends CustomPainter {
     canvas.translate(center.dx, center.dy);
     canvas.rotate(angle);
 
-    final path = Path()..addOval(Rect.fromCenter(center: Offset.zero, width: width, height: height));
+    final path = Path()
+      ..addOval(
+        Rect.fromCenter(center: Offset.zero, width: width, height: height),
+      );
     final dashedPath = Path();
 
     const dashWidth = 3.5;
@@ -629,8 +668,13 @@ class _SuccessCardCosmicPainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       double distance = dashOffset % patternLength;
       while (distance < metric.length) {
-        final len = (distance + dashWidth < metric.length) ? dashWidth : metric.length - distance;
-        dashedPath.addPath(metric.extractPath(distance, distance + len), Offset.zero);
+        final len = (distance + dashWidth < metric.length)
+            ? dashWidth
+            : metric.length - distance;
+        dashedPath.addPath(
+          metric.extractPath(distance, distance + len),
+          Offset.zero,
+        );
         distance += patternLength;
       }
     }

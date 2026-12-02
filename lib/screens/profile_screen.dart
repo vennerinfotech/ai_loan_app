@@ -1,16 +1,19 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../theme/app_colors.dart';
-import '../services/session_manager.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/profile_controller.dart';
 import 'loan_flow/applicant_details_screen.dart';
 import 'document_wallet_screen.dart';
 import 'personal_details_screen.dart';
-import 'reset_mpin_screen.dart';
-import 'login_with_mpin_screen.dart';
-import '../widgets/language_selection_bottom_sheet.dart';
+import 'forgot_mpin_screen.dart';
+import '../services/support_service.dart';
+import '../services/session_manager.dart';
+import '../services/notification_service.dart';
+import '../widgets/logout_dialog.dart';
 
 /// Screen displaying user profile, account settings, security, and support (Reference Image 2)
 class ProfileScreen extends StatefulWidget {
@@ -21,55 +24,109 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool fingerprintEnabled = true;
   bool notificationsEnabled = true;
 
   @override
+  void initState() {
+    super.initState();
+    _loadNotificationPreference();
+  }
+
+  Future<void> _loadNotificationPreference() async {
+    final enabled = await SessionManager.isNotificationsEnabled();
+    if (mounted) {
+      setState(() {
+        notificationsEnabled = enabled;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar: Heading "Profile" + Edit Squircle
-              _buildTopBar(context),
+        child: Column(
+          children: [
+            // Sticky Top Bar: Heading "Profile" + Edit Squircle
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: _buildTopBar(context),
+            ),
 
-              const SizedBox(height: 16),
+            // Scrollable Body
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.indigo,
+                backgroundColor: Colors.white,
+                onRefresh: () =>
+                    profileController.fetchApplicantProfile(isRefresh: true),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // User Banner Bar (Capsule)
+                      _buildUserBanner(),
 
-              // User Banner Bar (Capsule)
-              _buildUserBanner(),
+                      const SizedBox(height: 22),
 
-              const SizedBox(height: 22),
+                      // ACCOUNT Section
+                      _buildSectionHeader('ACCOUNT'),
+                      const SizedBox(height: 8),
+                      _buildAccountCard(context),
 
-              // ACCOUNT Section
-              _buildSectionHeader('ACCOUNT'),
-              const SizedBox(height: 8),
-              _buildAccountCard(context),
+                      const SizedBox(height: 22),
 
-              const SizedBox(height: 22),
+                      // SECURITY Section
+                      _buildSectionHeader('SECURITY'),
+                      const SizedBox(height: 8),
+                      _buildSecurityCard(context),
 
-              // SECURITY Section
-              _buildSectionHeader('SECURITY'),
-              const SizedBox(height: 8),
-              _buildSecurityCard(context),
+                      const SizedBox(height: 22),
 
-              const SizedBox(height: 22),
+                      // HELP & SUPPORT Section
+                      _buildSectionHeader('HELP & SUPPORT'),
+                      const SizedBox(height: 8),
+                      _buildSupportCard(context),
 
-              // HELP & SUPPORT Section
-              _buildSectionHeader('HELP & SUPPORT'),
-              const SizedBox(height: 8),
-              _buildSupportCard(context),
+                      const SizedBox(height: 24),
 
-              const SizedBox(height: 24),
+                      // Log out Button
+                      _buildLogoutButton(context),
 
-              // Log out Button
-              _buildLogoutButton(context),
-            ],
-          ),
+                      // App Version at bottom
+                      Obx(() {
+                        final version = profileController.appVersion.value;
+                        if (version.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 18),
+                          child: Center(
+                            child: Text(
+                              version,
+                              style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -80,18 +137,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
+        Text(
           'Profile',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.5,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              color: AppColors.textDark,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.3,
+            ),
           ),
         ),
         GestureDetector(
-          onTap: () {
-            Get.to(() => const PersonalDetailsScreen(initiallyEditing: true));
+          onTap: () async {
+            await Get.to(
+              () => const PersonalDetailsScreen(initiallyEditing: true),
+            );
+            if (Get.isRegistered<ProfileController>()) {
+              Get.find<ProfileController>().fetchApplicantProfile(
+                isRefresh: true,
+              );
+            }
           },
           child: Container(
             width: 40,
@@ -133,9 +199,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           // Background cosmic orbit lines
           Positioned.fill(
-            child: CustomPaint(
-              painter: const _UserCardCosmicPainter(),
-            ),
+            child: CustomPaint(painter: const _UserCardCosmicPainter()),
           ),
 
           Padding(
@@ -145,6 +209,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // AM Golden Avatar Circle with subtle shadow (or picked image)
                 Obx(() {
                   final imageBytes = profileController.profileImageBytes.value;
+                  final networkPhoto = profileController.photoUrl;
+
+                  Widget avatarContent;
+                  if (imageBytes != null) {
+                    avatarContent = Image.memory(
+                      imageBytes,
+                      fit: BoxFit.cover,
+                      width: 52,
+                      height: 52,
+                    );
+                  } else if (networkPhoto.isNotEmpty) {
+                    avatarContent = Image.network(
+                      networkPhoto,
+                      fit: BoxFit.cover,
+                      width: 52,
+                      height: 52,
+                      errorBuilder: (context, error, stackTrace) => Text(
+                        profileController.initials,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    );
+                  } else {
+                    avatarContent = Text(
+                      profileController.initials,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }
+
                   return Container(
                     width: 52,
                     height: 52,
@@ -161,21 +265,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: imageBytes != null
-                        ? Image.memory(
-                            imageBytes,
-                            fit: BoxFit.cover,
-                            width: 52,
-                            height: 52,
-                          )
-                        : Text(
-                            profileController.initials,
-                            style: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
+                    child: avatarContent,
                   );
                 }),
                 const SizedBox(width: 14),
@@ -192,84 +282,122 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Obx(
                               () => Text(
                                 profileController.fullName,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17.5,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17.5,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.3,
+                                  ),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          // KYC Done badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: AppColors.successGreenBg,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  size: 11,
-                                  color: AppColors.successGreen,
-                                ),
-                                SizedBox(width: 3),
-                                Text(
-                                  'KYC Done',
-                                  style: TextStyle(
-                                    color: AppColors.successGreen,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
+                          // Dynamic KYC Status Badge
+                          Obx(() {
+                            final isDone = profileController.isKycDone.value;
+                            final badgeBg = isDone
+                                ? AppColors.successGreenBg
+                                : AppColors.warningAmberBg;
+                            final badgeColor = isDone
+                                ? AppColors.successGreen
+                                : AppColors.warningAmber;
+                            final badgeIcon = isDone
+                                ? Icons.check_circle_rounded
+                                : Icons.pending_actions_rounded;
+                            final badgeText = isDone
+                                ? 'KYC Done'
+                                : 'KYC Pending';
+
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: badgeBg,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(badgeIcon, size: 11, color: badgeColor),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    badgeText,
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: badgeColor,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
+                                ],
+                              ),
+                            );
+                          }),
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Text(
-                            '+91 98765 •••10',
-                            style: TextStyle(
-                              color: AppColors.line,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 6),
-                            width: 3,
-                            height: 3,
-                            decoration: const BoxDecoration(
-                              color: AppColors.indigoTint,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const Text(
-                            'Salaried',
-                            style: TextStyle(
-                              color: AppColors.line,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Dynamic masked phone and employment role
+                      Obx(() {
+                        final phone = profileController.maskedPhone;
+                        final role = profileController.employmentType;
+                        return Row(
+                          children: [
+                            if (phone.isNotEmpty) ...[
+                              Text(
+                                phone,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.line,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (phone.isNotEmpty && role.isNotEmpty) ...[
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
+                                width: 3,
+                                height: 3,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.indigoTint,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ],
+                            if (role.isNotEmpty) ...[
+                              Text(
+                                role,
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: AppColors.line,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                      }),
                       const SizedBox(height: 3),
                       Obx(
                         () => Text(
-                          profileController.email.value,
-                          style: const TextStyle(
-                            color: AppColors.indigoTint,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          profileController.email,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.indigoTint,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
@@ -288,17 +416,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.muted,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.8,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.muted,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+        ),
       ),
     );
   }
 
   /// ACCOUNT Section Card
   Widget _buildAccountCard(BuildContext context) {
+    final profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -312,31 +446,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
             iconBg: AppColors.indigoTint,
             iconColor: AppColors.indigo,
             title: 'Personal details',
-            onTap: () => Get.to(() => const PersonalDetailsScreen()),
-          ),
-          const Divider(height: 1, color: AppColors.canvas, indent: 56),
-          _buildActionRow(
-            icon: Icons.people_outline_rounded,
-            iconBg: AppColors.indigoTint,
-            iconColor: AppColors.indigo,
-            title: 'Co-applicants',
-            trailingText: '1 added',
-            onTap: () => Get.to(() => const ApplicantDetailsScreen()),
-          ),
-          const Divider(height: 1, color: AppColors.canvas, indent: 56),
-          _buildActionRow(
-            icon: Icons.description_outlined,
-            iconBg: AppColors.indigoTint,
-            iconColor: AppColors.indigo,
-            title: 'Document wallet',
-            trailingText: '4 files',
-            onTap: () {
-              if (Get.isRegistered<DashboardController>()) {
-                Get.find<DashboardController>().currentNavIndex.value = 3;
-              } else {
-                Get.to(() => const DocumentWalletScreen());
-              }
+            onTap: () async {
+              await Get.to(() => const PersonalDetailsScreen());
+              profileController.fetchApplicantProfile(isRefresh: true);
             },
+          ),
+          const Divider(height: 1, color: AppColors.canvas, indent: 56),
+          Obx(
+            () => _buildActionRow(
+              icon: Icons.people_outline_rounded,
+              iconBg: AppColors.indigoTint,
+              iconColor: AppColors.indigo,
+              title: 'Co-applicants',
+              trailingText:
+                  '${profileController.coApplicantsCount.value} added',
+              onTap: () async {
+                await Get.to(
+                  () => const ApplicantDetailsScreen(
+                    initialTabIndex: 1,
+                    showSubmitButton: false,
+                  ),
+                );
+                profileController.fetchApplicantProfile(isRefresh: true);
+              },
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.canvas, indent: 56),
+          Obx(
+            () => _buildActionRow(
+              icon: Icons.description_outlined,
+              iconBg: AppColors.indigoTint,
+              iconColor: AppColors.indigo,
+              title: 'Document wallet',
+              trailingText: '${profileController.documentsCount.value} files',
+              onTap: () {
+                if (Get.isRegistered<DashboardController>()) {
+                  Get.find<DashboardController>().currentNavIndex.value = 3;
+                } else {
+                  Get.to(() => const DocumentWalletScreen());
+                }
+              },
+            ),
           ),
         ],
       ),
@@ -345,6 +495,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// SECURITY Section Card
   Widget _buildSecurityCard(BuildContext context) {
+    final profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -358,18 +512,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             iconBg: AppColors.successGreenBg,
             iconColor: AppColors.successGreen,
             title: 'Change MPIN',
-            onTap: () => Get.to(() => const ResetMpinScreen()),
-          ),
-          const Divider(height: 1, color: AppColors.canvas, indent: 56),
-          _buildToggleRow(
-            icon: Icons.fingerprint_rounded,
-            iconBg: AppColors.successGreenBg,
-            iconColor: AppColors.successGreen,
-            title: 'Fingerprint login',
-            value: fingerprintEnabled,
-            onChanged: (val) {
-              setState(() => fingerprintEnabled = val);
-            },
+            onTap: () => Get.to(
+              () => ForgotMpinScreen(
+                initialPhone: profileController.user.value?.phone,
+              ),
+            ),
           ),
           const Divider(height: 1, color: AppColors.canvas, indent: 56),
           _buildToggleRow(
@@ -378,26 +525,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             iconColor: AppColors.successGreen,
             title: 'Notifications',
             value: notificationsEnabled,
-            onChanged: (val) {
+            onChanged: (val) async {
               setState(() => notificationsEnabled = val);
+              await NotificationService.instance.setNotificationsEnabled(val);
+              Get.snackbar(
+                val ? 'Notifications Enabled' : 'Notifications Muted',
+                val
+                    ? 'You will receive important updates and notifications.'
+                    : 'Push notifications are muted on this device.',
+                snackPosition: SnackPosition.TOP,
+                backgroundColor: AppColors.navy,
+                colorText: Colors.white,
+                margin: const EdgeInsets.all(16),
+                duration: const Duration(seconds: 2),
+              );
             },
           ),
-          const Divider(height: 1, color: AppColors.canvas, indent: 56),
-          Obx(() {
-            final profileController = Get.isRegistered<ProfileController>()
-                ? Get.find<ProfileController>()
-                : Get.put(ProfileController());
-            return _buildActionRow(
-              icon: Icons.translate_rounded,
-              iconBg: AppColors.successGreenBg,
-              iconColor: AppColors.successGreen,
-              title: 'Language',
-              trailingText: profileController.selectedLanguage.value,
-              onTap: () {
-                LanguageSelectionBottomSheet.show(context);
-              },
-            );
-          }),
         ],
       ),
     );
@@ -415,34 +558,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           _buildActionRow(
             icon: Icons.chat_bubble_outline_rounded,
-            iconBg: AppColors.warningAmberBg,
-            iconColor: AppColors.warningAmber,
+            iconBg: const Color(0xFFE8F7EE),
+            iconColor: const Color(0xFF25D366),
             title: 'WhatsApp chat',
-            onTap: () {
-              Get.snackbar(
-                'Support',
-                'Connecting to Finsphere WhatsApp support...',
-                snackPosition: SnackPosition.TOP,
-                backgroundColor: AppColors.navy,
-                colorText: Colors.white,
-              );
-            },
+            onTap: () => SupportService.openWhatsApp(),
           ),
           const Divider(height: 1, color: AppColors.canvas, indent: 56),
           _buildActionRow(
             icon: Icons.mail_outline_rounded,
-            iconBg: AppColors.warningAmberBg,
-            iconColor: AppColors.warningAmber,
+            iconBg: AppColors.indigoTint,
+            iconColor: AppColors.navy,
             title: 'Email us',
-            onTap: () {
-              Get.snackbar(
-                'Support',
-                'Support email: support@finsphere.ai',
-                snackPosition: SnackPosition.TOP,
-                backgroundColor: AppColors.navy,
-                colorText: Colors.white,
-              );
-            },
+            onTap: () => SupportService.openEmail(),
           ),
           const Divider(height: 1, color: AppColors.canvas, indent: 56),
           _buildActionRow(
@@ -494,20 +621,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
             if (trailingText != null) ...[
               Text(
                 trailingText,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -549,10 +680,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -569,195 +702,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// "Log out" pill button
+  /// "Log out" button
   Widget _buildLogoutButton(BuildContext context) {
     return GestureDetector(
-      onTap: () => _showLogoutDialog(context),
+      onTap: showLogoutConfirmationDialog,
       child: Container(
-        height: 44,
+        height: 48,
         decoration: BoxDecoration(
           color: AppColors.errorRedBg,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.errorRedBg,
+            color: AppColors.errorRed.withValues(alpha: 0.3),
             width: 1.2,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(
-              Icons.logout_rounded,
-              color: AppColors.errorRed,
-              size: 17,
-            ),
+          children: [
+            Icon(Icons.logout_rounded, color: AppColors.errorRed, size: 18),
             SizedBox(width: 8),
             Text(
               'Log out',
-              style: TextStyle(
-                color: AppColors.errorRed,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.errorRed,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  /// Confirmation dialog before logging out, styled according to the Finsphere app theme
-  void _showLogoutDialog(BuildContext context) {
-    Get.dialog(
-      Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.navy.withValues(alpha: 0.16),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Icon Badge with layered circular styling
-              Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  color: AppColors.errorRedBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.errorRedBg,
-                    width: 1.5,
-                  ),
-                ),
-                child: Center(
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: AppColors.errorRedBg,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.logout_rounded,
-                      color: AppColors.errorRed,
-                      size: 24,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Title
-              const Text(
-                'Log out',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Subtitle
-              const Text(
-                'Are you sure you want to log out of Finsphere? You will need your MPIN to sign back in.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13.5,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Action Buttons Row: Cancel and Log out
-              Row(
-                children: [
-                  // Cancel button
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: TextButton(
-                        onPressed: () => Get.back(),
-                        style: TextButton.styleFrom(
-                          backgroundColor: AppColors.canvas,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Log out button
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          Get.back();
-                          await SessionManager.clearSession();
-                          Get.offAll(() => const LoginWithMpinScreen());
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.errorRed,
-                          elevation: 0,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.logout_rounded,
-                              color: Colors.white,
-                              size: 16,
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Log out',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      barrierColor: Colors.black.withValues(alpha: 0.54),
-      transitionDuration: const Duration(milliseconds: 200),
     );
   }
 }
@@ -785,11 +761,7 @@ class _UserCardCosmicPainter extends CustomPainter {
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(-28 * math.pi / 180);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: 270,
-        height: 75,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: 270, height: 75),
       orbitPaint..color = AppColors.cardOrbitLine.withValues(alpha: 0.32),
     );
     canvas.restore();

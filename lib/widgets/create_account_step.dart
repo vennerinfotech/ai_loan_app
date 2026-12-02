@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+
 import '../controller/registration_controller.dart';
 import '../theme/theme.dart';
 
@@ -22,37 +23,43 @@ class CreateAccountStep extends StatelessWidget {
           const SizedBox(height: 8),
 
           // Title
-          const Text(
+          Text(
             "Let's get you\nstarted",
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-              letterSpacing: -0.5,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 28,
+                fontWeight: FontWeight.w600,
+                height: 1.15,
+                letterSpacing: -0.5,
+              ),
             ),
           ),
           const SizedBox(height: 8),
 
           // Subtitle
-          const Text(
+          Text(
             "Takes under a minute. We'll verify your\nnumber next.",
-            style: TextStyle(
-              color: AppColors.textDarkSecondary,
-              fontSize: 13.5,
-              height: 1.45,
-              fontWeight: FontWeight.w400,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.textDarkSecondary,
+                fontSize: 13.5,
+                height: 1.45,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
           const SizedBox(height: 24),
 
           // Full name label
-          const Text(
+          Text(
             'Full name',
-            style: TextStyle(
-              color: AppColors.inputLabel,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.inputLabel,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -63,17 +70,20 @@ class CreateAccountStep extends StatelessWidget {
             hintText: 'Aarav Mehta',
             prefixIcon: Icons.person_outline_rounded,
             keyboardType: TextInputType.name,
+            textInputAction: TextInputAction.next,
             onChanged: (val) => controller.fullName.value = val,
           ),
           const SizedBox(height: 20),
 
           // Mobile number label
-          const Text(
+          Text(
             'Mobile number',
-            style: TextStyle(
-              color: AppColors.inputLabel,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.inputLabel,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -81,28 +91,36 @@ class CreateAccountStep extends StatelessWidget {
           // Mobile number input with +91 prefix and digits-only number keyboard
           _MobileNumberField(
             controller: controller.mobileNumberController,
+            textInputAction: TextInputAction.next,
             onChanged: (val) => controller.mobileNumber.value = val,
           ),
           const SizedBox(height: 20),
 
           // Email (optional) label
-          const Text(
+          Text(
             'Email (optional)',
-            style: TextStyle(
-              color: AppColors.inputLabel,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                color: AppColors.inputLabel,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 8),
 
           // Email input with dynamic focus border
-          _FocusableTextField(
-            controller: controller.emailController,
-            hintText: 'you@example.com',
-            prefixIcon: Icons.mail_outline_rounded,
-            keyboardType: TextInputType.emailAddress,
-            onChanged: (val) => controller.email.value = val,
+          Obx(
+            () => _FocusableTextField(
+              controller: controller.emailController,
+              hintText: 'you@example.com',
+              prefixIcon: Icons.mail_outline_rounded,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: controller.showReferralField.value
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              onChanged: (val) => controller.email.value = val,
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -115,9 +133,7 @@ class CreateAccountStep extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Continue with OTP button
-          Obx(() => _buildContinueButton(
-                enabled: controller.isFormValid,
-              )),
+          Obx(() => _buildContinueButton(enabled: controller.isFormValid)),
           const SizedBox(height: 16),
 
           // Already have an account? Sign in
@@ -125,23 +141,27 @@ class CreateAccountStep extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Already have an account? ',
-                  style: TextStyle(
-                    color: AppColors.textDarkSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.textDarkSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Get.back(),
-                  child: const Text(
+                  child: Text(
                     'Sign in',
-                    style: TextStyle(
-                      color: AppColors.linkText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      decoration: TextDecoration.underline,
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: AppColors.linkText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ),
@@ -179,13 +199,15 @@ class CreateAccountStep extends StatelessWidget {
                     size: 20,
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Referral code (optional)',
-                      style: TextStyle(
-                        color: AppColors.referralText,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: AppColors.referralText,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -205,6 +227,7 @@ class CreateAccountStep extends StatelessWidget {
               controller: controller.referralCodeController,
               hintText: 'Enter referral code',
               prefixIcon: Icons.confirmation_number_outlined,
+              textInputAction: TextInputAction.done,
               onChanged: (val) => controller.referralCode.value = val,
             ),
           ],
@@ -216,10 +239,7 @@ class CreateAccountStep extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.referralCardBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.referralCardBorder,
-            width: 1,
-          ),
+          border: Border.all(color: AppColors.referralCardBorder, width: 1),
         ),
         child: Row(
           children: [
@@ -229,21 +249,25 @@ class CreateAccountStep extends StatelessWidget {
               size: 20,
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Have a referral code?',
-                style: TextStyle(
-                  color: AppColors.referralText,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: AppColors.referralText,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
             GestureDetector(
               onTap: controller.toggleReferralField,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.referralAddButtonBg,
                   borderRadius: BorderRadius.circular(16),
@@ -252,12 +276,14 @@ class CreateAccountStep extends StatelessWidget {
                     width: 1,
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Add',
-                  style: TextStyle(
-                    color: AppColors.referralAddButtonText,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: AppColors.referralAddButtonText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -270,115 +296,139 @@ class CreateAccountStep extends StatelessWidget {
 
   /// Terms & conditions checkbox with linked text
   Widget _buildTermsCheckbox() {
-    return Obx(() => GestureDetector(
-          onTap: controller.toggleTerms,
-          behavior: HitTestBehavior.opaque,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                margin: const EdgeInsets.only(top: 1),
-                decoration: BoxDecoration(
+    return Obx(
+      () => GestureDetector(
+        onTap: controller.toggleTerms,
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              margin: const EdgeInsets.only(top: 1),
+              decoration: BoxDecoration(
+                color: controller.agreedToTerms.value
+                    ? AppColors.checkboxActive
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
                   color: controller.agreedToTerms.value
                       ? AppColors.checkboxActive
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: controller.agreedToTerms.value
-                        ? AppColors.checkboxActive
-                        : AppColors.inputBorder,
-                    width: 1.5,
-                  ),
+                      : AppColors.inputBorder,
+                  width: 1.5,
                 ),
-                child: controller.agreedToTerms.value
-                    ? const Icon(Icons.check, size: 15, color: Colors.white)
-                    : null,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      const TextSpan(
-                        text: 'I agree to the ',
-                        style: TextStyle(
+              child: controller.agreedToTerms.value
+                  ? const Icon(Icons.check, size: 15, color: Colors.white)
+                  : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'I agree to the ',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
                           color: AppColors.textDarkSecondary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w400,
                           height: 1.4,
                         ),
                       ),
-                      TextSpan(
-                        text: 'Terms & Privacy Policy',
-                        style: const TextStyle(
+                    ),
+                    TextSpan(
+                      text: 'Terms & Privacy Policy',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
                           color: AppColors.linkText,
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           height: 1.4,
                         ),
                       ),
-                      const TextSpan(
-                        text: ' and consent to KYC checks.',
-                        style: TextStyle(
+                    ),
+                    TextSpan(
+                      text: ' and consent to KYC checks.',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
                           color: AppColors.textDarkSecondary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w400,
                           height: 1.4,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ));
-  }
-
-  /// "Continue with OTP →" primary button matching Figma reference
-  Widget _buildContinueButton({required bool enabled}) {
-    return InkWell(
-      onTap: enabled ? controller.submitForm : null,
-      borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 54,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: enabled
-              ? AppColors.primaryButtonBackground
-              : AppColors.primaryButtonBackground.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'Continue with OTP',
-              style: TextStyle(
-                color: enabled
-                    ? AppColors.primaryButtonText
-                    : AppColors.primaryButtonText.withValues(alpha: 0.7),
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.1,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward_rounded,
-              color: enabled
-                  ? AppColors.accentGold
-                  : AppColors.accentGold.withValues(alpha: 0.7),
-              size: 19,
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// "Continue with OTP →" primary button matching Figma reference
+  Widget _buildContinueButton({required bool enabled}) {
+    return Obx(() {
+      final isLoading = controller.isLoading.value;
+      return InkWell(
+        onTap: (enabled && !isLoading) ? controller.submitForm : null,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 54,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: enabled
+                ? AppColors.primaryButtonBackground
+                : AppColors.primaryButtonBackground.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Continue with OTP',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: enabled
+                              ? AppColors.primaryButtonText
+                              : AppColors.primaryButtonText.withValues(
+                                  alpha: 0.7,
+                                ),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: enabled
+                          ? AppColors.accentGold
+                          : AppColors.accentGold.withValues(alpha: 0.7),
+                      size: 19,
+                    ),
+                  ],
+                ),
+        ),
+      );
+    });
   }
 }
 
@@ -388,6 +438,7 @@ class _FocusableTextField extends StatelessWidget {
   final String hintText;
   final IconData prefixIcon;
   final TextInputType keyboardType;
+  final TextInputAction textInputAction;
   final ValueChanged<String>? onChanged;
 
   const _FocusableTextField({
@@ -395,6 +446,7 @@ class _FocusableTextField extends StatelessWidget {
     required this.hintText,
     required this.prefixIcon,
     this.keyboardType = TextInputType.text,
+    this.textInputAction = TextInputAction.next,
     this.onChanged,
   });
 
@@ -403,27 +455,31 @@ class _FocusableTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textInputAction: textInputAction,
       onChanged: onChanged,
-      style: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 14.5,
-        fontWeight: FontWeight.w600,
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 14.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.fieldUnfocusedBackground,
         hintText: hintText,
-        hintStyle: const TextStyle(
-          color: AppColors.inputHintIcon,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
+        hintStyle: GoogleFonts.poppins(
+          textStyle: const TextStyle(
+            color: AppColors.inputHintIcon,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+          ),
         ),
-        prefixIcon: Icon(
-          prefixIcon,
-          color: AppColors.inputHintIcon,
-          size: 20,
+        prefixIcon: Icon(prefixIcon, color: AppColors.inputHintIcon, size: 20),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -447,10 +503,12 @@ class _FocusableTextField extends StatelessWidget {
 /// Mobile number input field directly using native TextFormField (no wrapped container)
 class _MobileNumberField extends StatelessWidget {
   final TextEditingController controller;
+  final TextInputAction textInputAction;
   final ValueChanged<String>? onChanged;
 
   const _MobileNumberField({
     required this.controller,
+    this.textInputAction = TextInputAction.next,
     this.onChanged,
   });
 
@@ -459,36 +517,41 @@ class _MobileNumberField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
+      textInputAction: textInputAction,
       maxLength: 10,
       onChanged: onChanged,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-      ],
-      style: const TextStyle(
-        color: AppColors.inputText,
-        fontSize: 14.5,
-        fontWeight: FontWeight.w600,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.inputText,
+          fontSize: 14.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.fieldUnfocusedBackground,
         counterText: '',
         hintText: '98765 43210',
-        hintStyle: const TextStyle(
-          color: AppColors.inputHintIcon,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
+        hintStyle: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            color: AppColors.inputHintIcon,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+          ),
         ),
         prefixIcon: Row(
           mainAxisSize: MainAxisSize.min,
-          children: const [
+          children: [
             SizedBox(width: 16),
             Text(
               '+91',
-              style: TextStyle(
-                color: AppColors.inputHintIcon,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: AppColors.inputHintIcon,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             SizedBox(width: 12),
