@@ -35,7 +35,17 @@ class ReviewPanDetailsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<PanKycController>();
+    final controller = Get.isRegistered<PanKycController>()
+        ? Get.find<PanKycController>()
+        : Get.put(PanKycController());
+
+    if (controller.panNumber.value.trim().isEmpty &&
+        controller.nameAsPerPan.value.trim().isEmpty &&
+        !controller.isFetchingPanDetails.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.fetchSavedPanDetailsIfEmpty();
+      });
+    }
 
     return Column(
       children: [

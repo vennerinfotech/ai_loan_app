@@ -35,7 +35,9 @@ class UploadPanBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<PanKycController>();
+    final controller = Get.isRegistered<PanKycController>()
+        ? Get.find<PanKycController>()
+        : Get.put(PanKycController());
 
     return Column(
       children: [
@@ -62,7 +64,7 @@ class UploadPanBody extends StatelessWidget {
 
                 // Subtitle
                 Text(
-                  'A clear photo of the front side is enough.',
+                  'A clear photo of the front side is enough (max 1 MB).',
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       color: AppColors.textDarkSecondary,
@@ -544,7 +546,7 @@ class UploadPanBody extends StatelessWidget {
         const SizedBox(height: 10),
         _buildChecklistItem('Good light, no glare or shadow'),
         const SizedBox(height: 10),
-        _buildChecklistItem('JPG, PNG or PDF · up to 5 MB'),
+        _buildChecklistItem('JPG, PNG or PDF · max 1 MB'),
       ],
     );
   }

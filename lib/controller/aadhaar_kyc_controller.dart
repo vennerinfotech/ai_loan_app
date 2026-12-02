@@ -162,7 +162,7 @@ class AadhaarKycController extends GetxController {
       title: isFront
           ? 'Upload Aadhaar (Front Side)'
           : 'Upload Aadhaar (Back Side)',
-      subtitle: 'Take a photo or choose an image from gallery',
+      subtitle: 'Take a photo or choose a file (max 1 MB)',
     );
 
     if (file != null) {

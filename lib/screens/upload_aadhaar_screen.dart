@@ -64,7 +64,7 @@ class UploadAadhaarBody extends StatelessWidget {
 
                 // Subtitle
                 Text(
-                  'Upload clear photos or PDF of your Aadhaar card for verification.',
+                  'Upload clear photos or PDF (max 1 MB) of your Aadhaar card for verification.',
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       color: AppColors.textDarkSecondary,
@@ -809,7 +809,7 @@ class UploadAadhaarBody extends StatelessWidget {
             ),
             SizedBox(height: 8),
             _ChecklistRow(
-              text: 'The file must be in PDF format (.pdf only, up to 10MB)',
+              text: 'The file must be in PDF format (.pdf only, max 1 MB)',
             ),
           ] else ...const [
             _ChecklistRow(
@@ -825,6 +825,10 @@ class UploadAadhaarBody extends StatelessWidget {
             _ChecklistRow(
               text:
                   'Avoid flash reflection, shadows, or blurry camera captures',
+            ),
+            SizedBox(height: 8),
+            _ChecklistRow(
+              text: 'JPG, PNG or PDF · max 1 MB per file',
             ),
           ],
         ],

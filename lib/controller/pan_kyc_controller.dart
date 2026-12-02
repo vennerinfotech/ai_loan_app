@@ -12,6 +12,7 @@ import '../screens/kyc_next_step_placeholder_screen.dart';
 import 'kyc_flow_controller.dart';
 import '../widgets/image_picker_bottom_sheet.dart';
 import '../services/image_cropper_helper.dart';
+import '../models/applicant_detail_model.dart';
 import '../models/store_pan_response_model.dart';
 import '../models/upload_pan_model.dart';
 import '../services/api_service.dart';
@@ -40,6 +41,7 @@ class PanKycController extends GetxController {
   final uploadedPanData = Rxn<UploadPanData>();
   final panDocumentId = RxnInt();
   final isUploadingPan = false.obs;
+  final isFetchingPanDetails = false.obs;
   final panUploadedFilename = ''.obs;
 
   // Upload PAN Card state
@@ -65,6 +67,58 @@ class PanKycController extends GetxController {
 
   void setTargetFeature(String feature) {
     targetFeature.value = feature;
+  }
+
+  /// Hydrates PAN review details from GET /applicants/{userId} when resuming directly
+  /// to the review step after a fresh app launch.
+  Future<void> fetchSavedPanDetailsIfEmpty() async {
+    if (isFetchingPanDetails.value) return;
+    if (panNumber.value.trim().isNotEmpty &&
+        nameAsPerPan.value.trim().isNotEmpty) {
+      return;
+    }
+
+    isFetchingPanDetails.value = true;
+    try {
+      final userId = (await SessionManager.getUserId()).trim();
+      if (userId.isEmpty) return;
+
+      final res = await ApiService.getApplicantDetails(userId: userId);
+      final isSuccess = res['success'] == true || res['status_code'] == 200;
+      if (!isSuccess || res['data'] == null || res['data'] is! Map) return;
+
+      final detail = ApplicantDetailModel.fromJson(res);
+
+      final panNum =
+          (detail.kyc?.pan?.number ?? detail.applicant?.panCardNumber ?? '')
+              .trim();
+      if (panNumber.value.trim().isEmpty && panNum.isNotEmpty) {
+        panNumber.value = panNum;
+        if (panController.text != panNum) {
+          panController.text = panNum;
+        }
+      }
+
+      final name =
+          (detail.kyc?.pan?.nameOnCard ?? detail.applicant?.name ?? '').trim();
+      if (nameAsPerPan.value.trim().isEmpty && name.isNotEmpty) {
+        nameAsPerPan.value = name;
+      }
+
+      final father = (detail.applicant?.fatherName ?? '').trim();
+      if (fathersName.value.trim().isEmpty && father.isNotEmpty) {
+        fathersName.value = father;
+      }
+
+      final rawDob = (detail.applicant?.dateOfBirth ?? '').trim();
+      if (dob.value.trim().isEmpty && rawDob.isNotEmpty) {
+        dob.value = rawDob;
+      }
+    } catch (e) {
+      debugPrint('fetchSavedPanDetailsIfEmpty exception: $e');
+    } finally {
+      isFetchingPanDetails.value = false;
+    }
   }
 
   /// On PAN text field changed
@@ -383,7 +437,7 @@ class PanKycController extends GetxController {
     final file = await ImagePickerBottomSheet.show(
       context: context,
       title: 'Upload PAN card',
-      subtitle: 'Take a photo or choose from gallery',
+      subtitle: 'Take a photo or choose from gallery (max 1 MB)',
     );
 
     if (file != null) {
