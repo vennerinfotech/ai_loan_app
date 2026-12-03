@@ -20,6 +20,7 @@ import 'add_co_applicant_screen.dart';
 import 'recommended_loan_offers_screen.dart';
 import '../photo_gallery_screen.dart';
 import '../../widgets/co_applicant_otp_bottom_sheet.dart';
+import '../../widgets/pdf_view_confirm_dialog.dart';
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
 import '../../utils/media_utility.dart';
@@ -3587,6 +3588,9 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
       }
       return;
     }
+
+    final confirmed = await showPdfViewConfirmDialog(title: title);
+    if (!confirmed) return;
 
     Get.dialog(
       Center(

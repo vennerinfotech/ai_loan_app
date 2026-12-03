@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../theme/app_colors.dart';
 import '../controller/document_wallet_controller.dart';
 import '../models/document_detail_model.dart';
+import '../widgets/pdf_view_confirm_dialog.dart';
 import 'photo_gallery_screen.dart';
 
 /// Screen displaying a single document in clean light mode.
@@ -334,11 +335,16 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
     const double cardRadius = 18.0;
 
     return GestureDetector(
-      onTap: () {
-        // Open native PDF viewer for PDFs; open PhotoGalleryScreen for images
+      onTap: () async {
+        // Confirm download & open native PDF viewer for PDFs; open PhotoGalleryScreen for images
         if (isPdf) {
           if (!_isDownloading) {
-            _handleDownload();
+            final confirmed = await showPdfViewConfirmDialog(
+              title: documentDetail.title,
+            );
+            if (confirmed && mounted) {
+              _handleDownload();
+            }
           }
           return;
         }
