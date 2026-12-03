@@ -471,6 +471,7 @@ class UploadDocumentsBody extends StatelessWidget {
   ) {
     final key = doc.key ?? '';
     final label = doc.label ?? key;
+    final isLockedKyc = controller.isLockedKycDocument(doc);
 
     return Obx(() {
       final fileName = controller.uploadedDocFileNames[key];
@@ -478,6 +479,7 @@ class UploadDocumentsBody extends StatelessWidget {
       final isUploaded =
           doc.uploaded == true || (fileName != null && fileName.isNotEmpty);
       final isUploading = controller.uploadingDocKeys[key] == true;
+      final isDeleting = controller.deletingDocKeys[key] == true;
 
       return Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -570,10 +572,41 @@ class UploadDocumentsBody extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
 
-                  // Trailing Action: Solid "Upload" button or delete icon
-                  if (isUploaded)
+                  // Trailing Action: Verified badge (locked KYC), Delete icon, loader, or Upload button
+                  if (isUploading || isDeleting)
+                    const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppColors.indigo,
+                      ),
+                    )
+                  else if (isUploaded && isLockedKyc)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.successGreenBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Verified',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.successGreen,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (isUploaded)
                     GestureDetector(
-                      onTap: () => controller.removeDynamicDoc(doc),
+                      onTap: () =>
+                          _showDeleteDocConfirmationDialog(controller, doc),
                       child: Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
@@ -586,15 +619,6 @@ class UploadDocumentsBody extends StatelessWidget {
                           color: AppColors.muted,
                           size: 19,
                         ),
-                      ),
-                    )
-                  else if (isUploading)
-                    const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: AppColors.indigo,
                       ),
                     )
                   else
@@ -656,6 +680,139 @@ class UploadDocumentsBody extends StatelessWidget {
         ),
       );
     });
+  }
+
+  /// Confirmation dialog before removing an attached/uploaded document
+  void _showDeleteDocConfirmationDialog(
+    ApplyLoanController controller,
+    LoanDocumentItem doc,
+  ) {
+    final docName = (doc.label != null && doc.label!.trim().isNotEmpty)
+        ? doc.label!.trim()
+        : 'this document';
+
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.errorRed.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.errorRed,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Remove Document',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Are you sure you want to remove $docName?',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Obx(() {
+                final isDeleting =
+                    controller.deletingDocKeys[doc.key ?? ''] == true;
+                return Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: OutlinedButton(
+                          onPressed: isDeleting ? null : () => Get.back(),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: AppColors.line),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            'Cancel',
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: ElevatedButton(
+                          onPressed: isDeleting
+                              ? null
+                              : () => controller.removeDynamicDoc(doc),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.errorRed,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: isDeleting
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  'Remove',
+                                  style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// 40x40 Leading Icon container for document cards

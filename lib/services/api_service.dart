@@ -1142,8 +1142,17 @@ class ApiService {
       });
 
       // Attach all uploaded document files using leadStoreField format
+      // Skip profile_image when it uses /update-profile-photo instead of leadStoreField
       for (final doc in documents) {
         final key = doc.key ?? '';
+        final usesProfilePhotoEndpoint =
+            (key == 'profile_image' ||
+                (doc.upload?.endpoint?.contains('update-profile-photo') ??
+                    false)) &&
+            (doc.upload?.leadStoreField ?? '').trim().isEmpty;
+        if (usesProfilePhotoEndpoint) {
+          continue;
+        }
         final files = uploadedFiles[key] ?? [];
         if (files.isNotEmpty) {
           final isMulti = doc.allowMultiple == true;
@@ -1662,6 +1671,58 @@ class ApiService {
       return data;
     } catch (e) {
       debugPrint('Exception in deleteCoApplicantDocument: $e');
+      return {
+        'success': false,
+        'status_code': 500,
+        'message': 'Failed to delete document. Please try again.',
+        'errors': e.toString(),
+      };
+    }
+  }
+
+  /// Delete Loan Document API: POST {{baseUrl}}/loan/documents/delete
+  /// Form-data fields:
+  /// - doc_key: Document key (required, e.g. latest_salary_slips)
+  /// - index: position from files[] for multi-file documents (required for multi-file)
+  /// - lead_id: optional lead ID
+  static Future<Map<String, dynamic>> deleteLoanDocument({
+    required String docKey,
+    dynamic index,
+    dynamic leadId,
+    String? token,
+  }) async {
+    final url = Uri.parse('$baseUrl/loan/documents/delete');
+    final authToken = token ?? await SessionManager.getAuthToken();
+
+    final request = http.MultipartRequest('POST', url);
+    request.headers['Accept'] = 'application/json';
+    if (authToken.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $authToken';
+    }
+
+    request.fields['doc_key'] = docKey;
+    if (index != null) {
+      request.fields['index'] = index.toString();
+    }
+    if (leadId != null && leadId.toString().trim().isNotEmpty) {
+      request.fields['lead_id'] = leadId.toString().trim();
+    }
+
+    try {
+      debugPrint('========== Delete Loan Document ==========');
+      debugPrint('--> POST $url');
+      debugPrint('Fields: ${request.fields}');
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      debugPrint('<--------- Status:---------- ${response.statusCode}');
+      debugPrint('Response Body: ${response.body}');
+
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      return data;
+    } catch (e) {
+      debugPrint('Exception in deleteLoanDocument: $e');
       return {
         'success': false,
         'status_code': 500,

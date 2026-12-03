@@ -336,6 +336,28 @@ class LoanDocumentItem {
     this.requires = const [],
   });
 
+  LoanDocumentItem copyWith({
+    bool? uploaded,
+    String? status,
+    List<dynamic>? files,
+  }) {
+    return LoanDocumentItem(
+      key: key,
+      label: label,
+      category: category,
+      allowMultiple: allowMultiple,
+      ocrAutofill: ocrAutofill,
+      acceptedFormats: acceptedFormats,
+      maxSizeMb: maxSizeMb,
+      upload: upload,
+      uploaded: uploaded ?? this.uploaded,
+      status: status ?? this.status,
+      files: files ?? this.files,
+      uploadModes: uploadModes,
+      requires: requires,
+    );
+  }
+
   factory LoanDocumentItem.fromJson(Map<String, dynamic> json) {
     return LoanDocumentItem(
       key: json['key']?.toString(),

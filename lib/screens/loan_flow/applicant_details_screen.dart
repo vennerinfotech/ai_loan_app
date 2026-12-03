@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../theme/app_colors.dart';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -37,10 +38,18 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    controller = Get.isRegistered<ApplicantDetailsController>()
+    final alreadyRegistered = Get.isRegistered<ApplicantDetailsController>();
+    controller = alreadyRegistered
         ? Get.find<ApplicantDetailsController>()
         : Get.put(ApplicantDetailsController());
     controller.selectTab(widget.initialTabIndex);
+    if (alreadyRegistered) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        controller.fetchApplicantDetails();
+        controller.fetchCoApplicants();
+      });
+    }
   }
 
   @override
@@ -2817,9 +2826,19 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
         applicant?.currentResidenceType ??
         'Salaried';
 
-    final hasPhoto =
-        applicant?.profilePhotoUrl != null &&
-        applicant!.profilePhotoUrl!.trim().isNotEmpty;
+    final photoUrl = applicant?.profilePhotoUrl?.trim() ?? '';
+    final hasPhoto = photoUrl.isNotEmpty;
+
+    Widget buildInitialsAvatar() => Text(
+      initials.isNotEmpty ? initials : 'AM',
+      style: GoogleFonts.poppins(
+        textStyle: const TextStyle(
+          color: AppColors.navy,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
 
     return Container(
       height: 84,
@@ -2858,32 +2877,16 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
                   clipBehavior: Clip.antiAlias,
                   alignment: Alignment.center,
                   child: hasPhoto
-                      ? Image.network(
-                          applicant.profilePhotoUrl!,
+                      ? CachedNetworkImage(
+                          imageUrl: photoUrl,
                           width: 48,
                           height: 48,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Text(
-                            initials.isNotEmpty ? initials : 'AM',
-                            style: GoogleFonts.poppins(
-                              textStyle: const TextStyle(
-                                color: AppColors.navy,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
+                          placeholder: (context, url) => buildInitialsAvatar(),
+                          errorWidget: (context, url, error) =>
+                              buildInitialsAvatar(),
                         )
-                      : Text(
-                          initials.isNotEmpty ? initials : 'AM',
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: AppColors.navy,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
+                      : buildInitialsAvatar(),
                 ),
                 const SizedBox(width: 14),
 

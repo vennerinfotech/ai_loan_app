@@ -427,6 +427,7 @@ class ApplyLoanController extends GetxController {
   final uploadedDocFileNames = <String, String>{}.obs; // doc.key -> fileName
   final uploadedDocFileSizes = <String, String>{}.obs; // doc.key -> fileSize
   final uploadingDocKeys = <String, bool>{}.obs; // doc.key -> isUploading
+  final deletingDocKeys = <String, bool>{}.obs; // doc.key -> isDeleting
   final selectedDocCheckboxes = <String, bool>{}.obs; // doc.key -> isChecked
 
   // Fallback static list used only if API is loading
@@ -619,13 +620,112 @@ class ApplyLoanController extends GetxController {
     );
   }
 
-  /// Remove dynamic document
-  void removeDynamicDoc(LoanDocumentItem doc) {
+  /// KYC docs (Aadhaar Card & PAN Card) cannot be deleted from UploadDocumentsScreen
+  bool isLockedKycDocument(LoanDocumentItem doc) {
+    final key = (doc.key ?? '').toLowerCase();
+    final endpoint = (doc.upload?.endpoint ?? '').toLowerCase();
+    return key.contains('aadhar') ||
+        key.contains('aadhaar') ||
+        key.contains('pan') ||
+        endpoint.contains('upload-aadhaar') ||
+        endpoint.contains('upload-pan');
+  }
+
+  /// Remove dynamic document (calls POST /loan/documents/delete if uploaded on server)
+  Future<void> removeDynamicDoc(LoanDocumentItem doc) async {
+    if (isLockedKycDocument(doc)) return;
+
     final key = doc.key ?? '';
-    uploadedDocXFiles.remove(key);
-    uploadedDocFileNames.remove(key);
-    uploadedDocFileSizes.remove(key);
-    uploadingDocKeys.remove(key);
+    if (key.isEmpty) return;
+
+    final isServerUploaded = doc.uploaded == true || doc.files.isNotEmpty;
+    if (!isServerUploaded) {
+      uploadedDocXFiles.remove(key);
+      uploadedDocFileNames.remove(key);
+      uploadedDocFileSizes.remove(key);
+      uploadingDocKeys.remove(key);
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+      return;
+    }
+
+    deletingDocKeys[key] = true;
+    try {
+      final res = await ApiService.deleteLoanDocument(
+        docKey: key,
+        index: doc.allowMultiple == true ? 0 : null,
+        leadId: leadStoreData.value?.leadId,
+      );
+
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+
+      if (res['success'] == true || res['status_code'] == 200) {
+        final dataMap = res['data'] is Map
+            ? Map<String, dynamic>.from(res['data'] as Map)
+            : <String, dynamic>{};
+        final remainingFiles = dataMap['files'] is List
+            ? List<dynamic>.from(dataMap['files'] as List)
+            : const <dynamic>[];
+
+        final idx = dynamicDocuments.indexWhere((d) => d.key == key);
+        if (idx != -1) {
+          dynamicDocuments[idx] = dynamicDocuments[idx].copyWith(
+            uploaded: remainingFiles.isNotEmpty,
+            status: remainingFiles.isNotEmpty ? 'pending' : 'not_uploaded',
+            files: remainingFiles,
+          );
+        }
+
+        uploadedDocXFiles.remove(key);
+        uploadedDocFileSizes.remove(key);
+        uploadingDocKeys.remove(key);
+
+        if (remainingFiles.isNotEmpty) {
+          uploadedDocFileNames[key] =
+              '${remainingFiles.length} file(s) attached';
+        } else {
+          uploadedDocFileNames.remove(key);
+        }
+
+        Get.snackbar(
+          'Document Removed',
+          res['message']?.toString() ?? 'File removed successfully.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 2),
+        );
+      } else {
+        final msg = ApiService.getErrorMessage(res);
+        Get.snackbar(
+          'Delete Failed',
+          msg.isNotEmpty ? msg : 'Could not remove document. Please try again.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+        );
+      }
+    } catch (e) {
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+      debugPrint('Exception in removeDynamicDoc: $e');
+      Get.snackbar(
+        'Notice',
+        'Failed to remove document. Please try again.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.navy,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+      );
+    } finally {
+      deletingDocKeys[key] = false;
+    }
   }
 
   /// Collect all dynamic form fields into Map for POST /leads/store
@@ -751,6 +851,49 @@ class ApplyLoanController extends GetxController {
 
     isSubmittingLead.value = true;
     try {
+      // Upload Applicant Photo via POST /update-profile-photo when it does not use lead_store_field
+      final profileDoc = dynamicDocuments.firstWhereOrNull(
+        (d) =>
+            d.key == 'profile_image' ||
+            (d.upload?.endpoint?.contains('update-profile-photo') ?? false),
+      );
+      final profileKey = profileDoc?.key ?? 'profile_image';
+      final usesProfilePhotoEndpoint =
+          (profileDoc?.upload?.leadStoreField ?? '').trim().isEmpty;
+      final profileFiles = uploadedDocXFiles[profileKey] ?? [];
+
+      var profileUploadedNow = false;
+      if (usesProfilePhotoEndpoint && profileFiles.isNotEmpty) {
+        final photoFile = profileFiles.first;
+        final photoBytes = await photoFile.readAsBytes();
+        final photoRes = await ApiService.updateProfilePhoto(
+          filePath: photoFile.path,
+          fileBytes: photoBytes,
+          filename: photoFile.name,
+        );
+
+        final photoSuccess =
+            photoRes['success'] == true ||
+            photoRes['status_code'] == 200 ||
+            photoRes['status_code'] == 201;
+
+        if (!photoSuccess) {
+          final errMsg = ApiService.getErrorMessage(photoRes);
+          Get.snackbar(
+            'Photo Upload Failed',
+            errMsg.isNotEmpty
+                ? errMsg
+                : 'Failed to upload applicant photo. Please try again.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: AppColors.navy,
+            colorText: Colors.white,
+            margin: const EdgeInsets.all(16),
+          );
+          return false;
+        }
+        profileUploadedNow = true;
+      }
+
       final res = await ApiService.submitLoanLead(
         fields: collectAllFormFields(),
         documents: dynamicDocuments,
@@ -763,6 +906,27 @@ class ApplyLoanController extends GetxController {
         final model = LeadStoreResponseModel.fromJson(res);
         if (model.data != null) {
           leadStoreData.value = model.data;
+          if (model.data!.documents.isNotEmpty) {
+            final updatedDocs = model.data!.documents.map((d) {
+              if (profileUploadedNow &&
+                  d.key == profileKey &&
+                  d.uploaded != true) {
+                return d.copyWith(uploaded: true, status: 'uploaded');
+              }
+              return d;
+            }).toList();
+            dynamicDocuments.assignAll(updatedDocs);
+            for (final d in updatedDocs) {
+              final k = d.key ?? '';
+              if (k.isNotEmpty && d.uploaded == true) {
+                uploadedDocXFiles.remove(k);
+                uploadedDocFileSizes.remove(k);
+                uploadedDocFileNames[k] = d.files.length > 1
+                    ? '${d.files.length} file(s) attached'
+                    : '${d.label ?? 'Document'} (Uploaded)';
+              }
+            }
+          }
         }
         Get.snackbar(
           'Application Submitted',
