@@ -1,11 +1,16 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import '../../theme/app_colors.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../controller/applicant_details_controller.dart';
 import '../../models/co_applicants_list_model.dart';
@@ -16,6 +21,8 @@ import 'recommended_loan_offers_screen.dart';
 import '../photo_gallery_screen.dart';
 import '../../widgets/co_applicant_otp_bottom_sheet.dart';
 import '../../services/api_service.dart';
+import '../../services/session_manager.dart';
+import '../../utils/media_utility.dart';
 
 /// Screen displaying primary applicant & co-applicant details (Reference Image Left Screen)
 class ApplicantDetailsScreen extends StatefulWidget {
@@ -1871,7 +1878,7 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
   }) async {
     // 1. If URLs are already available, view directly without any checks or dialogs
     if (urls.isNotEmpty) {
-      Get.to(() => PhotoGalleryScreen(imagePaths: urls));
+      _openCoApplicantDocUrls(urls, title: docTitle);
       return;
     }
 
@@ -1932,7 +1939,7 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
       }
 
       if (freshUrls.isNotEmpty) {
-        Get.to(() => PhotoGalleryScreen(imagePaths: freshUrls));
+        _openCoApplicantDocUrls(freshUrls, title: docTitle);
       } else {
         Get.snackbar(
           'Notice',
@@ -2001,7 +2008,7 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
                 }
 
                 if (freshUrls.isNotEmpty) {
-                  Get.to(() => PhotoGalleryScreen(imagePaths: freshUrls));
+                  _openCoApplicantDocUrls(freshUrls, title: docTitle);
                 } else {
                   Get.snackbar(
                     'Notice',
@@ -3463,6 +3470,237 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
     );
   }
 
+  String _resolveDocFileUrl(ApplicantDocFile file) {
+    if (file.url?.trim().isNotEmpty == true) return file.url!.trim();
+    if (file.viewEndpoint?.trim().isNotEmpty == true) {
+      return file.viewEndpoint!.trim();
+    }
+    return file.name?.trim() ?? '';
+  }
+
+  bool _isPdfDocFile(ApplicantDocFile file) {
+    if (file.isImage == false) return true;
+    final ext = (file.extension ?? '').toLowerCase().replaceAll('.', '');
+    if (ext == 'pdf') return true;
+    final name = (file.name ?? '').toLowerCase();
+    final url = (file.url ?? '').toLowerCase();
+    final endpoint = (file.viewEndpoint ?? '').toLowerCase();
+    return name.endsWith('.pdf') ||
+        url.contains('.pdf') ||
+        endpoint.contains('/pdf');
+  }
+
+  bool _isPdfUrl(String url) {
+    final lower = url.toLowerCase();
+    return lower.contains('.pdf') || lower.contains('/pdf');
+  }
+
+  void _openCoApplicantDocUrls(List<String> urls, {String? title}) {
+    final imageUrls = urls.where((u) => !_isPdfUrl(u)).toList();
+    final pdfUrls = urls.where(_isPdfUrl).toList();
+    if (imageUrls.isNotEmpty) {
+      Get.to(() => PhotoGalleryScreen(imagePaths: imageUrls));
+    } else if (pdfUrls.isNotEmpty) {
+      _openPdfUrl(pdfUrls.first, title: title);
+    }
+  }
+
+  void _handleViewDocFiles(
+    List<ApplicantDocFile> files, {
+    int selectedIndex = 0,
+    String? title,
+  }) {
+    if (files.isEmpty) return;
+
+    if (selectedIndex >= 0 &&
+        selectedIndex < files.length &&
+        _isPdfDocFile(files[selectedIndex])) {
+      final selected = files[selectedIndex];
+      final url = _resolveDocFileUrl(selected);
+      if (url.isNotEmpty) {
+        _openPdfUrl(url, title: title, fileName: selected.name);
+      }
+      return;
+    }
+
+    final imageUrls = <String>[];
+    int initialImageIndex = 0;
+    for (int i = 0; i < files.length; i++) {
+      final file = files[i];
+      if (!_isPdfDocFile(file)) {
+        final url = _resolveDocFileUrl(file);
+        if (url.isNotEmpty) {
+          if (i == selectedIndex) {
+            initialImageIndex = imageUrls.length;
+          }
+          imageUrls.add(url);
+        }
+      }
+    }
+
+    if (imageUrls.isNotEmpty) {
+      Get.to(
+        () => PhotoGalleryScreen(
+          imagePaths: imageUrls,
+          initialIndex: initialImageIndex,
+        ),
+      );
+      return;
+    }
+
+    final fallbackPdf = files.firstWhereOrNull(
+      (f) => _isPdfDocFile(f) && _resolveDocFileUrl(f).isNotEmpty,
+    );
+    if (fallbackPdf != null) {
+      _openPdfUrl(
+        _resolveDocFileUrl(fallbackPdf),
+        title: title,
+        fileName: fallbackPdf.name,
+      );
+    }
+  }
+
+  Future<void> _openPdfUrl(
+    String rawUrl, {
+    String? title,
+    String? fileName,
+  }) async {
+    final normalizedUrl = MediaUtility.normalizeUrl(rawUrl);
+    if (normalizedUrl.isEmpty) return;
+
+    // Local file path on device
+    if (!normalizedUrl.startsWith('http://') &&
+        !normalizedUrl.startsWith('https://')) {
+      final result = await OpenFilex.open(
+        normalizedUrl,
+        type: 'application/pdf',
+      );
+      if (result.type != ResultType.done) {
+        Get.snackbar(
+          'Unable to Open PDF',
+          result.message,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.navy,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+        );
+      }
+      return;
+    }
+
+    Get.dialog(
+      Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 30,
+                height: 30,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.6,
+                  color: AppColors.navy,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Opening PDF...',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
+    try {
+      final uri = Uri.parse(normalizedUrl);
+      final apiHost = Uri.parse(ApiService.baseUrl).host;
+      final authToken = await SessionManager.getAuthToken();
+      final headers = <String, String>{
+        'Accept': 'application/pdf, */*',
+        if (uri.host == apiHost && authToken.isNotEmpty)
+          'Authorization': 'Bearer $authToken',
+      };
+
+      final response = await http.get(uri, headers: headers);
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        throw Exception('Server returned ${response.statusCode}');
+      }
+
+      final baseName = (fileName != null && fileName.trim().isNotEmpty)
+          ? fileName.trim()
+          : '${(title ?? 'document').replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+      final safeName = baseName.toLowerCase().endsWith('.pdf')
+          ? baseName
+          : '$baseName.pdf';
+
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/$safeName');
+      await file.writeAsBytes(response.bodyBytes, flush: true);
+
+      final openResult = await OpenFilex.open(
+        file.path,
+        type: 'application/pdf',
+      );
+      if (openResult.type != ResultType.done) {
+        final launched = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
+        if (!launched) {
+          Get.snackbar(
+            'Unable to Open PDF',
+            openResult.message.isNotEmpty
+                ? openResult.message
+                : 'No PDF viewer found on this device.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: AppColors.navy,
+            colorText: Colors.white,
+            margin: const EdgeInsets.all(16),
+          );
+        }
+      }
+    } catch (e) {
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+      debugPrint('Exception in _openPdfUrl: $e');
+      Get.snackbar(
+        'Notice',
+        'Failed to open PDF document. Please try again.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.navy,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+      );
+    }
+  }
+
   /// Individual card for primary applicant document
   Widget _buildApplicantDocCard(
     BuildContext context,
@@ -3625,14 +3863,11 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
                 // Trailing Action: View Document Button (if uploaded) or Pending Tag
                 if (isUploaded && allUrls.isNotEmpty)
                   GestureDetector(
-                    onTap: () {
-                      Get.to(
-                        () => PhotoGalleryScreen(
-                          imagePaths: allUrls,
-                          initialIndex: 0,
-                        ),
-                      );
-                    },
+                    onTap: () => _handleViewDocFiles(
+                      doc.files,
+                      selectedIndex: 0,
+                      title: label,
+                    ),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -3756,14 +3991,11 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
                       ),
                       if (fileUrl.isNotEmpty)
                         GestureDetector(
-                          onTap: () {
-                            Get.to(
-                              () => PhotoGalleryScreen(
-                                imagePaths: allUrls,
-                                initialIndex: idx,
-                              ),
-                            );
-                          },
+                          onTap: () => _handleViewDocFiles(
+                            doc.files,
+                            selectedIndex: idx,
+                            title: label,
+                          ),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,

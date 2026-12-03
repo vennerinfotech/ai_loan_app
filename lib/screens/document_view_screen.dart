@@ -335,8 +335,14 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
 
     return GestureDetector(
       onTap: () {
-        // Don't open photo gallery for PDFs
-        if (!isPdf && allImageUrls.isNotEmpty) {
+        // Open native PDF viewer for PDFs; open PhotoGalleryScreen for images
+        if (isPdf) {
+          if (!_isDownloading) {
+            _handleDownload();
+          }
+          return;
+        }
+        if (allImageUrls.isNotEmpty) {
           final galleryUrls = <String>[];
           int adjustedIndex = 0;
           for (int i = 0; i < images.length; i++) {
