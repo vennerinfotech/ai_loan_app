@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../theme/app_colors.dart';
 import '../controller/document_wallet_controller.dart';
@@ -33,7 +32,6 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
   int _selectedImageIndex = 0;
   bool _isNumberHidden = true;
   bool _isDownloading = false;
-  bool _isSharing = false;
 
   late DocumentDetailModel documentDetail;
   late String docType;
@@ -141,7 +139,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             // Main Document Content (rendered instantly from model)
             Expanded(child: _buildDocumentContent()),
 
-            // Bottom Actions (Download, Share, Replace)
+            // Bottom Actions (Download & Re-upload)
             _buildBottomActionButtons(context),
           ],
         ),
@@ -793,7 +791,7 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
     );
   }
 
-  /// Bottom Actions: Download & Share
+  /// Bottom Actions: Download & Re-upload
   Widget _buildBottomActionButtons(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
@@ -813,13 +811,12 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
             ),
             const SizedBox(width: 12),
 
-            // Share Button
+            // Re-upload Button
             Expanded(
               child: _buildActionButton(
-                icon: Icons.share_outlined,
-                label: _isSharing ? 'Sharing...' : 'Share',
-                isLoading: _isSharing,
-                onTap: _isSharing ? () {} : _handleShare,
+                icon: Icons.cloud_upload_outlined,
+                label: 'Re-upload',
+                onTap: _handleReupload,
               ),
             ),
           ],
@@ -1008,94 +1005,16 @@ class _DocumentViewScreenState extends State<DocumentViewScreen> {
     }
   }
 
-  Future<void> _handleShare() async {
-    final title = documentDetail.title ?? docType.toUpperCase();
-    final images = documentDetail.imageUrls;
-    DocumentDetailImageItem? currentItem;
-    if (images.isNotEmpty && _selectedImageIndex < images.length) {
-      currentItem = images[_selectedImageIndex];
-    }
-    final currentUrl = currentItem?.url;
-
-    if (currentUrl == null || currentUrl.isEmpty) {
-      Get.snackbar(
-        'Unavailable',
-        'No file available to share for $title.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: AppColors.navy,
-        colorText: Colors.white,
-        duration: const Duration(seconds: 2),
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-      );
-      return;
-    }
-
-    setState(() => _isSharing = true);
-
-    final box = context.findRenderObject() as RenderBox?;
-    final shareOrigin = box != null
-        ? box.localToGlobal(Offset.zero) & box.size
-        : const Rect.fromLTWH(0, 0, 100, 100);
-
-    try {
-      final response = await http.get(Uri.parse(currentUrl));
-      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
-        throw Exception('Server returned ${response.statusCode}');
-      }
-
-      final contentType = response.headers['content-type']?.toLowerCase() ?? '';
-      final isPdf =
-          _isPdfItem(currentItem) || contentType.contains('application/pdf');
-
-      String ext;
-      if (isPdf) {
-        ext = 'pdf';
-      } else if (currentItem?.extension != null &&
-          currentItem!.extension!.isNotEmpty) {
-        ext = currentItem.extension!.toLowerCase().replaceAll('.', '');
-      } else if (contentType.contains('png')) {
-        ext = 'png';
-      } else if (contentType.contains('webp')) {
-        ext = 'webp';
-      } else {
-        ext = 'jpg';
-      }
-
-      final safeDocType = docType.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-      final sidePart = (currentItem?.side ?? 'doc').replaceAll(
-        RegExp(r'[^a-zA-Z0-9_-]'),
-        '_',
-      );
-      final tempDir = await getTemporaryDirectory();
-      final tempFile = File('${tempDir.path}/${safeDocType}_$sidePart.$ext');
-      await tempFile.writeAsBytes(response.bodyBytes, flush: true);
-
-      if (!mounted) return;
-
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(tempFile.path)],
-          text: title,
-          sharePositionOrigin: shareOrigin,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      Get.snackbar(
-        'Share Failed',
-        'Unable to share $title: ${e.toString()}',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red.shade800,
-        colorText: Colors.white,
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isSharing = false);
-      }
-    }
+  void _handleReupload() {
+    Get.snackbar(
+      'Re-upload',
+      'Document re-upload is not connected yet.',
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: AppColors.navy,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 12,
+    );
   }
 }
