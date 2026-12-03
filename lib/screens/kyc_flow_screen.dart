@@ -10,6 +10,7 @@ import 'aadhaar_otp_screen.dart';
 import 'upload_aadhaar_screen.dart';
 import 'aadhaar_not_linked_screen.dart';
 import 'review_aadhaar_details_screen.dart';
+import 'aadhaar_success_screen.dart';
 import 'enter_pan_screen.dart';
 import 'pan_not_verified_screen.dart';
 import 'upload_pan_screen.dart';
@@ -81,6 +82,8 @@ class KycFlowScreen extends StatelessWidget {
                       return const AadhaarNotLinkedBody();
                     case KycSubStep.aadhaarReview:
                       return const ReviewAadhaarDetailsBody();
+                    case KycSubStep.aadhaarSuccess:
+                      return const AadhaarSuccessBody();
                     case KycSubStep.panInput:
                       return const EnterPanBody();
                     case KycSubStep.panNotVerified:

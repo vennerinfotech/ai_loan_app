@@ -11,6 +11,7 @@ enum KycSubStep {
   aadhaarUpload,
   aadhaarNotLinked,
   aadhaarReview,
+  aadhaarSuccess,
 
   // Step 2: PAN
   panInput,
@@ -55,6 +56,7 @@ class KycFlowController extends GetxController {
       case KycSubStep.aadhaarUpload:
       case KycSubStep.aadhaarNotLinked:
       case KycSubStep.aadhaarReview:
+      case KycSubStep.aadhaarSuccess:
         return 1;
       case KycSubStep.panInput:
       case KycSubStep.panNotVerified:

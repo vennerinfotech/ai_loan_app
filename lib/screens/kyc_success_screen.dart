@@ -100,7 +100,7 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
       child: Column(
         children: [
           // 1. Top Golden Hero Card: "You're verified!" (Animated & Perfectly Centered)
-          const _AnimatedGoldenHeroCard(),
+          const KycSuccessHeroCard(),
           const SizedBox(height: 16),
 
           // 2. Summary Details Card (Full name, DOB, Aadhaar, PAN)
@@ -385,16 +385,23 @@ class _KycSuccessBodyState extends State<KycSuccessBody> {
   }
 }
 
-/// Animated Top Golden Amber Hero Card with cosmic orbits, moving particles, and central checkmark
-class _AnimatedGoldenHeroCard extends StatefulWidget {
-  const _AnimatedGoldenHeroCard();
+/// Animated Top Golden Amber Hero Card with cosmic orbits, moving particles, and central checkmark.
+/// Shared across KYC success screens.
+class KycSuccessHeroCard extends StatefulWidget {
+  final String title;
+  final String subtitle;
+
+  const KycSuccessHeroCard({
+    super.key,
+    this.title = "You're verified!",
+    this.subtitle = 'Aadhaar & PAN matched successfully',
+  });
 
   @override
-  State<_AnimatedGoldenHeroCard> createState() =>
-      _AnimatedGoldenHeroCardState();
+  State<KycSuccessHeroCard> createState() => _KycSuccessHeroCardState();
 }
 
-class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
+class _KycSuccessHeroCardState extends State<KycSuccessHeroCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -491,15 +498,17 @@ class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
                       ),
                       const SizedBox(width: 8),
 
-                      Text(
-                        "You're verified!",
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            color: AppColors.navy,
-                            fontSize: 27,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.5,
+                      Flexible(
+                        child: Text(
+                          widget.title,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              color: AppColors.navy,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.5,
+                            ),
                           ),
                         ),
                       ),
@@ -518,12 +527,12 @@ class _AnimatedGoldenHeroCardState extends State<_AnimatedGoldenHeroCard>
                   ),
                   const SizedBox(height: 7),
 
-                  // Subtitle: "Aadhaar & PAN matched successfully"
+                  // Subtitle
                   Text(
-                    'Aadhaar & PAN matched successfully',
+                    widget.subtitle,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
+                      textStyle: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,

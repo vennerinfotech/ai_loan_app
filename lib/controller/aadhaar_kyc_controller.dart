@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../screens/aadhaar_otp_screen.dart';
 import '../screens/upload_aadhaar_screen.dart';
 import '../screens/review_aadhaar_details_screen.dart';
+import '../screens/aadhaar_success_screen.dart';
 import '../screens/enter_pan_screen.dart';
 import 'pan_kyc_controller.dart';
 import 'kyc_flow_controller.dart';
@@ -17,6 +18,7 @@ import '../widgets/image_picker_bottom_sheet.dart';
 import '../widgets/aadhaar_extracting_dialog.dart';
 import '../models/aadhaar_kyc_model.dart';
 import '../models/upload_aadhaar_model.dart';
+import '../services/aadhaar_receipt_pdf_service.dart';
 import '../services/api_service.dart';
 import '../services/otp_auto_fill_helper.dart';
 import '../services/session_manager.dart';
@@ -68,6 +70,7 @@ class AadhaarKycController extends GetxController {
   final isResendingOtp = false.obs;
   final isUpdatingStep = false.obs;
   final isDownloadingReceipt = false.obs;
+  final isGeneratingReceiptPdf = false.obs;
   final aadhaarKycData = Rxn<AadhaarKycModel>();
   final receiptUser = Rxn<Map<String, dynamic>>();
 
@@ -349,6 +352,23 @@ class AadhaarKycController extends GetxController {
               )
             : null;
         uploadedAadhaarData.value = uploadData;
+
+        // Clear stale bytes/paths from the opposite upload mode
+        if (isSingle) {
+          frontUploaded.value = false;
+          frontImagePath.value = '';
+          frontImageBytes.value = null;
+          frontUploadedFilename.value = '';
+          backUploaded.value = false;
+          backImagePath.value = '';
+          backImageBytes.value = null;
+          backUploadedFilename.value = '';
+        } else {
+          singlePdfUploaded.value = false;
+          singlePdfPath.value = '';
+          singlePdfBytes.value = null;
+          singlePdfFilename.value = '';
+        }
 
         if (uploadData?.front != null && uploadData!.front!.isNotEmpty) {
           frontUploadedFilename.value = uploadData.front!;
@@ -1054,6 +1074,15 @@ class AadhaarKycController extends GetxController {
     // Advance onboarding step to 5 (Aadhaar KYC completed)
     updateOnboardingStep(step: 5);
 
+    if (Get.isRegistered<KycFlowController>()) {
+      Get.find<KycFlowController>().setStep(KycSubStep.aadhaarSuccess);
+    } else {
+      Get.to(() => const AadhaarSuccessScreen());
+    }
+  }
+
+  /// Proceeds from Aadhaar Verification Successful screen to PAN step
+  void proceedToPanAfterSuccess() {
     final panController = Get.put(PanKycController());
     panController.setTargetFeature(targetFeature.value);
 
@@ -1061,6 +1090,126 @@ class AadhaarKycController extends GetxController {
       Get.find<KycFlowController>().setStep(KycSubStep.panInput);
     } else {
       Get.to(() => const EnterPanScreen());
+    }
+  }
+
+  /// Generates and downloads the Aadhaar Verification Receipt PDF
+  Future<void> downloadAadhaarReceiptPdf() async {
+    if (isGeneratingReceiptPdf.value) return;
+    isGeneratingReceiptPdf.value = true;
+
+    try {
+      var name = userName.value.trim();
+      var masked = maskedAadhaarDisplay.value.trim();
+      var addr = address.value.trim();
+      var frontUrl = uploadedAadhaarData.value?.frontUrl;
+      var backUrl = uploadedAadhaarData.value?.backUrl;
+      Uint8List? localFrontBytes = isSinglePdfMode
+          ? null
+          : frontImageBytes.value;
+      Uint8List? localBackBytes = isSinglePdfMode ? null : backImageBytes.value;
+
+      // Always fetch live applicant details so the ID Card Image matches the latest server upload
+      final sessionUserId = int.tryParse(await SessionManager.getUserId());
+      final userId =
+          sessionUserId ??
+          uploadedAadhaarData.value?.userId ??
+          aadhaarKycData.value?.userId;
+      if (userId != null) {
+        final detail = await ApiService.getApplicantDetailModel(userId: userId);
+        if (detail != null) {
+          if (name.isEmpty) {
+            name =
+                (detail.kyc?.aadhaar?.nameOnCard ??
+                        detail.applicant?.name ??
+                        '')
+                    .trim();
+          }
+          if (masked.isEmpty) {
+            final raw =
+                (detail.kyc?.aadhaar?.number ??
+                        detail.applicant?.aadhaarCardNumber ??
+                        '')
+                    .trim();
+            final digits = raw.replaceAll(RegExp(r'\D'), '');
+            masked = digits.length == 12
+                ? 'XXXX XXXX ${digits.substring(8)}'
+                : raw;
+          }
+          if (addr.isEmpty) {
+            addr = (detail.applicant?.address ?? '').trim();
+          }
+
+          final aadhaarFiles = detail.kyc?.aadhaar?.files ?? const [];
+          if (aadhaarFiles.isNotEmpty) {
+            String? apiFrontUrl;
+            String? apiBackUrl;
+            for (final f in aadhaarFiles) {
+              final url = f.url?.trim() ?? '';
+              final isPdfFile =
+                  f.isImage == false ||
+                  (f.extension ?? '').toLowerCase().contains('pdf') ||
+                  (f.name ?? '').toLowerCase().endsWith('.pdf');
+              if (url.isEmpty || isPdfFile) continue;
+
+              final side = (f.side ?? '').toLowerCase();
+              if (side == 'back') {
+                apiBackUrl ??= url;
+              } else if (apiFrontUrl == null) {
+                apiFrontUrl = url;
+              } else {
+                apiBackUrl ??= url;
+              }
+            }
+
+            if (apiFrontUrl != null || apiBackUrl != null) {
+              frontUrl = apiFrontUrl;
+              backUrl = apiBackUrl;
+              localFrontBytes = null;
+              localBackBytes = null;
+            } else {
+              // Latest document on server is a PDF (no raster card images)
+              frontUrl = null;
+              backUrl = null;
+              localFrontBytes = null;
+              localBackBytes = null;
+            }
+          }
+        }
+      }
+
+      if (masked.isEmpty && aadhaarNumber.value.length == 12) {
+        masked = 'XXXX XXXX ${aadhaarNumber.value.substring(8)}';
+      }
+
+      final authMethod = showManualUpload.value
+          ? 'Document Upload'
+          : 'OTP (One Time Password)';
+
+      await AadhaarReceiptPdfService.saveOrDownloadPdf(
+        data: AadhaarReceiptData(
+          residentName: name.isNotEmpty ? name : 'N/A',
+          aadhaarNumber: masked.isNotEmpty ? masked : 'N/A',
+          authMethod: authMethod,
+          address: addr.isNotEmpty ? addr : 'N/A',
+          frontImageBytes: localFrontBytes,
+          backImageBytes: localBackBytes,
+          frontImageUrl: frontUrl,
+          backImageUrl: backUrl,
+        ),
+      );
+    } catch (e) {
+      debugPrint('downloadAadhaarReceiptPdf exception: $e');
+      Get.snackbar(
+        'Download Failed',
+        'Could not generate Aadhaar receipt PDF.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.shade800,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+      );
+    } finally {
+      isGeneratingReceiptPdf.value = false;
     }
   }
 
