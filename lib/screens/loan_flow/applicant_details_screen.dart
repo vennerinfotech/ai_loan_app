@@ -1734,7 +1734,10 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
     required bool isVerified,
   }) {
     final label = _formatKeyToTitle(docKey);
-    final fileName = rawFilePath.split('/').last;
+    final rawName = rawFilePath.split('/').last.split('?').first;
+    final fileName = rawName.trim().isNotEmpty
+        ? _formatCleanFileName(label: label, rawName: rawName)
+        : '';
 
     // Direct 1-to-1 lookup from document_urls map by key:
     final rawUrl = docUrls[docKey];
@@ -3471,6 +3474,30 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
     );
   }
 
+  String _formatCleanFileName({
+    required String label,
+    String? rawName,
+    String? extension,
+    String? side,
+    int? index,
+    int totalFiles = 1,
+  }) {
+    String ext = (extension ?? '').trim().toLowerCase().replaceAll('.', '');
+    if (ext.isEmpty && rawName != null && rawName.contains('.')) {
+      final cleaned = rawName.split('?').first;
+      if (cleaned.contains('.')) {
+        ext = cleaned.split('.').last.trim().toLowerCase();
+      }
+    }
+    final cleanLabel = label.trim().isNotEmpty ? label.trim() : 'Document';
+    final cleanSide = (side != null && side.trim().isNotEmpty)
+        ? ' (${side.trim().capitalizeFirst})'
+        : (totalFiles > 1 && index != null ? ' #${index + 1}' : '');
+    return ext.isNotEmpty
+        ? '$cleanLabel$cleanSide.$ext'
+        : '$cleanLabel$cleanSide';
+  }
+
   String _resolveDocFileUrl(ApplicantDocFile file) {
     if (file.url?.trim().isNotEmpty == true) return file.url!.trim();
     if (file.viewEndpoint?.trim().isNotEmpty == true) {
@@ -3841,7 +3868,12 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
                       Text(
                         isUploaded
                             ? (fileCount == 1
-                                  ? (doc.files.first.name ?? 'Uploaded ✓')
+                                  ? _formatCleanFileName(
+                                      label: label,
+                                      rawName: doc.files.first.name,
+                                      extension: doc.files.first.extension,
+                                      side: doc.files.first.side,
+                                    )
                                   : '$fileCount files attached')
                             : 'Upload pending',
                         style: GoogleFonts.poppins(
@@ -3961,12 +3993,14 @@ class _ApplicantDetailsScreenState extends State<ApplicantDetailsScreen> {
               ...doc.files.asMap().entries.map((entry) {
                 final idx = entry.key;
                 final file = entry.value;
-                final fileSide = file.side != null
-                    ? ' (${file.side!.capitalizeFirst})'
-                    : '';
-                final fileName = (file.name?.trim().isNotEmpty == true)
-                    ? '${file.name!}$fileSide'
-                    : 'Attached Document #${idx + 1}$fileSide';
+                final fileName = _formatCleanFileName(
+                  label: label,
+                  rawName: file.name,
+                  extension: file.extension,
+                  side: file.side,
+                  index: idx,
+                  totalFiles: fileCount,
+                );
                 final fileUrl = (file.url?.isNotEmpty == true) ? file.url! : '';
 
                 return Padding(
