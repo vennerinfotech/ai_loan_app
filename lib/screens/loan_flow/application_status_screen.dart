@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import '../../controller/application_status_controller.dart';
 import '../../models/application_journey_model.dart';
 import '../../services/support_service.dart';
+import '../main_nav_screen.dart';
 
 /// Screen: "Application status" (Matching attached reference design)
 /// Features:
@@ -821,100 +822,83 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
     );
   }
 
-  /// Bottom Actions: Support Icon + Dynamic Next Action / "Continue application →"
+  /// Bottom Actions: Support Icon + "Continue application →"
   Widget _buildBottomBar(BuildContext context) {
-    return Obx(() {
-      final ctaLabel =
-          _statusController.applicationJourney.value?.nextAction?.label
-              ?.trim() ??
-          '';
-      final showLoanSteps =
-          _statusController.applicationJourney.value?.showLoanSteps;
-      final buttonText = ctaLabel.isNotEmpty
-          ? ctaLabel
-          : (showLoanSteps == false
-                ? 'Apply for loan'
-                : 'Continue application');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+      child: Row(
+        children: [
+          // Left: Support Chat Button
+          GestureDetector(
+            onTap: () => SupportService.openWhatsApp(),
+            child: Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.line, width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: AppColors.textDark,
+                  size: 20,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
 
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
-        child: Row(
-          children: [
-            // Left: Support Chat Button
-            GestureDetector(
-              onTap: () => SupportService.openWhatsApp(),
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.line, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
+          // Right: "Continue application →" CTA Button
+          Expanded(
+            child: SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () {
+                  Get.offAll(() => const MainNavScreen());
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.navy,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Continue application',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.amber,
+                      size: 18,
                     ),
                   ],
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    color: AppColors.textDark,
-                    size: 20,
-                  ),
-                ),
               ),
             ),
-            const SizedBox(width: 12),
-
-            // Right: Primary CTA Button
-            Expanded(
-              child: SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _statusController.handleBottomCta,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.navy,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          buttonText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.amber,
-                        size: 18,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    });
+          ),
+        ],
+      ),
+    );
   }
 }
 

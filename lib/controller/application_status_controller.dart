@@ -130,19 +130,6 @@ class ApplicationStatusController extends GetxController {
   }
 
   Future<void> handleBottomCta() async {
-    final nextAction = applicationJourney.value?.nextAction;
-    if (nextAction != null && Get.isRegistered<DashboardController>()) {
-      await Get.find<DashboardController>().handleJourneyNextAction(
-        nextAction,
-      );
-      await fetchApplicationJourney();
-      return;
-    }
-    if (applicationJourney.value?.showLoanSteps == false &&
-        Get.isRegistered<DashboardController>()) {
-      Get.find<DashboardController>().handleApplyLoan();
-      return;
-    }
     Get.offAll(() => const MainNavScreen());
   }
 }
