@@ -44,6 +44,7 @@ class ApplicationJourneyData {
   final bool? hasCoApplicant;
   final String? coApplicantStatus;
   final String? activeStep;
+  final bool? showLoanSteps;
   final ApplicationJourneySummary? summary;
   final List<ApplicationJourneyStep> steps;
   final ApplicationJourneyNextAction? nextAction;
@@ -60,6 +61,7 @@ class ApplicationJourneyData {
     this.hasCoApplicant,
     this.coApplicantStatus,
     this.activeStep,
+    this.showLoanSteps,
     this.summary,
     this.steps = const [],
     this.nextAction,
@@ -82,6 +84,7 @@ class ApplicationJourneyData {
       hasCoApplicant: _parseBool(json['has_co_applicant']),
       coApplicantStatus: json['co_applicant_status']?.toString(),
       activeStep: json['active_step']?.toString(),
+      showLoanSteps: _parseBool(json['show_loan_steps']),
       summary: json['summary'] is Map
           ? ApplicationJourneySummary.fromJson(
               Map<String, dynamic>.from(json['summary']),
@@ -126,6 +129,7 @@ class ApplicationJourneyData {
     if (hasCoApplicant != null) 'has_co_applicant': hasCoApplicant,
     if (coApplicantStatus != null) 'co_applicant_status': coApplicantStatus,
     if (activeStep != null) 'active_step': activeStep,
+    if (showLoanSteps != null) 'show_loan_steps': showLoanSteps,
     if (summary != null) 'summary': summary!.toJson(),
     'steps': steps.map((e) => e.toJson()).toList(),
     if (nextAction != null) 'next_action': nextAction!.toJson(),

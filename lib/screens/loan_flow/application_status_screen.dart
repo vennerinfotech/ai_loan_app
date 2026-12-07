@@ -78,24 +78,26 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
                         _buildTopHeroCard(_statusController),
                         const SizedBox(height: 22),
 
-                        // Journey Section Header
-                        Text(
-                          journey.header?.tag?.isNotEmpty == true
-                              ? journey.header!.tag!
-                              : 'Application Journey',
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.3,
+                        if (_statusController.shouldShowLoanSteps) ...[
+                          // Journey Section Header
+                          Text(
+                            journey.header?.tag?.isNotEmpty == true
+                                ? journey.header!.tag!
+                                : 'Application Journey',
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.3,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
+                          const SizedBox(height: 16),
 
-                        // Vertical Progress Stepper List
-                        _buildVerticalStepper(_statusController),
+                          // Vertical Progress Stepper List
+                          _buildVerticalStepper(_statusController),
+                        ],
 
                         // Footer Status Banner (if returned by API)
                         if (journey.footer?.message?.isNotEmpty == true) ...[
@@ -544,11 +546,18 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
       subtitle = rel?.isNotEmpty == true
           ? '${step.coApplicant!.name} ($rel)'
           : step.coApplicant!.name!;
-    } else if (step.lead?.loanApplicationNumber?.isNotEmpty == true) {
+    } else if (step.lead != null) {
+      final leadRef = step.lead!.loanApplicationNumber?.isNotEmpty == true
+          ? step.lead!.loanApplicationNumber!
+          : (step.lead!.id != null ? '#${step.lead!.id}' : '');
       final leadStatus = step.lead!.statusLabel;
-      subtitle = leadStatus?.isNotEmpty == true
-          ? '${step.lead!.loanApplicationNumber} • $leadStatus'
-          : step.lead!.loanApplicationNumber!;
+      if (leadRef.isNotEmpty && leadStatus?.isNotEmpty == true) {
+        subtitle = '$leadRef • $leadStatus';
+      } else if (leadRef.isNotEmpty) {
+        subtitle = leadRef;
+      } else if (leadStatus?.isNotEmpty == true) {
+        subtitle = leadStatus!;
+      }
     }
 
     final stepLabel = step.stepLabel?.trim() ?? '';
@@ -819,8 +828,13 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
           _statusController.applicationJourney.value?.nextAction?.label
               ?.trim() ??
           '';
-      final buttonText =
-          ctaLabel.isNotEmpty ? ctaLabel : 'Continue application';
+      final showLoanSteps =
+          _statusController.applicationJourney.value?.showLoanSteps;
+      final buttonText = ctaLabel.isNotEmpty
+          ? ctaLabel
+          : (showLoanSteps == false
+                ? 'Apply for loan'
+                : 'Continue application');
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),

@@ -17,6 +17,8 @@ import '../screens/feature_placeholder_screen.dart';
 import '../screens/cibil_score_screen.dart';
 import '../screens/loan_flow/choose_loan_type_screen.dart';
 import '../screens/loan_flow/add_co_applicant_screen.dart';
+import '../screens/loan_flow/applicant_details_screen.dart';
+import '../screens/loan_flow/recommended_loan_offers_screen.dart';
 import '../screens/loan_flow/application_status_screen.dart';
 import '../screens/active_applications_screen.dart';
 import 'apply_loan_controller.dart';
@@ -498,10 +500,33 @@ class DashboardController extends GetxController {
       return;
     }
 
+    if (screen.contains('offer') || screen.contains('recommend')) {
+      await Get.to(() => const RecommendedLoanOffersScreen());
+      await fetchDashboardData();
+      return;
+    }
+
+    if (screen.contains('applicant') ||
+        screen.contains('detail') ||
+        screen.contains('submitted') ||
+        screen.contains('lead') ||
+        (action?.label?.toLowerCase().contains('submitted') ?? false)) {
+      await Get.to(() => const ApplicantDetailsScreen());
+      await fetchDashboardData();
+      return;
+    }
+
     if (screen.contains('loan') ||
         screen.contains('employment') ||
         screen.contains('doc')) {
       await Get.to(() => const ChooseLoanTypeScreen());
+      await fetchDashboardData();
+      return;
+    }
+
+    if (applicationJourney.value?.isSubmitted == true &&
+        !screen.contains('status')) {
+      await Get.to(() => const ApplicantDetailsScreen());
       await fetchDashboardData();
       return;
     }

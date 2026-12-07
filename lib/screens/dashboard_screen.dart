@@ -59,7 +59,6 @@ class DashboardScreen extends StatelessWidget {
 
                         // Application Journey Stepper Card
                         _buildApplicationJourneyCard(controller),
-                        const SizedBox(height: 14),
 
                         // Active Application Section (Compact)
                         _buildActiveApplicationSection(controller),
@@ -662,8 +661,15 @@ class DashboardScreen extends StatelessWidget {
       final journey = controller.applicationJourney.value;
       if (journey == null) {
         if (controller.isJourneyLoading.value) {
-          return _buildJourneySkeletonCard();
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: _buildJourneySkeletonCard(),
+          );
         }
+        return const SizedBox.shrink();
+      }
+
+      if (journey.showLoanSteps == false) {
         return const SizedBox.shrink();
       }
 
@@ -682,6 +688,10 @@ class DashboardScreen extends StatelessWidget {
       final completedSteps =
           journey.summary?.completedSteps ??
           steps.where((s) => s.completed).length;
+      final allStepsCompleted =
+          steps.isNotEmpty &&
+          completedSteps >= totalSteps &&
+          steps.every((s) => s.completed);
       final hasRejection = journey.summary?.hasRejection == true;
       final progressPercent =
           journey.header?.progressPercent ?? journey.progressPercent ?? 0;
@@ -714,8 +724,10 @@ class DashboardScreen extends StatelessWidget {
         pillIcon = Icons.timelapse_rounded;
       }
 
-      return Container(
-        width: double.infinity,
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Container(
+          width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -861,8 +873,9 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
 
-            // Next Action CTA (if provided by API)
-            if (journey.nextAction?.label?.isNotEmpty == true) ...[
+            // Next Action CTA (only while steps remain incomplete)
+            if (!allStepsCompleted &&
+                journey.nextAction?.label?.isNotEmpty == true) ...[
               const SizedBox(height: 10),
               GestureDetector(
                 onTap: () =>
@@ -921,6 +934,7 @@ class DashboardScreen extends StatelessWidget {
               _buildJourneyFooterBanner(journey),
             ],
           ],
+        ),
         ),
       );
     });
@@ -1062,11 +1076,18 @@ class DashboardScreen extends StatelessWidget {
       detailLine = rel?.isNotEmpty == true
           ? '${step.coApplicant!.name} ($rel)'
           : step.coApplicant!.name;
-    } else if (step.lead?.loanApplicationNumber?.isNotEmpty == true) {
+    } else if (step.lead != null) {
+      final leadRef = step.lead!.loanApplicationNumber?.isNotEmpty == true
+          ? step.lead!.loanApplicationNumber!
+          : (step.lead!.id != null ? '#${step.lead!.id}' : '');
       final leadStatus = step.lead!.statusLabel;
-      detailLine = leadStatus?.isNotEmpty == true
-          ? '${step.lead!.loanApplicationNumber} • $leadStatus'
-          : step.lead!.loanApplicationNumber;
+      if (leadRef.isNotEmpty && leadStatus?.isNotEmpty == true) {
+        detailLine = '$leadRef • $leadStatus';
+      } else if (leadRef.isNotEmpty) {
+        detailLine = leadRef;
+      } else {
+        detailLine = leadStatus;
+      }
     } else if (step.active && step.description?.isNotEmpty == true) {
       detailLine = step.description;
     }

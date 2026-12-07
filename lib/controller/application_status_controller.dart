@@ -64,6 +64,9 @@ class ApplicationStatusController extends GetxController {
   List<ApplicationJourneyStep> get steps =>
       applicationJourney.value?.steps ?? const [];
 
+  bool get shouldShowLoanSteps =>
+      applicationJourney.value?.showLoanSteps != false && steps.isNotEmpty;
+
   int get totalSteps =>
       applicationJourney.value?.summary?.totalSteps ?? steps.length;
 
@@ -133,6 +136,11 @@ class ApplicationStatusController extends GetxController {
         nextAction,
       );
       await fetchApplicationJourney();
+      return;
+    }
+    if (applicationJourney.value?.showLoanSteps == false &&
+        Get.isRegistered<DashboardController>()) {
+      Get.find<DashboardController>().handleApplyLoan();
       return;
     }
     Get.offAll(() => const MainNavScreen());
