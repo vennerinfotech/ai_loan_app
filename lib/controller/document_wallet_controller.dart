@@ -14,6 +14,7 @@ class DocumentWalletController extends GetxController {
 
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
+  final expandedLoanMap = <String, bool>{}.obs;
 
   final documents = <WalletDocumentModel>[].obs;
 
@@ -78,6 +79,17 @@ class DocumentWalletController extends GetxController {
 
   void onSearchChanged(String val) {
     searchQuery.value = val;
+  }
+
+  bool isLoanExpanded(String key, {bool defaultExpanded = false}) {
+    return expandedLoanMap[key] ?? defaultExpanded;
+  }
+
+  void toggleLoanExpanded(String key, {bool defaultExpanded = false}) {
+    expandedLoanMap[key] = !isLoanExpanded(
+      key,
+      defaultExpanded: defaultExpanded,
+    );
   }
 
   /// Updates or replaces the document image (front or back) in memory
