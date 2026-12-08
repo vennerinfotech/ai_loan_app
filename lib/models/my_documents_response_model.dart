@@ -5,16 +5,14 @@ import 'add_co_applicant_model.dart' show CoAppDocumentAccess;
 class MyDocumentsResponseData {
   final MyDocumentsUser? user;
   final MyDocumentItem? document;
-  final MyDocumentUrls? documentUrls;
-  final List<MyDocumentsCoApplicant> coApplicants;
-  final List<MyDocumentsLead> leads;
+  final List<MyDocumentsApplicantDocument> applicantDocuments;
+  final List<MyDocumentsLoanApplication> loanApplications;
 
   MyDocumentsResponseData({
     this.user,
     this.document,
-    this.documentUrls,
-    this.coApplicants = const [],
-    this.leads = const [],
+    this.applicantDocuments = const [],
+    this.loanApplications = const [],
   });
 
   factory MyDocumentsResponseData.fromJson(Map<String, dynamic> json) {
@@ -24,31 +22,30 @@ class MyDocumentsResponseData {
         : json;
 
     return MyDocumentsResponseData(
-      user: data['user'] != null && data['user'] is Map<String, dynamic>
-          ? MyDocumentsUser.fromJson(data['user'] as Map<String, dynamic>)
+      user: data['user'] is Map
+          ? MyDocumentsUser.fromJson(Map<String, dynamic>.from(data['user']))
           : null,
-      document:
-          data['document'] != null && data['document'] is Map<String, dynamic>
-          ? MyDocumentItem.fromJson(data['document'] as Map<String, dynamic>)
+      document: data['document'] is Map
+          ? MyDocumentItem.fromJson(Map<String, dynamic>.from(data['document']))
           : null,
-      documentUrls:
-          data['document_urls'] != null &&
-              data['document_urls'] is Map<String, dynamic>
-          ? MyDocumentUrls.fromJson(
-              data['document_urls'] as Map<String, dynamic>,
-            )
-          : null,
-      coApplicants:
-          data['co_applicants'] != null && data['co_applicants'] is List
-          ? (data['co_applicants'] as List)
-                .whereType<Map<String, dynamic>>()
-                .map((e) => MyDocumentsCoApplicant.fromJson(e))
+      applicantDocuments: data['applicant_documents'] is List
+          ? (data['applicant_documents'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentsApplicantDocument.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
                 .toList()
           : const [],
-      leads: data['leads'] != null && data['leads'] is List
+      loanApplications: data['leads'] is List
           ? (data['leads'] as List)
-                .whereType<Map<String, dynamic>>()
-                .map((e) => MyDocumentsLead.fromJson(e))
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentsLoanApplication.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
                 .toList()
           : const [],
     );
@@ -57,9 +54,8 @@ class MyDocumentsResponseData {
   Map<String, dynamic> toJson() => {
     if (user != null) 'user': user!.toJson(),
     if (document != null) 'document': document!.toJson(),
-    if (documentUrls != null) 'document_urls': documentUrls!.toJson(),
-    'co_applicants': coApplicants.map((e) => e.toJson()).toList(),
-    'leads': leads.map((e) => e.toJson()).toList(),
+    'applicant_documents': applicantDocuments.map((e) => e.toJson()).toList(),
+    'leads': loanApplications.map((e) => e.toJson()).toList(),
   };
 }
 
@@ -99,44 +95,129 @@ class MyDocumentsUser {
   };
 }
 
-class MyDocumentUrls {
-  final List<MyDocumentFileItem> aadhaar;
-  final List<MyDocumentFileItem> pan;
-  final List<MyDocumentFileItem> incomeProofs;
+class MyDocumentItem {
+  final int? id;
+  final dynamic userId;
+  final dynamic customerId;
+  final String? customerName;
+  final String? aadharCardNumber;
+  final String? aadhaarStatus;
+  final String? aadhaarRejectReason;
+  final String? panCardNumber;
+  final String? panStatus;
+  final String? panRejectReason;
+  final dynamic cibilScore;
+  final String? createdAt;
+  final String? updatedAt;
 
-  MyDocumentUrls({
-    this.aadhaar = const [],
-    this.pan = const [],
-    this.incomeProofs = const [],
+  MyDocumentItem({
+    this.id,
+    this.userId,
+    this.customerId,
+    this.customerName,
+    this.aadharCardNumber,
+    this.aadhaarStatus,
+    this.aadhaarRejectReason,
+    this.panCardNumber,
+    this.panStatus,
+    this.panRejectReason,
+    this.cibilScore,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  factory MyDocumentUrls.fromJson(Map<String, dynamic> json) {
-    return MyDocumentUrls(
-      aadhaar: _parseFiles(json['aadhaar']),
-      pan: _parseFiles(json['pan']),
-      incomeProofs: _parseFiles(json['income_proofs']),
+  factory MyDocumentItem.fromJson(Map<String, dynamic> json) {
+    return MyDocumentItem(
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
+      userId: json['user_id'],
+      customerId: json['customer_id'],
+      customerName: json['customer_name']?.toString(),
+      aadharCardNumber: json['aadhar_card_number']?.toString(),
+      aadhaarStatus: json['aadhaar_status']?.toString(),
+      aadhaarRejectReason: json['aadhaar_reject_reason']?.toString(),
+      panCardNumber: json['pan_card_number']?.toString(),
+      panStatus: json['pan_status']?.toString(),
+      panRejectReason: json['pan_reject_reason']?.toString(),
+      cibilScore: json['cibil_score'],
+      createdAt: json['created_at']?.toString(),
+      updatedAt: json['updated_at']?.toString(),
     );
   }
 
-  static List<MyDocumentFileItem> _parseFiles(dynamic list) {
-    if (list is List) {
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map((e) => MyDocumentFileItem.fromJson(e))
-          .toList();
-    }
-    return const [];
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    if (userId != null) 'user_id': userId,
+    if (customerId != null) 'customer_id': customerId,
+    if (customerName != null) 'customer_name': customerName,
+    if (aadharCardNumber != null) 'aadhar_card_number': aadharCardNumber,
+    if (aadhaarStatus != null) 'aadhaar_status': aadhaarStatus,
+    if (aadhaarRejectReason != null)
+      'aadhaar_reject_reason': aadhaarRejectReason,
+    if (panCardNumber != null) 'pan_card_number': panCardNumber,
+    if (panStatus != null) 'pan_status': panStatus,
+    if (panRejectReason != null) 'pan_reject_reason': panRejectReason,
+    if (cibilScore != null) 'cibil_score': cibilScore,
+    if (createdAt != null) 'created_at': createdAt,
+    if (updatedAt != null) 'updated_at': updatedAt,
+  };
+}
+
+class MyDocumentsApplicantDocument {
+  final String? key;
+  final String? title;
+  final String? numberMasked;
+  final String? status;
+  final String? verificationStatus;
+  final dynamic cibilScore;
+  final List<MyDocumentFileItem> files;
+
+  MyDocumentsApplicantDocument({
+    this.key,
+    this.title,
+    this.numberMasked,
+    this.status,
+    this.verificationStatus,
+    this.cibilScore,
+    this.files = const [],
+  });
+
+  factory MyDocumentsApplicantDocument.fromJson(Map<String, dynamic> json) {
+    return MyDocumentsApplicantDocument(
+      key: json['key']?.toString(),
+      title: json['title']?.toString(),
+      numberMasked: json['number_masked']?.toString(),
+      status: json['status']?.toString(),
+      verificationStatus: json['verification_status']?.toString(),
+      cibilScore: json['cibil_score'],
+      files: json['files'] is List
+          ? (json['files'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentFileItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+    );
   }
 
   Map<String, dynamic> toJson() => {
-    'aadhaar': aadhaar.map((e) => e.toJson()).toList(),
-    'pan': pan.map((e) => e.toJson()).toList(),
-    'income_proofs': incomeProofs.map((e) => e.toJson()).toList(),
+    if (key != null) 'key': key,
+    if (title != null) 'title': title,
+    if (numberMasked != null) 'number_masked': numberMasked,
+    if (status != null) 'status': status,
+    if (verificationStatus != null) 'verification_status': verificationStatus,
+    if (cibilScore != null) 'cibil_score': cibilScore,
+    'files': files.map((e) => e.toJson()).toList(),
   };
 }
 
 class MyDocumentFileItem {
   final int? index;
+  final String? docKey;
   final String? side;
   final String? name;
   final String? status;
@@ -146,6 +227,7 @@ class MyDocumentFileItem {
 
   MyDocumentFileItem({
     this.index,
+    this.docKey,
     this.side,
     this.name,
     this.status,
@@ -159,6 +241,7 @@ class MyDocumentFileItem {
       index: json['index'] is int
           ? json['index']
           : int.tryParse(json['index']?.toString() ?? ''),
+      docKey: json['doc_key']?.toString(),
       side: json['side']?.toString(),
       name: json['name']?.toString(),
       status: json['status']?.toString(),
@@ -172,6 +255,7 @@ class MyDocumentFileItem {
 
   Map<String, dynamic> toJson() => {
     if (index != null) 'index': index,
+    if (docKey != null) 'doc_key': docKey,
     if (side != null) 'side': side,
     if (name != null) 'name': name,
     if (status != null) 'status': status,
@@ -181,303 +265,211 @@ class MyDocumentFileItem {
   };
 }
 
-class MyDocumentItem {
+class MyDocumentsLoanApplication {
   final int? id;
-  final dynamic userId;
-  final dynamic customerId;
-  final String? customerName;
-  final String? aadharCardNumber;
-  final String? aadharCardImage;
-  final String? panCardNumber;
-  final String? panCardImage;
-  final String? createdAt;
-  final String? updatedAt;
-  final dynamic cibilScore;
-  final String? aadhaarStatus;
-  final String? aadhaarRejectReason;
-  final String? panStatus;
-  final String? panRejectReason;
-  final String? businessProofImage;
-  final String? salariedProofImage;
-
-  MyDocumentItem({
-    this.id,
-    this.userId,
-    this.customerId,
-    this.customerName,
-    this.aadharCardNumber,
-    this.aadharCardImage,
-    this.panCardNumber,
-    this.panCardImage,
-    this.createdAt,
-    this.updatedAt,
-    this.cibilScore,
-    this.aadhaarStatus,
-    this.aadhaarRejectReason,
-    this.panStatus,
-    this.panRejectReason,
-    this.businessProofImage,
-    this.salariedProofImage,
-  });
-
-  factory MyDocumentItem.fromJson(Map<String, dynamic> json) {
-    return MyDocumentItem(
-      id: json['id'] is int
-          ? json['id']
-          : int.tryParse(json['id']?.toString() ?? ''),
-      userId: json['user_id'],
-      customerId: json['customer_id'],
-      customerName: json['customer_name']?.toString(),
-      aadharCardNumber: json['aadhar_card_number']?.toString(),
-      aadharCardImage: json['aadhar_card_image']?.toString(),
-      panCardNumber: json['pan_card_number']?.toString(),
-      panCardImage: json['pan_card_image']?.toString(),
-      createdAt: json['created_at']?.toString(),
-      updatedAt: json['updated_at']?.toString(),
-      cibilScore: json['cibil_score'],
-      aadhaarStatus: json['aadhaar_status']?.toString(),
-      aadhaarRejectReason: json['aadhaar_reject_reason']?.toString(),
-      panStatus: json['pan_status']?.toString(),
-      panRejectReason: json['pan_reject_reason']?.toString(),
-      businessProofImage: json['business_proof_image']?.toString(),
-      salariedProofImage: json['salaried_proof_image']?.toString(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    if (id != null) 'id': id,
-    if (userId != null) 'user_id': userId,
-    if (customerId != null) 'customer_id': customerId,
-    if (customerName != null) 'customer_name': customerName,
-    if (aadharCardNumber != null) 'aadhar_card_number': aadharCardNumber,
-    if (aadharCardImage != null) 'aadhar_card_image': aadharCardImage,
-    if (panCardNumber != null) 'pan_card_number': panCardNumber,
-    if (panCardImage != null) 'pan_card_image': panCardImage,
-    if (createdAt != null) 'created_at': createdAt,
-    if (updatedAt != null) 'updated_at': updatedAt,
-    if (cibilScore != null) 'cibil_score': cibilScore,
-    if (aadhaarStatus != null) 'aadhaar_status': aadhaarStatus,
-    if (aadhaarRejectReason != null)
-      'aadhaar_reject_reason': aadhaarRejectReason,
-    if (panStatus != null) 'pan_status': panStatus,
-    if (panRejectReason != null) 'pan_reject_reason': panRejectReason,
-    if (businessProofImage != null) 'business_proof_image': businessProofImage,
-    if (salariedProofImage != null) 'salaried_proof_image': salariedProofImage,
-  };
-}
-
-class MyDocumentsCoApplicant {
-  final int? id;
-  final dynamic userId;
-  final String? name;
-  final String? email;
-  final String? phone;
-  final String? panCardNumber;
-  final String? aadhaarCardNumber;
-  final String? dateOfBirth;
-  final String? gender;
-  final String? address;
-  final String? relationship;
-  final String? profileImage;
-  final String? aadhaarCardImage;
-  final String? panCardImage;
-  final String? employmentType;
-  final dynamic documents;
-  final String? applicantType;
-  final String? createdAt;
-  final String? updatedAt;
-  final String? panCardImageUrl;
-  final List<MyDocumentFileItem> aadhaarCardImageUrls;
-  final dynamic documentUrls;
-  final CoAppDocumentAccess? documentAccess;
-
-  MyDocumentsCoApplicant({
-    this.id,
-    this.userId,
-    this.name,
-    this.email,
-    this.phone,
-    this.panCardNumber,
-    this.aadhaarCardNumber,
-    this.dateOfBirth,
-    this.gender,
-    this.address,
-    this.relationship,
-    this.profileImage,
-    this.aadhaarCardImage,
-    this.panCardImage,
-    this.employmentType,
-    this.documents,
-    this.applicantType,
-    this.createdAt,
-    this.updatedAt,
-    this.panCardImageUrl,
-    this.aadhaarCardImageUrls = const [],
-    this.documentUrls,
-    this.documentAccess,
-  });
-
-  factory MyDocumentsCoApplicant.fromJson(Map<String, dynamic> json) {
-    return MyDocumentsCoApplicant(
-      id: json['id'] is int
-          ? json['id']
-          : int.tryParse(json['id']?.toString() ?? ''),
-      userId: json['user_id'],
-      name: json['name']?.toString(),
-      email: json['email']?.toString(),
-      phone: json['phone']?.toString(),
-      panCardNumber: json['pan_card_number']?.toString(),
-      aadhaarCardNumber: json['aadhaar_card_number']?.toString(),
-      dateOfBirth: json['date_of_birth']?.toString(),
-      gender: json['gender']?.toString(),
-      address: json['address']?.toString(),
-      relationship: json['relationship']?.toString(),
-      profileImage: json['profile_image']?.toString(),
-      aadhaarCardImage: json['aadhaar_card_image']?.toString(),
-      panCardImage: json['pan_card_image']?.toString(),
-      employmentType: json['employment_type']?.toString(),
-      documents: json['documents'],
-      applicantType: json['applicant_type']?.toString(),
-      createdAt: json['created_at']?.toString(),
-      updatedAt: json['updated_at']?.toString(),
-      panCardImageUrl: json['pan_card_image_url']?.toString(),
-      aadhaarCardImageUrls: json['aadhaar_card_image_urls'] is List
-          ? (json['aadhaar_card_image_urls'] as List)
-                .whereType<Map<String, dynamic>>()
-                .map((e) => MyDocumentFileItem.fromJson(e))
-                .toList()
-          : const [],
-      documentUrls: json['document_urls'],
-      documentAccess:
-          json['document_access'] != null &&
-              json['document_access'] is Map<String, dynamic>
-          ? CoAppDocumentAccess.fromJson(
-              json['document_access'] as Map<String, dynamic>,
-            )
-          : null,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    if (id != null) 'id': id,
-    if (userId != null) 'user_id': userId,
-    if (name != null) 'name': name,
-    if (email != null) 'email': email,
-    if (phone != null) 'phone': phone,
-    if (panCardNumber != null) 'pan_card_number': panCardNumber,
-    if (aadhaarCardNumber != null) 'aadhaar_card_number': aadhaarCardNumber,
-    if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
-    if (gender != null) 'gender': gender,
-    if (address != null) 'address': address,
-    if (relationship != null) 'relationship': relationship,
-    if (profileImage != null) 'profile_image': profileImage,
-    if (aadhaarCardImage != null) 'aadhaar_card_image': aadhaarCardImage,
-    if (panCardImage != null) 'pan_card_image': panCardImage,
-    if (employmentType != null) 'employment_type': employmentType,
-    if (documents != null) 'documents': documents,
-    if (applicantType != null) 'applicant_type': applicantType,
-    if (createdAt != null) 'created_at': createdAt,
-    if (updatedAt != null) 'updated_at': updatedAt,
-    if (panCardImageUrl != null) 'pan_card_image_url': panCardImageUrl,
-    'aadhaar_card_image_urls': aadhaarCardImageUrls
-        .map((e) => e.toJson())
-        .toList(),
-  };
-}
-
-class MyDocumentsLead {
-  final int? id;
-  final dynamic userId;
+  final String? title;
+  final String? displayTitle;
   final String? loanType;
   final dynamic loanAmount;
   final String? employmentType;
   final String? status;
-  final String? createdAt;
-  final String? updatedAt;
-  final String? bankStatement;
-  final String? salariedProofImage;
-  final String? businessProofImage;
-  final String? form16Itr;
-  final String? latestSalarySlips;
-  final String? salaryLetterpad;
-  final String? gstRegistration;
-  final String? udyamRegistration;
-  final String? otherDoc;
-  final Map<String, List<MyDocumentFileItem>> documentFiles;
+  final String? appliedAt;
+  final List<MyDocumentsNestedDocument> documents;
+  final List<MyDocumentsNestedCoApplicant> coApplicants;
 
-  MyDocumentsLead({
+  MyDocumentsLoanApplication({
     this.id,
-    this.userId,
+    this.title,
+    this.displayTitle,
     this.loanType,
     this.loanAmount,
     this.employmentType,
     this.status,
-    this.createdAt,
-    this.updatedAt,
-    this.bankStatement,
-    this.salariedProofImage,
-    this.businessProofImage,
-    this.form16Itr,
-    this.latestSalarySlips,
-    this.salaryLetterpad,
-    this.gstRegistration,
-    this.udyamRegistration,
-    this.otherDoc,
-    this.documentFiles = const {},
+    this.appliedAt,
+    this.documents = const [],
+    this.coApplicants = const [],
   });
 
-  factory MyDocumentsLead.fromJson(Map<String, dynamic> json) {
-    return MyDocumentsLead(
+  factory MyDocumentsLoanApplication.fromJson(Map<String, dynamic> json) {
+    return MyDocumentsLoanApplication(
       id: json['id'] is int
           ? json['id']
           : int.tryParse(json['id']?.toString() ?? ''),
-      userId: json['user_id'],
+      title: json['title']?.toString(),
+      displayTitle: json['display_title']?.toString(),
       loanType: json['loan_type']?.toString(),
       loanAmount: json['loan_amount'],
       employmentType: json['employment_type']?.toString(),
       status: json['status']?.toString(),
-      createdAt: json['created_at']?.toString(),
-      updatedAt: json['updated_at']?.toString(),
-      bankStatement: json['bank_statement']?.toString(),
-      salariedProofImage: json['salaried_proof_image']?.toString(),
-      businessProofImage: json['business_proof_image']?.toString(),
-      form16Itr: json['form_16_itr']?.toString(),
-      latestSalarySlips: json['latest_salary_slips']?.toString(),
-      salaryLetterpad: json['salary_letterpad']?.toString(),
-      gstRegistration: json['gst_registration']?.toString(),
-      udyamRegistration: json['udyam_registration']?.toString(),
-      otherDoc: json['other_doc']?.toString(),
-      documentFiles: _parseLeadDocumentFiles(json['document_files']),
+      appliedAt: json['applied_at']?.toString(),
+      documents: json['uploaded_documents'] is List
+          ? (json['uploaded_documents'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentsNestedDocument.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      coApplicants: json['co_applicants'] is List
+          ? (json['co_applicants'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentsNestedCoApplicant.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
     );
-  }
-
-  static Map<String, List<MyDocumentFileItem>> _parseLeadDocumentFiles(
-    dynamic raw,
-  ) {
-    if (raw is Map<String, dynamic>) {
-      final Map<String, List<MyDocumentFileItem>> result = {};
-      raw.forEach((key, val) {
-        if (val is List) {
-          result[key] = val
-              .whereType<Map<String, dynamic>>()
-              .map((e) => MyDocumentFileItem.fromJson(e))
-              .toList();
-        }
-      });
-      return result;
-    }
-    return const {};
   }
 
   Map<String, dynamic> toJson() => {
     if (id != null) 'id': id,
-    if (userId != null) 'user_id': userId,
+    if (title != null) 'title': title,
+    if (displayTitle != null) 'display_title': displayTitle,
     if (loanType != null) 'loan_type': loanType,
     if (loanAmount != null) 'loan_amount': loanAmount,
     if (employmentType != null) 'employment_type': employmentType,
     if (status != null) 'status': status,
-    if (createdAt != null) 'created_at': createdAt,
-    if (updatedAt != null) 'updated_at': updatedAt,
-    if (bankStatement != null) 'bank_statement': bankStatement,
+    if (appliedAt != null) 'applied_at': appliedAt,
+    'uploaded_documents': documents.map((e) => e.toJson()).toList(),
+    'co_applicants': coApplicants.map((e) => e.toJson()).toList(),
+  };
+}
+
+class MyDocumentsNestedDocument {
+  final String? key;
+  final String? label;
+  final String? status;
+  final bool uploaded;
+  final List<MyDocumentFileItem> files;
+
+  MyDocumentsNestedDocument({
+    this.key,
+    this.label,
+    this.status,
+    this.uploaded = true,
+    this.files = const [],
+  });
+
+  factory MyDocumentsNestedDocument.fromJson(Map<String, dynamic> json) {
+    return MyDocumentsNestedDocument(
+      key: json['key']?.toString(),
+      label: json['label']?.toString(),
+      status: json['status']?.toString(),
+      uploaded: json['uploaded'] is bool
+          ? json['uploaded'] as bool
+          : (json['uploaded']?.toString() != 'false'),
+      files: json['files'] is List
+          ? (json['files'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentFileItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    if (key != null) 'key': key,
+    if (label != null) 'label': label,
+    if (status != null) 'status': status,
+    'uploaded': uploaded,
+    'files': files.map((e) => e.toJson()).toList(),
+  };
+}
+
+class MyDocumentsNestedCoApplicant {
+  final int? id;
+  final String? name;
+  final String? displayLabel;
+  final String? relationship;
+  final String? phone;
+  final String? email;
+  final String? applicantType;
+  final String? employmentType;
+  final String? aadhaarNumberMasked;
+  final String? panNumberMasked;
+  final String? profileImageUrl;
+  final String? addedAt;
+  final CoAppDocumentAccess? documentAccess;
+  final List<MyDocumentsNestedDocument> documents;
+  final String? detailsEndpoint;
+
+  MyDocumentsNestedCoApplicant({
+    this.id,
+    this.name,
+    this.displayLabel,
+    this.relationship,
+    this.phone,
+    this.email,
+    this.applicantType,
+    this.employmentType,
+    this.aadhaarNumberMasked,
+    this.panNumberMasked,
+    this.profileImageUrl,
+    this.addedAt,
+    this.documentAccess,
+    this.documents = const [],
+    this.detailsEndpoint,
+  });
+
+  factory MyDocumentsNestedCoApplicant.fromJson(Map<String, dynamic> json) {
+    return MyDocumentsNestedCoApplicant(
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? ''),
+      name: json['name']?.toString(),
+      displayLabel: json['display_label']?.toString(),
+      relationship: json['relationship']?.toString(),
+      phone: json['phone']?.toString(),
+      email: json['email']?.toString(),
+      applicantType: json['applicant_type']?.toString(),
+      employmentType: json['employment_type']?.toString(),
+      aadhaarNumberMasked: json['aadhaar_number_masked']?.toString(),
+      panNumberMasked: json['pan_number_masked']?.toString(),
+      profileImageUrl: json['profile_image_url']?.toString(),
+      addedAt: json['added_at']?.toString(),
+      documentAccess: json['document_access'] is Map
+          ? CoAppDocumentAccess.fromJson(
+              Map<String, dynamic>.from(json['document_access']),
+            )
+          : null,
+      documents: json['uploaded_documents'] is List
+          ? (json['uploaded_documents'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => MyDocumentsNestedDocument.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      detailsEndpoint: json['details_endpoint']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    if (name != null) 'name': name,
+    if (displayLabel != null) 'display_label': displayLabel,
+    if (relationship != null) 'relationship': relationship,
+    if (phone != null) 'phone': phone,
+    if (email != null) 'email': email,
+    if (applicantType != null) 'applicant_type': applicantType,
+    if (employmentType != null) 'employment_type': employmentType,
+    if (aadhaarNumberMasked != null)
+      'aadhaar_number_masked': aadhaarNumberMasked,
+    if (panNumberMasked != null) 'pan_number_masked': panNumberMasked,
+    if (profileImageUrl != null) 'profile_image_url': profileImageUrl,
+    if (addedAt != null) 'added_at': addedAt,
+    if (documentAccess != null) 'document_access': documentAccess!.toJson(),
+    'uploaded_documents': documents.map((e) => e.toJson()).toList(),
+    if (detailsEndpoint != null) 'details_endpoint': detailsEndpoint,
   };
 }

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
+import '../controller/document_wallet_controller.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'dashboard_screen.dart';
 import 'emi_calculator_screen.dart';
@@ -128,6 +129,10 @@ class _MainNavScreenState extends State<MainNavScreen> {
                       controller.handleApplyLoan(featureName: 'Apply for loan');
                     } else {
                       controller.currentNavIndex.value = index;
+                      if (index == 3 &&
+                          Get.isRegistered<DocumentWalletController>()) {
+                        Get.find<DocumentWalletController>().fetchMyDocuments();
+                      }
                     }
                   },
                 ),

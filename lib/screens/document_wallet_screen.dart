@@ -37,14 +37,8 @@ class DocumentWalletScreen extends StatelessWidget {
 
             // Search Bar
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-              child: _buildSearchBar(controller),
-            ),
-
-            // Top Side Filter Chips for 3 Sections
-            Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: _buildSectionFilterChips(controller),
+              child: _buildSearchBar(controller),
             ),
 
             // Main Content Area with Pull-to-Refresh
@@ -60,33 +54,16 @@ class DocumentWalletScreen extends StatelessWidget {
                   }
 
                   final data = controller.myDocumentsData.value;
-                  if (data == null) {
+                  if (data == null || controller.isEmptyWallet) {
                     return _buildEmptyState(context);
                   }
 
                   final query = controller.searchQuery.value
                       .trim()
                       .toLowerCase();
-                  final selected = controller.selectedSection.value;
-                  final isFilterApplied = selected != 'All';
 
-                  if (selected == 'All' && controller.isEmptyWallet) {
-                    return _buildEmptyState(context);
-                  }
-
-                  final showApplicant =
-                      (selected == 'All' || selected == 'Applicant') &&
-                      controller.hasApplicantDocuments;
-                  final showCoApplicant =
-                      (selected == 'All' || selected == 'Co-Applicant') &&
-                      controller.coApplicantsWithDocuments.isNotEmpty;
-                  final showLoanApp =
-                      (selected == 'All' || selected == 'Loan Application') &&
-                      controller.leadsWithDocuments.isNotEmpty;
-
-                  if (!showApplicant && !showCoApplicant && !showLoanApp) {
-                    return _buildEmptySectionState(context, selected);
-                  }
+                  final showApplicant = controller.hasApplicantDocuments;
+                  final showLoanApps = controller.hasLoanApplications;
 
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -98,13 +75,13 @@ class DocumentWalletScreen extends StatelessWidget {
                           context,
                           data,
                           query,
-                          showTitle: !isFilterApplied,
+                          showTitle: true,
                         ),
-                        if (showCoApplicant || showLoanApp)
+                        if (showLoanApps)
                           const Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: 20,
-                              vertical: 6,
+                              vertical: 8,
                             ),
                             child: Divider(
                               height: 1,
@@ -114,35 +91,13 @@ class DocumentWalletScreen extends StatelessWidget {
                           ),
                       ],
 
-                      // Section 2: Co-Applicant Documents
-                      if (showCoApplicant) ...[
-                        _buildCoApplicantDocumentsSection(
+                      // Section 2: Loan Application Documents (with nested Co-Applicants)
+                      if (showLoanApps)
+                        _buildLoanApplicationsSection(
                           context,
-                          controller.coApplicantsWithDocuments,
+                          controller,
+                          controller.loanApplications,
                           query,
-                          showTitle: !isFilterApplied,
-                        ),
-                        if (showLoanApp)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 6,
-                            ),
-                            child: Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: AppColors.line,
-                            ),
-                          ),
-                      ],
-
-                      // Section 3: Loan Application Documents
-                      if (showLoanApp)
-                        _buildLoanApplicationDocumentsSection(
-                          context,
-                          controller.leadsWithDocuments,
-                          query,
-                          showTitle: !isFilterApplied,
                         ),
                     ],
                   );
@@ -165,177 +120,99 @@ class DocumentWalletScreen extends StatelessWidget {
     String query, {
     bool showTitle = true,
   }) {
-    final doc = data.document;
-    if (doc == null) return const SizedBox.shrink();
+    if (data.applicantDocuments.isEmpty) return const SizedBox.shrink();
 
+    final doc = data.document;
     final List<Widget> cards = [];
 
-    // 1. Aadhaar Card
-    final hasAadhaar =
-        doc.aadharCardNumber != null ||
-        doc.aadharCardImage != null ||
-        (data.documentUrls?.aadhaar.isNotEmpty ?? false);
+    for (final item in data.applicantDocuments) {
+      final key = (item.key ?? '').toLowerCase();
+      final isCreditReport = key == 'credit_report';
+      final isAadhaar = key == 'aadhaar';
+      final isPan = key == 'pan';
 
-    if (hasAadhaar) {
-      final title = 'Aadhaar Card';
-      final idNumber = _maskAadhaar(doc.aadharCardNumber);
-      final subtitle = 'Identity Number: $idNumber';
+      final title = (item.title != null && item.title!.isNotEmpty)
+          ? item.title!
+          : (isAadhaar
+                ? 'Aadhaar Card'
+                : isPan
+                ? 'PAN Card'
+                : isCreditReport
+                ? 'Credit Report (CIBIL)'
+                : 'Document');
 
-      if (query.isEmpty ||
-          title.toLowerCase().contains(query) ||
-          subtitle.toLowerCase().contains(query)) {
-        final List<String> aadhaarUrls = [];
-        if (data.documentUrls?.aadhaar.isNotEmpty ?? false) {
-          for (final f in data.documentUrls!.aadhaar) {
-            if (f.url != null && f.url!.isNotEmpty) {
-              aadhaarUrls.add(f.url!);
-            }
-          }
-        } else if (doc.aadharCardImage != null &&
-            doc.aadharCardImage!.isNotEmpty) {
-          aadhaarUrls.add(
-            doc.aadharCardImage!.startsWith('http')
-                ? doc.aadharCardImage!
-                : 'https://app.crm.finsphereai.com/storage/${doc.aadharCardImage}',
-          );
-        }
-
-        final status =
-            (doc.aadhaarStatus != null && doc.aadhaarStatus!.isNotEmpty)
-            ? doc.aadhaarStatus!.capitalizeFirst ?? 'Uploaded'
-            : 'Uploaded';
-
-        cards.add(
-          _buildAppThemeCard(
-            title: title,
-            subtitle: subtitle,
-            badgeText: status,
-            icon: Icons.badge_outlined,
-            isFeatured: true, // featured card with purple-navy gradient
-            onTap: () {
-              final List<DocumentDetailImageItem> images = [];
-              if (data.documentUrls?.aadhaar.isNotEmpty ?? false) {
-                images.addAll(
-                  data.documentUrls!.aadhaar.map(
-                    (e) => DocumentDetailImageItem.fromMyDocumentFileItem(e),
-                  ),
-                );
-              } else {
-                for (final u in aadhaarUrls) {
-                  images.add(DocumentDetailImageItem(url: u, isImage: true));
-                }
-              }
-              Get.to(
-                () => DocumentViewScreen(
-                  detail: DocumentDetailModel(
-                    type: 'aadhaar',
-                    title: 'Aadhaar Card',
-                    number: doc.aadharCardNumber,
-                    status: status,
-                    imageUrls: images,
-                    createdAt: doc.createdAt,
-                    updatedAt: doc.updatedAt,
-                  ),
-                ),
-              );
-            },
-          ),
-        );
+      final String subtitle;
+      if (isCreditReport) {
+        final scoreStr =
+            (item.cibilScore ?? doc?.cibilScore)?.toString() ?? '--';
+        subtitle = 'Latest Score: $scoreStr';
+      } else if (isAadhaar) {
+        subtitle = 'Identity Number: ${item.numberMasked ?? 'Identity Proof'}';
+      } else if (isPan) {
+        subtitle = 'Tax ID: ${item.numberMasked ?? 'Tax ID'}';
+      } else if (item.numberMasked != null && item.numberMasked!.isNotEmpty) {
+        subtitle = item.numberMasked!;
+      } else {
+        subtitle =
+            '${item.files.length} file${item.files.length == 1 ? '' : 's'}';
       }
-    }
 
-    // 2. PAN Card
-    final hasPan =
-        doc.panCardNumber != null ||
-        doc.panCardImage != null ||
-        (data.documentUrls?.pan.isNotEmpty ?? false);
-
-    if (hasPan) {
-      final title = 'PAN Card';
-      final taxId = _maskPan(doc.panCardNumber);
-      final subtitle = 'Tax ID: $taxId';
-
-      if (query.isEmpty ||
-          title.toLowerCase().contains(query) ||
-          subtitle.toLowerCase().contains(query)) {
-        final List<String> panUrls = [];
-        if (data.documentUrls?.pan.isNotEmpty ?? false) {
-          for (final f in data.documentUrls!.pan) {
-            if (f.url != null && f.url!.isNotEmpty) {
-              panUrls.add(f.url!);
-            }
-          }
-        } else if (doc.panCardImage != null && doc.panCardImage!.isNotEmpty) {
-          panUrls.add(
-            doc.panCardImage!.startsWith('http')
-                ? doc.panCardImage!
-                : 'https://app.crm.finsphereai.com/storage/${doc.panCardImage}',
-          );
-        }
-
-        final status = (doc.panStatus != null && doc.panStatus!.isNotEmpty)
-            ? doc.panStatus!.capitalizeFirst ?? 'Uploaded'
-            : 'Uploaded';
-
-        cards.add(
-          _buildAppThemeCard(
-            title: title,
-            subtitle: subtitle,
-            badgeText: status,
-            icon: Icons.credit_card_rounded,
-            onTap: () {
-              final List<DocumentDetailImageItem> images = [];
-              if (data.documentUrls?.pan.isNotEmpty ?? false) {
-                images.addAll(
-                  data.documentUrls!.pan.map(
-                    (e) => DocumentDetailImageItem.fromMyDocumentFileItem(e),
-                  ),
-                );
-              } else {
-                for (final u in panUrls) {
-                  images.add(DocumentDetailImageItem(url: u, isImage: true));
-                }
-              }
-              Get.to(
-                () => DocumentViewScreen(
-                  detail: DocumentDetailModel(
-                    type: 'pan',
-                    title: 'PAN Card',
-                    number: doc.panCardNumber,
-                    status: status,
-                    imageUrls: images,
-                    createdAt: doc.createdAt,
-                    updatedAt: doc.updatedAt,
-                  ),
-                ),
-              );
-            },
-          ),
-        );
+      if (query.isNotEmpty &&
+          !title.toLowerCase().contains(query) &&
+          !subtitle.toLowerCase().contains(query)) {
+        continue;
       }
-    }
 
-    // 3. Credit Report (CIBIL)
-    if (doc.cibilScore != null) {
-      final title = 'Credit Report (CIBIL)';
-      final scoreStr = doc.cibilScore.toString();
-      final subtitle = 'Latest Score: $scoreStr';
+      final rawBadge =
+          (item.verificationStatus != null &&
+              item.verificationStatus!.isNotEmpty)
+          ? item.verificationStatus!
+          : ((item.status != null && item.status!.isNotEmpty)
+                ? item.status!
+                : (isCreditReport ? 'Generated' : 'Uploaded'));
+      final badgeText = rawBadge.capitalizeFirst ?? rawBadge;
 
-      if (query.isEmpty ||
-          title.toLowerCase().contains(query) ||
-          scoreStr.contains(query)) {
-        cards.add(
-          _buildAppThemeCard(
-            title: title,
-            subtitle: subtitle,
-            badgeText: 'Generated',
-            icon: Icons.analytics_outlined,
-            onTap: () {
+      cards.add(
+        _buildAppThemeCard(
+          title: title,
+          subtitle: subtitle,
+          badgeText: badgeText,
+          icon: isCreditReport
+              ? Icons.analytics_outlined
+              : isAadhaar
+              ? Icons.badge_outlined
+              : isPan
+              ? Icons.credit_card_rounded
+              : Icons.description_outlined,
+          isFeatured: isAadhaar,
+          onTap: () {
+            if (isCreditReport) {
               Get.to(() => const CibilScoreScreen());
-            },
-          ),
-        );
-      }
+              return;
+            }
+            final images = item.files
+                .map((e) => DocumentDetailImageItem.fromMyDocumentFileItem(e))
+                .toList();
+            Get.to(
+              () => DocumentViewScreen(
+                detail: DocumentDetailModel(
+                  type: key.isNotEmpty ? key : 'document',
+                  title: title,
+                  number: isAadhaar
+                      ? (doc?.aadharCardNumber ?? item.numberMasked)
+                      : isPan
+                      ? (doc?.panCardNumber ?? item.numberMasked)
+                      : item.numberMasked,
+                  status: badgeText,
+                  imageUrls: images,
+                  createdAt: doc?.createdAt,
+                  updatedAt: doc?.updatedAt,
+                ),
+              ),
+            );
+          },
+        ),
+      );
     }
 
     if (cards.isEmpty) return const SizedBox.shrink();
@@ -364,255 +241,107 @@ class DocumentWalletScreen extends StatelessWidget {
   }
 
   // =========================================================================
-  // SECTION 2: CO-APPLICANT DOCUMENTS
+  // SECTION 2: LOAN APPLICATION DOCUMENTS (WITH NESTED CO-APPLICANTS)
   // =========================================================================
 
-  Widget _buildCoApplicantDocumentsSection(
+  Widget _buildLoanApplicationsSection(
     BuildContext context,
-    List<MyDocumentsCoApplicant> coApplicants,
-    String query, {
-    bool showTitle = true,
-  }) {
+    DocumentWalletController controller,
+    List<MyDocumentsLoanApplication> applications,
+    String query,
+  ) {
     final List<Widget> groups = [];
 
-    for (final ca in coApplicants) {
-      final List<Widget> cards = [];
+    for (final app in applications) {
+      final loanTitle =
+          app.displayTitle ??
+          app.title ??
+          '${app.loanType ?? "Loan"} Application (ID: ${app.id})';
+      final appMatchesQuery =
+          query.isEmpty ||
+          loanTitle.toLowerCase().contains(query) ||
+          (app.loanType?.toLowerCase().contains(query) ?? false) ||
+          (app.employmentType?.toLowerCase().contains(query) ?? false);
 
-      // Aadhaar Card
-      final hasAadhaar =
-          (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
-          ca.aadhaarCardImageUrls.isNotEmpty;
-      if (hasAadhaar) {
-        final title = 'Aadhaar Card';
-        final idNumber = _maskAadhaar(ca.aadhaarCardNumber);
-        final subtitle = 'Identity Number: $idNumber';
+      final List<Widget> loanDocCards = [];
+      for (final doc in app.documents) {
+        final docTitle = doc.label ?? _formatDocKey(doc.key ?? '');
+        final fileCount = doc.files.length;
+        final subtitle =
+            '$fileCount file${fileCount == 1 ? '' : 's'} uploaded';
+        final statusText = (doc.status != null && doc.status!.isNotEmpty)
+            ? (doc.status!.capitalizeFirst ?? doc.status!)
+            : 'Uploaded';
 
-        if (query.isEmpty ||
-            title.toLowerCase().contains(query) ||
-            subtitle.toLowerCase().contains(query) ||
-            (ca.name?.toLowerCase().contains(query) ?? false)) {
-          final List<String> aadhaarUrls = ca.aadhaarCardImageUrls
-              .map((e) => e.url ?? '')
-              .where((u) => u.isNotEmpty)
-              .toList();
-
-          cards.add(
+        if (appMatchesQuery || docTitle.toLowerCase().contains(query)) {
+          loanDocCards.add(
             _buildAppThemeCard(
-              title: title,
+              title: docTitle,
               subtitle: subtitle,
-              badgeText: 'Verified',
-              icon: Icons.badge_outlined,
+              badgeText: statusText,
+              icon: Icons.description_outlined,
               onTap: () {
-                _checkVerificationAndProceed(
-                  context,
-                  coApplicantId: ca.id,
-                  docTitle: 'Aadhaar Card',
-                  coApplicantName: ca.name,
-                  coApplicantPhone: ca.phone,
-                  onVerified: () {
-                    final List<DocumentDetailImageItem> images = ca
-                        .aadhaarCardImageUrls
-                        .map(
-                          (e) =>
-                              DocumentDetailImageItem.fromMyDocumentFileItem(e),
-                        )
-                        .toList();
-                    if (images.isEmpty) {
-                      for (final u in aadhaarUrls) {
-                        images.add(
-                          DocumentDetailImageItem(url: u, isImage: true),
-                        );
-                      }
-                    }
-                    Get.to(
-                      () => DocumentViewScreen(
-                        detail: DocumentDetailModel(
-                          type: 'aadhaar',
-                          title: '${ca.name ?? "Co-Applicant"} - Aadhaar Card',
-                          number: ca.aadhaarCardNumber,
-                          status: 'Verified',
-                          imageUrls: images,
-                          createdAt: ca.createdAt,
-                          updatedAt: ca.updatedAt,
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          );
-        }
-      }
-
-      // PAN Card
-      final hasPan =
-          (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
-          (ca.panCardImageUrl != null && ca.panCardImageUrl!.isNotEmpty);
-      if (hasPan) {
-        final title = 'PAN Card';
-        final taxId = _maskPan(ca.panCardNumber);
-        final subtitle = 'Tax ID: $taxId';
-
-        if (query.isEmpty ||
-            title.toLowerCase().contains(query) ||
-            subtitle.toLowerCase().contains(query) ||
-            (ca.name?.toLowerCase().contains(query) ?? false)) {
-          final panUrl = ca.panCardImageUrl;
-
-          cards.add(
-            _buildAppThemeCard(
-              title: title,
-              subtitle: subtitle,
-              badgeText: 'Uploaded',
-              icon: Icons.credit_card_rounded,
-              onTap: () {
-                _checkVerificationAndProceed(
-                  context,
-                  coApplicantId: ca.id,
-                  docTitle: 'PAN Card',
-                  coApplicantName: ca.name,
-                  coApplicantPhone: ca.phone,
-                  onVerified: () {
-                    final List<DocumentDetailImageItem> images = [];
-                    if (panUrl != null && panUrl.isNotEmpty) {
-                      images.add(
-                        DocumentDetailImageItem(
-                          name: ca.panCardImage,
-                          url: panUrl,
-                          isImage: true,
-                        ),
-                      );
-                    }
-                    Get.to(
-                      () => DocumentViewScreen(
-                        detail: DocumentDetailModel(
-                          type: 'pan',
-                          title: '${ca.name ?? "Co-Applicant"} - PAN Card',
-                          number: ca.panCardNumber,
-                          status: 'Uploaded',
-                          imageUrls: images,
-                          createdAt: ca.createdAt,
-                          updatedAt: ca.updatedAt,
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          );
-        }
-      }
-
-      if (cards.isNotEmpty) {
-        groups.add(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildCoApplicantHeader(ca),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 1.22,
+                final images = doc.files
+                    .map((e) => DocumentDetailImageItem.fromMyDocumentFileItem(e))
+                    .toList();
+                Get.to(
+                  () => DocumentViewScreen(
+                    detail: DocumentDetailModel(
+                      type: doc.key ?? docTitle,
+                      title: docTitle,
+                      number: app.id != null ? 'Lead #${app.id}' : null,
+                      status: statusText,
+                      imageUrls: images,
+                      createdAt: app.appliedAt,
+                    ),
                   ),
-                  itemCount: cards.length,
-                  itemBuilder: (context, index) => cards[index],
-                ),
-              ),
-            ],
-          ),
-        );
+                );
+              },
+            ),
+          );
+        }
       }
-    }
 
-    if (groups.isEmpty) return const SizedBox.shrink();
+      final List<Widget> nestedCoAppWidgets = [];
+      for (final ca in app.coApplicants) {
+        final caName = ca.name ?? 'Co-Applicant';
+        final caRel = ca.relationship ?? ca.displayLabel ?? '';
+        final caMatchesQuery =
+            appMatchesQuery ||
+            caName.toLowerCase().contains(query) ||
+            caRel.toLowerCase().contains(query);
 
-    final List<Widget> childrenWithDividers = [];
-    for (int i = 0; i < groups.length; i++) {
-      childrenWithDividers.add(groups[i]);
-      if (i < groups.length - 1) {
-        childrenWithDividers.add(
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Divider(height: 1, thickness: 1, color: AppColors.line),
-          ),
-        );
-      }
-    }
+        final List<Widget> caDocCards = [];
+        for (final doc in ca.documents) {
+          final docTitle = doc.label ?? _formatDocKey(doc.key ?? '');
+          final fileCount = doc.files.length;
+          final subtitle =
+              '$fileCount file${fileCount == 1 ? '' : 's'} uploaded';
+          final statusText = (doc.status != null && doc.status!.isNotEmpty)
+              ? (doc.status!.capitalizeFirst ?? doc.status!)
+              : 'Uploaded';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showTitle) _buildSectionHeader('Co-Applicant Documents'),
-        ...childrenWithDividers,
-      ],
-    );
-  }
-
-  // =========================================================================
-  // SECTION 3: LOAN APPLICATION DOCUMENTS
-  // =========================================================================
-
-  Widget _buildLoanApplicationDocumentsSection(
-    BuildContext context,
-    List<MyDocumentsLead> leads,
-    String query, {
-    bool showTitle = true,
-  }) {
-    final List<Widget> groups = [];
-
-    for (final lead in leads) {
-      final List<Widget> cards = [];
-
-      lead.documentFiles.forEach((docKey, fileList) {
-        for (final item in fileList) {
-          final formattedKey = _formatDocKey(docKey);
-          final fileName = item.name ?? '';
-          final title = fileName.isNotEmpty
-              ? '$formattedKey: $fileName'
-              : formattedKey;
-          final subtitle = 'Uploaded on ${_formatDateOnly(lead.createdAt)}';
-
-          if (query.isEmpty ||
-              title.toLowerCase().contains(query) ||
-              subtitle.toLowerCase().contains(query) ||
-              (lead.loanType?.toLowerCase().contains(query) ?? false)) {
-            final status = (item.status != null && item.status!.isNotEmpty)
-                ? item.status!.capitalizeFirst ?? 'Pending'
-                : 'Pending';
-
-            cards.add(
+          if (caMatchesQuery || docTitle.toLowerCase().contains(query)) {
+            caDocCards.add(
               _buildAppThemeCard(
-                title: title,
+                title: docTitle,
                 subtitle: subtitle,
-                badgeText: status,
+                badgeText: statusText,
                 icon: Icons.description_outlined,
                 onTap: () {
-                  final List<DocumentDetailImageItem> images = [];
-                  if (item.url != null && item.url!.isNotEmpty) {
-                    images.add(
-                      DocumentDetailImageItem.fromMyDocumentFileItem(item),
-                    );
-                  }
-                  Get.to(
-                    () => DocumentViewScreen(
-                      detail: DocumentDetailModel(
-                        type: formattedKey,
-                        title: title,
-                        number: lead.id != null ? 'Lead #${lead.id}' : null,
-                        status: status,
-                        imageUrls: images,
-                        createdAt: lead.createdAt,
-                        updatedAt: lead.updatedAt,
-                      ),
+                  _checkVerificationAndProceed(
+                    context,
+                    coApplicantId: ca.id,
+                    docTitle: docTitle,
+                    coApplicantName: ca.name,
+                    coApplicantPhone: ca.phone,
+                    onVerified: () => _openNestedCoAppDoc(
+                      controller: controller,
+                      appId: app.id,
+                      ca: ca,
+                      doc: doc,
+                      docTitle: docTitle,
+                      statusText: statusText,
                     ),
                   );
                 },
@@ -620,15 +349,85 @@ class DocumentWalletScreen extends StatelessWidget {
             );
           }
         }
-      });
 
-      if (cards.isNotEmpty) {
-        groups.add(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildLeadHeader(lead),
-              const SizedBox(height: 6),
+        if (caDocCards.isNotEmpty || (caMatchesQuery && query.isEmpty)) {
+          nestedCoAppWidgets.add(
+            Container(
+              margin: const EdgeInsets.only(left: 20, top: 10, bottom: 4),
+              decoration: const BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: AppColors.line, width: 2),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 2, 20, 4),
+                    child: Text(
+                      'Co-Applicant Details',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: AppColors.textDark,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  _buildNestedCoApplicantHeader(ca),
+                  if (caDocCards.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 20, 6),
+                      child: Text(
+                        'Co-Applicant Documents',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: AppColors.textDark,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 20, 4),
+                      child: GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 1.22,
+                            ),
+                        itemCount: caDocCards.length,
+                        itemBuilder: (context, index) => caDocCards[index],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+      }
+
+      if (query.isNotEmpty &&
+          !appMatchesQuery &&
+          loanDocCards.isEmpty &&
+          nestedCoAppWidgets.isEmpty) {
+        continue;
+      }
+
+      groups.add(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildLoanAppHeader(app),
+            const SizedBox(height: 8),
+            if (loanDocCards.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: GridView.builder(
@@ -640,14 +439,28 @@ class DocumentWalletScreen extends StatelessWidget {
                     mainAxisSpacing: 12,
                     childAspectRatio: 1.22,
                   ),
-                  itemCount: cards.length,
-                  itemBuilder: (context, index) => cards[index],
+                  itemCount: loanDocCards.length,
+                  itemBuilder: (context, index) => loanDocCards[index],
+                ),
+              )
+            else if (query.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
+                child: Text(
+                  'No documents uploaded for this application.',
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
-        );
-      }
+            ...nestedCoAppWidgets,
+          ],
+        ),
+      );
     }
 
     if (groups.isEmpty) return const SizedBox.shrink();
@@ -658,7 +471,7 @@ class DocumentWalletScreen extends StatelessWidget {
       if (i < groups.length - 1) {
         childrenWithDividers.add(
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Divider(height: 1, thickness: 1, color: AppColors.line),
           ),
         );
@@ -668,7 +481,7 @@ class DocumentWalletScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (showTitle) _buildSectionHeader('Loan Application Documents'),
+        _buildSectionHeader('Loan Application Documents'),
         ...childrenWithDividers,
       ],
     );
@@ -906,14 +719,27 @@ class DocumentWalletScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCoApplicantHeader(MyDocumentsCoApplicant ca) {
+  Widget _buildNestedCoApplicantHeader(MyDocumentsNestedCoApplicant ca) {
     final name = ca.name ?? 'Co-Applicant';
-    final rel = ca.relationship ?? '';
+    final rel = ca.relationship ?? ca.displayLabel ?? '';
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'C';
-    final date = _formatDateOnly(ca.createdAt);
+    final date = _formatDateOnly(ca.addedAt);
+    final rawPhone = ca.phone?.trim() ?? '';
+    final maskedPhone = rawPhone.length >= 4
+        ? 'XXXXXX${rawPhone.substring(rawPhone.length - 4)}'
+        : rawPhone;
+
+    final metaParts = <String>[
+      if (maskedPhone.isNotEmpty) 'Mobile: $maskedPhone',
+      if ((ca.applicantType ?? '').isNotEmpty)
+        'Applicant Type: ${ca.applicantType}',
+      if ((ca.employmentType ?? '').isNotEmpty)
+        'Employment Type: ${ca.employmentType}',
+      if (date.isNotEmpty) 'Added on $date',
+    ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
+      padding: const EdgeInsets.fromLTRB(12, 2, 20, 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -926,7 +752,7 @@ class DocumentWalletScreen extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(17),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -946,52 +772,25 @@ class DocumentWalletScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ),
+                Text(
+                  rel.isNotEmpty ? '$name ($rel)' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
                     ),
-                    if (rel.isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 1.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.indigoTint,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          rel,
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              color: AppColors.indigo,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-                if (date.isNotEmpty) ...[
+                if (metaParts.isNotEmpty) ...[
                   const SizedBox(height: 1),
                   Text(
-                    'Added on $date',
+                    metaParts.join(' • '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
                       textStyle: const TextStyle(
                         color: AppColors.muted,
@@ -1009,10 +808,18 @@ class DocumentWalletScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLeadHeader(MyDocumentsLead lead) {
-    final loanType = lead.loanType ?? 'Loan';
-    final amount = lead.loanAmount != null ? '₹${lead.loanAmount}' : '';
-    final appliedTime = _formatDateTime(lead.createdAt);
+  Widget _buildLoanAppHeader(MyDocumentsLoanApplication app) {
+    final title =
+        app.displayTitle ??
+        app.title ??
+        '${app.loanType ?? "Loan"} Application (ID: ${app.id})';
+    final appliedTime = _formatDateTime(app.appliedAt);
+    final metaParts = <String>[
+      if (appliedTime.isNotEmpty) 'Applied on $appliedTime',
+      if (app.loanAmount != null) 'Amount: ₹${app.loanAmount}',
+      if ((app.employmentType ?? '').isNotEmpty)
+        'Employment Type: ${app.employmentType}',
+    ];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
@@ -1020,11 +827,11 @@ class DocumentWalletScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: AppColors.indigoTint,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(17),
             ),
             alignment: Alignment.center,
             child: const Icon(
@@ -1039,49 +846,34 @@ class DocumentWalletScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '$loanType Application',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'ID: #${lead.id}',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 1),
                 Text(
-                  '${amount.isNotEmpty ? "$amount • " : ""}$appliedTime',
+                  title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     textStyle: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                      color: AppColors.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
+                if (metaParts.isNotEmpty) ...[
+                  const SizedBox(height: 1),
+                  Text(
+                    metaParts.join(' • '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1186,62 +978,6 @@ class DocumentWalletScreen extends StatelessWidget {
     );
   }
 
-  /// Top side horizontal filter chips for the 3 sections
-  Widget _buildSectionFilterChips(DocumentWalletController controller) {
-    return Obx(() {
-      final selected = controller.selectedSection.value;
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: controller.sectionFilters.map((sec) {
-            final isSelected = selected == sec;
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () => controller.selectedSection.value = sec,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.navy : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isSelected ? AppColors.navy : AppColors.line,
-                      width: 1.2,
-                    ),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: AppColors.navy.withValues(alpha: 0.18),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
-                    sec,
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textDark,
-                        fontSize: 12.5,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      );
-    });
-  }
-
   Widget _buildEmptyState(BuildContext context) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -1278,53 +1014,6 @@ class DocumentWalletScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 'Your uploaded and verified documents will appear here.',
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(color: AppColors.muted, fontSize: 12),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmptySectionState(BuildContext context, String section) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        SizedBox(height: MediaQuery.of(context).size.height * 0.18),
-        Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.indigoTint,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.folder_open_rounded,
-                  color: AppColors.navy,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'No $section documents found',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Documents will appear here once uploaded.',
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
@@ -1627,23 +1316,6 @@ class DocumentWalletScreen extends StatelessWidget {
   // UTILITIES & FORMATTERS
   // =========================================================================
 
-  String _maskAadhaar(String? raw) {
-    if (raw == null || raw.isEmpty) return 'Identity Proof';
-    final cleaned = raw.replaceAll(RegExp(r'[^0-9]'), '');
-    if (cleaned.length >= 4) {
-      return 'XXXX-XXXX-${cleaned.substring(cleaned.length - 4)}';
-    }
-    return raw;
-  }
-
-  String _maskPan(String? raw) {
-    if (raw == null || raw.isEmpty) return 'Tax ID';
-    if (raw.length >= 5) {
-      return '${raw.substring(0, 2)}XXXXXX${raw.substring(raw.length - 1)}';
-    }
-    return raw;
-  }
-
   String _formatDateOnly(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
     try {
@@ -1671,5 +1343,96 @@ class DocumentWalletScreen extends StatelessWidget {
         .where((w) => w.isNotEmpty)
         .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
         .join(' ');
+  }
+
+  Future<void> _openNestedCoAppDoc({
+    required DocumentWalletController controller,
+    required int? appId,
+    required MyDocumentsNestedCoApplicant ca,
+    required MyDocumentsNestedDocument doc,
+    required String docTitle,
+    required String statusText,
+  }) async {
+    var files = doc.files.where((f) => (f.url ?? '').isNotEmpty).toList();
+
+    if (files.isEmpty) {
+      await controller.fetchMyDocuments(showLoader: false);
+      for (final refreshedApp in controller.loanApplications) {
+        if (refreshedApp.id != appId) continue;
+        for (final refreshedCa in refreshedApp.coApplicants) {
+          if (refreshedCa.id != ca.id) continue;
+          for (final refreshedDoc in refreshedCa.documents) {
+            if (refreshedDoc.key == doc.key) {
+              files = refreshedDoc.files
+                  .where((f) => (f.url ?? '').isNotEmpty)
+                  .toList();
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    if (files.isEmpty && ca.id != null && doc.key != null) {
+      try {
+        final res = await ApiService.getCoApplicantDetails(
+          coApplicantId: ca.id!,
+        );
+        final isSuccess = res['success'] == true || res['status_code'] == 200;
+        if (isSuccess && res['data'] is Map) {
+          final dataMap = Map<String, dynamic>.from(res['data'] as Map);
+          final coAppMap = dataMap['co_applicant'] is Map
+              ? Map<String, dynamic>.from(dataMap['co_applicant'] as Map)
+              : <String, dynamic>{};
+          final docUrls = coAppMap['document_urls'] is Map
+              ? Map<String, dynamic>.from(coAppMap['document_urls'] as Map)
+              : <String, dynamic>{};
+          final rawVal = docUrls[doc.key];
+          if (rawVal is List) {
+            for (final item in rawVal) {
+              if (item is Map) {
+                files.add(
+                  MyDocumentFileItem.fromJson(Map<String, dynamic>.from(item)),
+                );
+              } else if (item is String && item.trim().isNotEmpty) {
+                files.add(MyDocumentFileItem(url: item.trim()));
+              }
+            }
+          } else if (rawVal is String && rawVal.trim().isNotEmpty) {
+            files.add(MyDocumentFileItem(url: rawVal.trim()));
+          } else if (rawVal is Map && rawVal['url'] != null) {
+            files.add(
+              MyDocumentFileItem.fromJson(Map<String, dynamic>.from(rawVal)),
+            );
+          }
+          if (files.isEmpty &&
+              doc.key == 'pan_card_image' &&
+              (coAppMap['pan_card_image_url']?.toString().trim().isNotEmpty ??
+                  false)) {
+            files.add(
+              MyDocumentFileItem(
+                url: coAppMap['pan_card_image_url'].toString().trim(),
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        debugPrint('Error fetching co-applicant document URLs: $e');
+      }
+    }
+
+    Get.to(
+      () => DocumentViewScreen(
+        detail: DocumentDetailModel(
+          type: doc.key ?? docTitle,
+          title: '${ca.name ?? "Co-Applicant"} - $docTitle',
+          status: statusText,
+          imageUrls: files
+              .map((e) => DocumentDetailImageItem.fromMyDocumentFileItem(e))
+              .toList(),
+          createdAt: ca.addedAt,
+        ),
+      ),
+    );
   }
 }

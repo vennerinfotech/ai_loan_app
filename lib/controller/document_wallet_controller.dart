@@ -15,15 +15,6 @@ class DocumentWalletController extends GetxController {
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
 
-  // Section Filters: All, Applicant, Co-Applicant, Loan Application
-  final selectedSection = 'All'.obs;
-  final sectionFilters = <String>[
-    'All',
-    'Applicant',
-    'Co-Applicant',
-    'Loan Application',
-  ];
-
   final documents = <WalletDocumentModel>[].obs;
 
   @override
@@ -39,8 +30,10 @@ class DocumentWalletController extends GetxController {
   }
 
   /// Fetch documents strictly from GET {{baseUrl}}/my-documents
-  Future<void> fetchMyDocuments() async {
-    isLoading.value = true;
+  Future<void> fetchMyDocuments({bool showLoader = true}) async {
+    if (showLoader) {
+      isLoading.value = true;
+    }
     try {
       final res = await ApiService.getMyDocuments();
       if (res['success'] == true || res['status_code'] == 200) {
@@ -54,56 +47,25 @@ class DocumentWalletController extends GetxController {
       debugPrint('Error in fetchMyDocuments: $e');
       myDocumentsData.value = null;
     } finally {
-      isLoading.value = false;
+      if (showLoader) {
+        isLoading.value = false;
+      }
     }
   }
 
   /// Checks if applicant documents exist
-  bool get hasApplicantDocuments {
-    final doc = myDocumentsData.value?.document;
-    if (doc == null) return false;
-    return (doc.aadharCardNumber != null ||
-        doc.panCardNumber != null ||
-        doc.cibilScore != null ||
-        (myDocumentsData.value?.documentUrls?.aadhaar.isNotEmpty ?? false) ||
-        (myDocumentsData.value?.documentUrls?.pan.isNotEmpty ?? false));
-  }
+  bool get hasApplicantDocuments =>
+      myDocumentsData.value?.applicantDocuments.isNotEmpty ?? false;
 
-  /// Gets list of co-applicants who have documents or KYC details
-  List<MyDocumentsCoApplicant> get coApplicantsWithDocuments {
-    final list = myDocumentsData.value?.coApplicants ?? [];
-    return list.where((ca) {
-      final hasAadhaar =
-          (ca.aadhaarCardNumber != null && ca.aadhaarCardNumber!.isNotEmpty) ||
-          ca.aadhaarCardImageUrls.isNotEmpty;
-      final hasPan =
-          (ca.panCardNumber != null && ca.panCardNumber!.isNotEmpty) ||
-          (ca.panCardImageUrl != null && ca.panCardImageUrl!.isNotEmpty);
-      final hasDocs =
-          ca.documents != null &&
-          (ca.documents is List ? (ca.documents as List).isNotEmpty : true);
-      return hasAadhaar || hasPan || hasDocs;
-    }).toList();
-  }
+  /// Nested loan applications with documents and co-applicants directly from API
+  List<MyDocumentsLoanApplication> get loanApplications =>
+      myDocumentsData.value?.loanApplications ?? const [];
 
-  /// Checks if co-applicant documents exist
-  bool get hasCoApplicantDocuments => coApplicantsWithDocuments.isNotEmpty;
-
-  /// Gets leads that have uploaded files in document_files
-  List<MyDocumentsLead> get leadsWithDocuments {
-    final leads = myDocumentsData.value?.leads ?? [];
-    return leads.where((l) => l.documentFiles.isNotEmpty).toList();
-  }
-
-  /// Checks if loan application documents exist
-  bool get hasLoanApplicationDocuments => leadsWithDocuments.isNotEmpty;
+  /// Checks if loan applications exist
+  bool get hasLoanApplications => loanApplications.isNotEmpty;
 
   /// Check if entire document wallet is empty
-  bool get isEmptyWallet {
-    return !hasApplicantDocuments &&
-        !hasCoApplicantDocuments &&
-        !hasLoanApplicationDocuments;
-  }
+  bool get isEmptyWallet => !hasApplicantDocuments && !hasLoanApplications;
 
   /// Check verification status for a co-applicant via GET {{baseUrl}}/co-applicants/{id}/documents/verification-status
   Future<Map<String, dynamic>> checkCoApplicantVerificationStatus(

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../theme/app_colors.dart';
 import '../controller/dashboard_controller.dart';
+import '../controller/document_wallet_controller.dart';
 import '../controller/profile_controller.dart';
 import 'loan_flow/applicant_details_screen.dart';
 import 'document_wallet_screen.dart';
@@ -482,6 +483,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: () {
                 if (Get.isRegistered<DashboardController>()) {
                   Get.find<DashboardController>().currentNavIndex.value = 3;
+                  if (Get.isRegistered<DocumentWalletController>()) {
+                    Get.find<DocumentWalletController>().fetchMyDocuments();
+                  }
                 } else {
                   Get.to(() => const DocumentWalletScreen());
                 }
